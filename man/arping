@@ -1,0 +1,12 @@
+NAMA
+    arping - periksa alamat perangkat gerbang
+
+PENGGUNAAN
+    arping
+
+KETERANGAN
+    Kirim permintaan ARP ke 10.0.2.2 dan tampilkan alamat MAC yang
+    menjawab. Gunakan untuk memeriksa pengandar jaringan QEMU.
+
+LIHAT JUGA
+    net, ping, http

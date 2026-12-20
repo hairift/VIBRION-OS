@@ -1,0 +1,11 @@
+NAMA
+    pwd - tampilkan direktori aktif
+
+PENGGUNAAN
+    pwd
+
+KETERANGAN
+    Hasil berupa jalur direktori yang menjadi dasar untuk nama relatif.
+
+LIHAT JUGA
+    cd

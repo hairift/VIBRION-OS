@@ -1,0 +1,21 @@
+NAMA
+    tcc - kompilasi program C
+
+PENGGUNAAN
+    tcc [-gui] [-o PROGRAM.edxi] [OPSI] BERKAS.c ...
+    tcc -c [OPSI] BERKAS.c
+    tcc -E [OPSI] BERKAS.c
+
+KETERANGAN
+    Kompilator Tiny C Compiler 0.9.27 karya Fabrice Bellard menghasilkan
+    program .edxi. Contoh tcc -o halo.edxi halo.c lalu ./halo.edxi. Opsi
+    -gui memilih aplikasi grafis, -c menghasilkan objek dan -E
+    menampilkan hasil praproses.
+
+    Gunakan #include <stdio.h> dan int main(int argc, char **argv).
+    Nilai balik menjadi kode keluar. Pustaka tersedia di /system/include
+    dan /system/lib/tcc. Aplikasi ID3 juga dapat menyunting,
+    mengompilasi dan menjalankan program.
+
+LIHAT JUGA
+    shell, man

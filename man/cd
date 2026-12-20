@@ -1,0 +1,12 @@
+NAMA
+    cd - pindah direktori
+
+PENGGUNAAN
+    cd [DIREKTORI]
+
+KETERANGAN
+    Tanpa argumen, kembali ke /. Gunakan cd .. untuk naik satu tingkat.
+    Program baru mewarisi direktori ini.
+
+LIHAT JUGA
+    pwd, ls, shell

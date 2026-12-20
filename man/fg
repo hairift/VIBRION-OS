@@ -1,0 +1,13 @@
+NAMA
+    fg - lanjutkan pekerjaan di latar depan
+
+PENGGUNAAN
+    fg [%N]
+
+KETERANGAN
+    Gunakan fg %2 untuk memilih pekerjaan kedua atau fg untuk yang
+    terbaru. Shell menunggu pekerjaan selesai. Ctrl+C dan Ctrl+Z kembali
+    berlaku.
+
+LIHAT JUGA
+    bg, jobs, signals

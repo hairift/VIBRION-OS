@@ -1,0 +1,14 @@
+NAMA
+    kill - kirim sinyal ke proses
+
+PENGGUNAAN
+    kill [-SINYAL] PID...
+    kill -l
+
+KETERANGAN
+    Tanpa opsi, kirim TERM. Gunakan -l untuk daftar sinyal. Contoh kill
+    -STOP 7 menjeda proses 7 dan kill -CONT 7 melanjutkannya. Opsi -9
+    mengakhiri proses tanpa kesempatan menyimpan pekerjaan.
+
+LIHAT JUGA
+    ps, jobs, signals

@@ -1,0 +1,79 @@
+<p align="center">
+  <img src="icons/vibrion.svg" width="126" alt="Lambang inti energi VIBRION">
+</p>
+<h1 align="center">VIBRION OS</h1>
+<p align="center">
+  <img alt="Versi 0.2 alfa" src="https://img.shields.io/badge/versi-0.2%20alfa-116399">
+  <img alt="Arsitektur i686" src="https://img.shields.io/badge/arsitektur-i686-173249">
+  <img alt="Lisensi GPL versi 2" src="https://img.shields.io/badge/lisensi-GPL%20v2-18715d">
+</p>
+
+VIBRION OS adalah sistem operasi eksperimental berbasis C dan Assembly untuk PC x86. Proyek ini dikembangkan dari [III-Millennium OS](https://github.com/511break-AS/III-Millennium-OS) karya Alberto Sanfelice. Versi ini memperkenalkan identitas visual baru, pencarian aplikasi lewat papan ketik dan manual berbahasa Indonesia.
+
+![Desktop VIBRION dengan latar Nebula Carina](dokumentasi/desktop.png)
+
+> **Gunakan mesin virtual untuk mencoba versi alfa.** Sesi dari ISO berjalan di RAM. Perubahan hilang saat sistem dimatikan. Jangan sambungkan diska berisi data penting ke pemasang.
+
+## Menjalankan sistem
+
+Siapkan mesin virtual dengan BIOS lama, VGA standar, dua prosesor virtual dan RAM 512 MiB. Pasang ISO sebagai CD pertama lalu pilih VIBRION OS. Jika tampilan bermasalah, coba entri resolusi BIOS.
+
+```bash
+sha256sum -c VIBRION-OS-i686.iso.sha256
+qemu-system-x86_64 -m 512 -smp 2 -vga std -boot d \
+  -cdrom VIBRION-OS-i686.iso -device AC97 -nic user,model=rtl8139,restrict=on
+```
+
+## Menjelajahi desktop
+
+| Tindakan | Cara |
+| --- | --- |
+| Membuka menu | Klik lambang V atau tekan Ctrl+Spasi |
+| Beralih antara Aplikasi dan Sistem | Tekan Tab saat menu terbuka |
+| Menjalankan terminal | Buka menu, tekan Tab, ketik `term` dan tekan Enter |
+| Menemukan bantuan | Ketik `help`, `man desktop` atau `man -k berkas` |
+| Mengganti latar | Pilih Pengaturan di tab Sistem, lalu Tampilan |
+| Kembali ke konsol | Simpan pekerjaan sebelum menekan Ctrl+F12 |
+
+![Menu aplikasi dengan ikon dan pencarian](dokumentasi/menu.png)
+
+## Membangun dari kode sumber
+
+Jalankan dari akar proyek pada Linux x86-64 atau WSL 2. Skrip memakai direktori sementara dan menghasilkan ISO baru beserta sidik SHA-256 di akar proyek. Salin hasil lama ke lokasi lain jika ingin mempertahankannya.
+
+```bash
+sudo apt-get install build-essential gcc-multilib binutils grub-common grub-pc-bin \
+  xorriso e2tools e2fsprogs mtools qemu-system-x86
+bash bangun.sh
+bash uji.sh
+```
+
+Skrip uji menunggu pemberitahuan desktop dari porta serial lalu mengirim masukan papan ketik. Periksa berkas PPM di `lokal/` untuk memastikan jendela dan teks yang diharapkan muncul. Log kernel tersimpan di `lokal/serial.log`.
+
+## Hasil uji dan batasan
+
+![Pemeriksaan versi dari terminal](dokumentasi/terminal.png)
+
+![Manual perintah desktop](dokumentasi/manual.png)
+
+Uji lanjutan dengan `bash uji.sh --tcc` membuat berkas C di diska RAM, mengompilasinya dan menjalankan program. Shell mencetak `lulus` bila kode keluar program adalah nol.
+
+![Kompilasi dan eksekusi program C dalam mesin virtual](dokumentasi/tcc.png)
+
+### Diagnostik x86-64
+
+Jalankan `bash x86_64/bangun.sh` untuk membangun dan menguji `VIBRION-diagnostik-x86_64.iso` secara terpisah. Uji ini memeriksa mode panjang CPU serta pembacaan informasi memori dari GRUB. Mesin berhenti setelah menampilkan hasil.
+
+![Diagnostik mode panjang dan memori](dokumentasi/arsitektur.png)
+
+Sistem masih memakai kernel i686 32-bit dan aplikasi EDXI. Dukungan aplikasi Windows, port 64-bit, lokalisasi menyeluruh dan pengujian penggunaan harian masih terbuka. Penaut juga melaporkan segmen pengandar yang dapat dibaca, ditulis dan dieksekusi sekaligus. Belum ada jaminan keamanan atau keandalan untuk data penting.
+
+- [Panduan aplikasi dan latihan terminal](dokumentasi/APLIKASI.md)
+- [Prosedur uji dan cara membaca hasilnya](dokumentasi/PENGUJIAN.md)
+- [Arsitektur dan panduan pengembangan](dokumentasi/ARSITEKTUR.md)
+- [Sumber latar dan galeri rujukan](dokumentasi/LATAR.md)
+- [Rencana serta status pekerjaan](RENCANA.md)
+
+## Lisensi dan penghargaan
+
+Kode sistem mempertahankan [GNU GPL versi 2](LICENSE.TXT). Tiny C Compiler karya Fabrice Bellard memiliki [ketentuan tersendiri](am-tcc/COPYING). Teks lisensi asli dan pemberitahuan hak cipta dipertahankan. Terima kasih kepada Alberto Sanfelice, Andrea Simonetti dan para kontributor proyek asal. Latar Carina berasal dari NASA, ESA, CSA dan STScI.

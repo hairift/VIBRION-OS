@@ -1,0 +1,15 @@
+NAMA
+    terminal - jendela perintah
+
+KETERANGAN
+    Enter mengirim satu baris dan Backspace menghapus karakter terakhir.
+    Gunakan Ctrl+C untuk menghentikan, Ctrl+Z untuk menjeda serta fg
+    atau bg untuk melanjutkan pekerjaan. Page Up dan Page Down menggulir
+    riwayat 300 baris.
+
+    terminal PROGRAM menjalankan program tertentu dan terminal --console
+    membuka konsol layar penuh. Menutup terminal mengirim SIGHUP ke
+    program yang dimulai dari sana.
+
+LIHAT JUGA
+    shell, signals, clear

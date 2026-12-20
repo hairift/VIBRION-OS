@@ -1,0 +1,12 @@
+NAMA
+    echo - cetak teks
+
+PENGGUNAAN
+    echo [KATA...]
+
+KETERANGAN
+    Cetak argumen ke keluaran standar. Contoh echo halo > salam.txt
+    menimpa isi salam.txt.
+
+LIHAT JUGA
+    cat, shell

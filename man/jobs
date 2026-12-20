@@ -1,0 +1,12 @@
+NAMA
+    jobs - daftar pekerjaan sesi
+
+PENGGUNAAN
+    jobs
+
+KETERANGAN
+    Gunakan nomor yang muncul dengan fg atau bg. Nomor pekerjaan berbeda
+    dari PID yang ditampilkan ps.
+
+LIHAT JUGA
+    fg, bg, kill, shell

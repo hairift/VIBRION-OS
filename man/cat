@@ -1,0 +1,12 @@
+NAMA
+    cat - tampilkan isi berkas
+
+PENGGUNAAN
+    cat [BERKAS...]
+
+KETERANGAN
+    Baca berkas secara berurutan ke keluaran standar. Tanpa nama berkas,
+    baca masukan standar. Contoh penggunaan adalah cat /system/profile.
+
+LIHAT JUGA
+    grep, echo, shell

@@ -1,0 +1,12 @@
+NAMA
+    insmod - muat pengandar kernel
+
+PENGGUNAAN
+    insmod PENGANDAR
+
+KETERANGAN
+    Berikan jalur lengkap berkas .drv tepercaya. Kernel memuat ac97.drv
+    dan rtl8139.drv secara otomatis saat mulai.
+
+LIHAT JUGA
+    pci, dmesg

@@ -1,0 +1,12 @@
+NAMA
+    uname - lihat versi sistem
+
+PENGGUNAAN
+    uname
+
+KETERANGAN
+    Tampilkan nama VIBRION OS, versi, arsitektur dan penulis sistem
+    asal.
+
+LIHAT JUGA
+    time, dmesg

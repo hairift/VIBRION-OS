@@ -1,0 +1,12 @@
+NAMA
+    touch - buat berkas kosong
+
+PENGGUNAAN
+    touch BERKAS...
+
+KETERANGAN
+    Buat berkas jika belum ada. Berkas yang sudah ada tidak berubah
+    karena sistem berkas ini tidak memperbarui waktu modifikasi.
+
+LIHAT JUGA
+    echo, rm

@@ -1,0 +1,12 @@
+NAMA
+    ping - uji koneksi ke gerbang
+
+PENGGUNAAN
+    ping
+
+KETERANGAN
+    Kirim permintaan gema ICMP ke gerbang QEMU 10.0.2.2 dan laporkan
+    waktu tanggapan jika tersedia.
+
+LIHAT JUGA
+    net, arping, http

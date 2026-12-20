@@ -1,0 +1,12 @@
+NAMA
+    exit - keluar dari penerjemah perintah
+
+PENGGUNAAN
+    exit [KODE]
+
+KETERANGAN
+    Akhiri sesi dengan kode keluar opsional. Nilai 0 menandakan
+    keberhasilan.
+
+LIHAT JUGA
+    shell, terminal

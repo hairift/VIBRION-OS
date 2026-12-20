@@ -1,0 +1,13 @@
+NAMA
+    http - uji layanan HTTP lokal
+
+PENGGUNAAN
+    http
+
+KETERANGAN
+    Kirim GET / ke 10.0.2.2 pada porta 11434 dan tampilkan jawaban.
+    Layanan Ollama di komputer induk harus dapat dijangkau dari mesin
+    virtual.
+
+LIHAT JUGA
+    net, ping, arping

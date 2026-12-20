@@ -1,0 +1,12 @@
+NAMA
+    mv - pindahkan atau ubah nama
+
+PENGGUNAAN
+    mv SUMBER TUJUAN
+
+KETERANGAN
+    Tentukan jalur sumber dan tujuan. Contoh mv awal.txt akhir.txt
+    mengganti nama berkas.
+
+LIHAT JUGA
+    cp, rm, ln

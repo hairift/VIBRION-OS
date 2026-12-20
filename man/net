@@ -1,0 +1,12 @@
+NAMA
+    net - periksa kartu jaringan
+
+PENGGUNAAN
+    net
+
+KETERANGAN
+    Tampilkan pengandar, alamat MAC dan jalur interupsi, atau pesan bila
+    pengandar belum dimuat. Gunakan kartu RTL8139 di mesin virtual.
+
+LIHAT JUGA
+    ping, arping, http, pci

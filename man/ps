@@ -1,0 +1,12 @@
+NAMA
+    ps - daftar proses
+
+PENGGUNAAN
+    ps
+
+KETERANGAN
+    Tampilkan PID, PID induk, status, waktu CPU dalam detik dan nama
+    proses. Gunakan top untuk pengamatan berkala.
+
+LIHAT JUGA
+    kill, jobs, top, meminfo

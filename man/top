@@ -1,0 +1,14 @@
+NAMA
+    top - pantau pemakaian prosesor
+
+PENGGUNAAN
+    top [-n JUMLAH]
+
+KETERANGAN
+    Perbarui data tiap detik. Persentase tiap proses dihitung terhadap
+    satu CPU sehingga dua CPU dapat mencapai 200%. TIME adalah waktu
+    kumulatif. Perhatikan juga waktu menunggu kunci kernel. Gunakan -n
+    untuk membatasi jumlah pembaruan.
+
+LIHAT JUGA
+    ps, prof, kill

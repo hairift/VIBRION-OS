@@ -1,0 +1,15 @@
+NAMA
+    ln - buat tautan keras atau simbolis
+
+PENGGUNAAN
+    ln TARGET NAMA
+    ln -s TARGET NAMA
+
+KETERANGAN
+    Tautan keras memberi nama kedua pada berkas yang sama. Berkas tetap
+    ada selama masih punya nama. Gunakan -s untuk tautan simbolis ke
+    berkas atau direktori. Jalur relatif dihitung dari lokasi tautan.
+    Menghapus tautan simbolis tidak menghapus targetnya.
+
+LIHAT JUGA
+    mv, rm, ls

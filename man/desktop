@@ -1,0 +1,16 @@
+NAMA
+    desktop - buka antarmuka grafis
+
+PENGGUNAAN
+    desktop
+
+KETERANGAN
+    Saat masuk, /system/profile menjalankan /system/de.edxi. Tekan
+    Ctrl+Spasi untuk membuka pencarian. Tab berpindah antara Aplikasi
+    dan Sistem. Ketik nama lalu tekan Enter atau batalkan dengan Esc.
+
+    Ctrl+F12 menutup desktop beserta jendelanya dan kembali ke konsol.
+    Simpan pekerjaan sebelum keluar.
+
+LIHAT JUGA
+    terminal, shell

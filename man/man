@@ -1,0 +1,15 @@
+NAMA
+    man - baca manual sistem
+
+PENGGUNAAN
+    man NAMA
+    man
+    man -k KATA
+
+KETERANGAN
+    Tanpa argumen, tampilkan indeks. Gunakan man -k diska untuk mencari
+    ringkasan. Kurung siku menandai argumen opsional dan tiga titik
+    menandai pengulangan. Berkas teks manual berada di /system/man.
+
+LIHAT JUGA
+    help

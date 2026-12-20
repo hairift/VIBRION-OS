@@ -1,0 +1,13 @@
+NAMA
+    disks - daftar diska dan partisi
+
+PENGGUNAAN
+    disks
+
+KETERANGAN
+    Tampilkan model, kapasitas, nomor, jenis dan sektor awal partisi MBR
+    pada diska memori, ATA dan AHCI. Penanda menunjukkan diska sistem
+    dan diska yang dapat ditulis.
+
+LIHAT JUGA
+    fsinfo, dmesg

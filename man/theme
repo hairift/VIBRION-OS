@@ -1,0 +1,13 @@
+NAMA
+    theme - lihat atau ubah tema
+
+PENGGUNAAN
+    theme [TEMA]
+
+KETERANGAN
+    Tanpa argumen, tampilkan tema aktif. Perintah theme sea memuat
+    /system/themes/sea.json. Pilihan diterapkan langsung dan dicatat di
+    /system/config/system.conf.
+
+LIHAT JUGA
+    desktop

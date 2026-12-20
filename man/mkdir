@@ -1,0 +1,12 @@
+NAMA
+    mkdir - buat direktori
+
+PENGGUNAAN
+    mkdir DIREKTORI...
+
+KETERANGAN
+    Berikan satu nama atau lebih. Contoh mkdir kerja membuat direktori
+    di lokasi aktif.
+
+LIHAT JUGA
+    rmdir, rm, cd

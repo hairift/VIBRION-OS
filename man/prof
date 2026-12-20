@@ -1,0 +1,15 @@
+NAMA
+    prof - ukur waktu eksekusi proses
+
+PENGGUNAAN
+    prof PID [DETIK]
+
+KETERANGAN
+    Ambil sampel alamat instruksi proses selama lima detik atau sesuai
+    durasi. Contoh prof 4 8 mengukur PID 4 selama delapan detik. Hasil
+    dikelompokkan per 64 bita. Alamat mulai 0x40000010 milik aplikasi,
+    alamat lebih rendah milik kernel. Cocokkan dengan simbol ELF memakai
+    nm.
+
+LIHAT JUGA
+    top, ps

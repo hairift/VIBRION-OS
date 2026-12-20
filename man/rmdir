@@ -1,0 +1,12 @@
+NAMA
+    rmdir - hapus direktori kosong
+
+PENGGUNAAN
+    rmdir DIREKTORI...
+
+KETERANGAN
+    Periksa isi dengan ls terlebih dahulu. Direktori yang masih berisi
+    berkas tidak dapat dihapus dengan perintah ini.
+
+LIHAT JUGA
+    mkdir, rm

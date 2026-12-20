@@ -1,0 +1,13 @@
+NAMA
+    ls - daftar isi direktori
+
+PENGGUNAAN
+    ls [DIREKTORI...]
+
+KETERANGAN
+    Tanpa argumen, tampilkan isi direktori aktif menurut abjad. Pada
+    terminal, direktori ditandai garis miring dan tautan simbolis
+    menunjukkan targetnya.
+
+LIHAT JUGA
+    cd, pwd, mkdir, ln

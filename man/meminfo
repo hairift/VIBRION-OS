@@ -1,0 +1,13 @@
+NAMA
+    meminfo - periksa penggunaan memori
+
+PENGGUNAAN
+    meminfo
+
+KETERANGAN
+    Tampilkan memori dinamis kernel dalam KB dan RAM aplikasi dalam MB,
+    termasuk ruang terpakai dan tersisa. Kernel membagikan halaman
+    sebesar 4 KB.
+
+LIHAT JUGA
+    ps, fsinfo

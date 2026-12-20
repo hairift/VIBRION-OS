@@ -1,0 +1,12 @@
+NAMA
+    help - ringkasan perintah
+
+PENGGUNAAN
+    help
+
+KETERANGAN
+    Tampilkan perintah bawaan dan program beserta ringkasan dari manual.
+    Baca man shell untuk operator dan man terminal untuk tombol.
+
+LIHAT JUGA
+    man, shell

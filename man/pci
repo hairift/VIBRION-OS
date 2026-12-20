@@ -1,0 +1,12 @@
+NAMA
+    pci - daftar perangkat PCI
+
+PENGGUNAAN
+    pci
+
+KETERANGAN
+    Periksa perangkat yang terdeteksi dan cocokkan identitasnya dengan
+    pengandar yang tersedia.
+
+LIHAT JUGA
+    disks, net, insmod

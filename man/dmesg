@@ -1,0 +1,14 @@
+NAMA
+    dmesg - baca catatan kernel
+
+PENGGUNAAN
+    dmesg
+
+KETERANGAN
+    Gunakan dmesg untuk memeriksa deteksi perangkat dan pesan saat
+    sistem mulai. Contoh penyaringan adalah dmesg
+
+     grep ACPI.
+
+LIHAT JUGA
+    grep

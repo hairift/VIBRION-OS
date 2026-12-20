@@ -1,0 +1,12 @@
+NAMA
+    cp - salin berkas
+
+PENGGUNAAN
+    cp SUMBER TUJUAN
+
+KETERANGAN
+    Jika tujuan berupa direktori, gunakan nama asal. Berkas tujuan yang
+    sudah ada akan ditimpa. Penyalinan direktori belum didukung.
+
+LIHAT JUGA
+    mv, rm

@@ -1,0 +1,18 @@
+NAMA
+    shell - jalankan perintah atau skrip
+
+KETERANGAN
+    Nama program dicari di /system/sys_apps/commands lalu /apps. Jalur
+    yang mengandung garis miring dijalankan langsung. Tanda kutip
+    mempertahankan spasi dalam argumen. shell -l menjalankan
+    /system/profile dan shell BERKAS membaca skrip.
+
+    Gunakan tanda pipa untuk menyalurkan keluaran, > untuk menimpa, >>
+    untuk menambahkan, < untuk membaca berkas, && untuk melanjutkan jika
+    berhasil, titik koma untuk urutan dan & untuk latar belakang.
+
+    Kode 0 berarti berhasil, 1 gagal, 2 salah penggunaan, 127 perintah
+    tidak ditemukan. Kode 128 + N menunjukkan penghentian oleh sinyal N.
+
+LIHAT JUGA
+    terminal, signals, help, man

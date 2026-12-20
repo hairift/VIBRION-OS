@@ -1,0 +1,26 @@
+NAMA
+    ai - pustaka jaringan saraf untuk C
+
+PENGGUNAAN
+    #include "antem_libc/ai.h"
+
+KETERANGAN
+    Sertakan #include "antem_libc/ai.h". Pustaka libantem.a menyediakan
+    ai.o dengan bilangan double. Gunakan ai_seed(n) agar percobaan dapat
+    diulang. Pilihan aktivasi meliputi AI_LINEAR, AI_SIGMOID, AI_TANH,
+    AI_RELU, AI_LEAKY_RELU dan AI_NEAT_SIGMOID.
+
+    Buat jaringan dengan ai_net_new(layers, sizes, hidden_act, out_act).
+    Gunakan ai_net_run untuk menghitung keluaran, ai_net_train untuk
+    satu langkah pelatihan, dan ai_net_error untuk mengukur galat. Laju
+    awal 0,5 dan momentum 0,9. Simpan dan muat dengan ai_net_save serta
+    ai_net_load. Lepaskan dengan ai_net_free.
+
+    NEAT mengembangkan struktur dan bobot jaringan melalui mutasi serta
+    persilangan. Lihat tanks.c untuk contoh. Pada rtNEAT,
+    ai_rtneat_replace(p, ready) mengganti individu yang sudah cukup lama
+    dinilai dan mengembalikan indeksnya atau -1 bila belum ada. Contoh
+    lain ada di tanksrt.c dan meadow.c.
+
+LIHAT JUGA
+    tcc

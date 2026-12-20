@@ -1,0 +1,13 @@
+NAMA
+    bg - lanjutkan pekerjaan di latar belakang
+
+PENGGUNAAN
+    bg [%N]
+
+KETERANGAN
+    Gunakan jobs untuk mencari nomor pekerjaan. Perintah bg %2
+    melanjutkan pekerjaan kedua. Tanpa nomor, pekerjaan terbaru yang
+    dipilih.
+
+LIHAT JUGA
+    fg, jobs, signals

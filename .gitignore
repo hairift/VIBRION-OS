@@ -1,0 +1,15 @@
+/III-Millennium-OS-main/
+*.iso
+*.iso.sha256
+*.img
+*.bin
+!header.bin
+!header_gui.bin
+*.o
+*.edxi
+*.drv
+*.pcap
+/iso_dir/
+/tcc_out/
+/lokal/
+*.ppm

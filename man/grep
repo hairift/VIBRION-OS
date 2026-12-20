@@ -1,0 +1,14 @@
+NAMA
+    grep - cari baris berisi teks
+
+PENGGUNAAN
+    grep [-i] TEKS [BERKAS...]
+
+KETERANGAN
+    Baca dari berkas atau masukan standar. Opsi -i mengabaikan perbedaan
+    huruf besar dan kecil. Contoh penggunaan adalah ps
+
+     grep -i terminal.
+
+LIHAT JUGA
+    cat, ls, shell

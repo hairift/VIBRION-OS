@@ -1,0 +1,12 @@
+NAMA
+    fsinfo - periksa ruang sistem berkas
+
+PENGGUNAAN
+    fsinfo
+
+KETERANGAN
+    Tampilkan jumlah inode dan blok ext2 beserta sisanya, ukuran tiap
+    blok dan kapasitas dalam MB.
+
+LIHAT JUGA
+    disks, meminfo

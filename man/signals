@@ -1,0 +1,10 @@
+NAMA
+    signals - pemberitahuan kepada proses
+
+KETERANGAN
+    Ctrl+C mengirim SIGINT, Ctrl+Z mengirim SIGTSTP dan penutupan
+    terminal mengirim SIGHUP. SIGCONT melanjutkan proses. SIGSTOP dan
+    SIGKILL tidak bisa ditangkap. Gunakan kill -l untuk daftar nomor.
+
+LIHAT JUGA
+    kill, jobs, fg, bg, terminal

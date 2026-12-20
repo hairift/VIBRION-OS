@@ -1,0 +1,13 @@
+NAMA
+    rm - hapus berkas
+
+PENGGUNAAN
+    rm [-r] BERKAS...
+
+KETERANGAN
+    Penghapusan bersifat permanen. Opsi -r juga menghapus seluruh isi
+    direktori. Tautan simbolis dihapus tanpa menghapus target. Berkas
+    bertautan keras tetap tersedia melalui nama lain.
+
+LIHAT JUGA
+    rmdir, mv, ln

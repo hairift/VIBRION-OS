@@ -1,0 +1,18 @@
+// VIBRION OS - net - periksa kartu jaringan
+// Copyright (C) 2026  Alberto Sanfelice
+// Lisensi GPL v2 (lihat LICENSE.TXT)
+// Perintah mandiri di /system/sys_apps/commands. Kode keluar 0 berarti berhasil.
+
+#include "stdio.h"
+#include "unistd.h"
+#include "string.h"
+
+static char out[4096];
+
+int main(int jumlah_argumen, char** argumen) {
+    (void)jumlah_argumen; (void)argumen;
+    int n = kcmd("net", 0, out, sizeof(out));
+    if (n < 0) return 1;
+    write(1, out, n);
+    return 0;
+}
