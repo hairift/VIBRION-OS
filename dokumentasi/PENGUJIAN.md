@@ -101,7 +101,9 @@ Versi i686 `54cae95918092e455272b229a3c89109f2c626f0aac20d95c5467477ab547a66` me
 
 ![Pemakaian dua prosesor virtual](proses.png)
 
-Versi x86-64 `0c3e0ed2990847d4b1b70f342d764e7d10c13679cfe22f84d2b5027126542b7b` lulus pengujian ulang lima program i686, contoh Windows, pemulihan pengecualian, pembacaan WAV dan interaksi desktop. Pemasangan permanen terakhir diuji pada citra i686 sebelumnya yang tercantum di bagian perlindungan salinan.
+Versi x86-64 `0c3e0ed2990847d4b1b70f342d764e7d10c13679cfe22f84d2b5027126542b7b` lulus pengujian ulang lima program i686, contoh Windows, pemulihan pengecualian, pembacaan WAV dan interaksi desktop.
+
+Pengujian ulang ISO i686 `54cae95918092e455272b229a3c89109f2c626f0aac20d95c5467477ab547a66` mencakup pemasangan, dua kali boot dari diska virtual, pembacaan berkas, lima tahap pemeriksaan ext2, 14 jendela serta kecocokan sampel audio AC97. Tangkapan Pengaturan yang sebelumnya menduplikasi gambar Kalkulator sudah diganti. Pemeriksa membandingkan area hasil Kalkulator dan ikon perangkat di Pengaturan dengan gambar acuan pada tema dan resolusi bawaan.
 
 ## Pengujian yang masih diperlukan
 

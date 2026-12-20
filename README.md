@@ -15,6 +15,15 @@ VIBRION OS adalah sistem operasi eksperimental berbasis C dan Assembly untuk PC 
 
 > **Gunakan mesin virtual untuk mencoba versi alfa.** Sesi dari ISO berjalan di RAM. Perubahan hilang saat sistem dimatikan. Jangan sambungkan diska berisi data penting ke pemasang.
 
+## Unduhan prarilis 0.2-alfa
+
+| Citra | Kegunaan | Verifikasi |
+| --- | --- | --- |
+| [Desktop i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.2-alfa/VIBRION-OS-i686.iso) | Versi dengan aplikasi desktop, pemasang dan TCC | [SHA-256 i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.2-alfa/VIBRION-OS-i686.iso.sha256) |
+| [Eksperimen x86-64](https://github.com/hairift/VIBRION-OS/releases/download/v0.2-alfa/VIBRION-konsol-x86_64.iso) | Terminal, Berkas dan Catatan dengan volume baca saja | [SHA-256 x86-64](https://github.com/hairift/VIBRION-OS/releases/download/v0.2-alfa/VIBRION-konsol-x86_64.iso.sha256) |
+
+Unduh ISO beserta berkas SHA-256 ke folder yang sama. Di PowerShell, jalankan `Get-FileHash .\VIBRION-OS-i686.iso` lalu bandingkan hasilnya dengan isi berkas SHA-256. Untuk versi 64-bit, ganti nama ISO dalam perintah.
+
 ## Menjalankan sistem
 
 Siapkan mesin virtual dengan BIOS lama, VGA standar, dua prosesor virtual dan RAM 512 MiB. Pasang ISO sebagai CD pertama lalu pilih VIBRION OS. Jika tampilan bermasalah, coba entri resolusi BIOS.

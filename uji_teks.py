@@ -31,6 +31,14 @@ def baca(nama):
 
 
 def uji():
+    # Periksa isi jendela, bukan seluruh layar karena jam dan penunjuk bisa bergerak.
+    for nama, wilayah in (("kalkulator", (423, 261, 600, 308)),
+                          ("pengaturan", (260, 225, 475, 325))):
+        with Image.open(akar / "lokal" / (nama + ".ppm")) as layar, \
+             Image.open(akar / "dokumentasi" / (nama + ".png")) as acuan:
+            if layar.crop(wilayah).tobytes() != acuan.convert("RGB").crop(wilayah).tobytes():
+                raise RuntimeError("Isi jendela tidak sesuai tangkapan acuan " + nama)
+        print("Lulus pemeriksaan jendela", nama)
     syarat = {
         "tcc": {"\nlulus\n": 1},
         "berkas": {"sumber dan tujuan sama": 3, "\nint main(){return 0;}\n": 2,

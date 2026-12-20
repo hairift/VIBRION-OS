@@ -26,7 +26,8 @@
 - [ ] Lengkapi SMP, penjadwalan, pengandar, grafis, seluruh layanan EDXI, pustaka dan TCC di x86-64. Uji kesetaraan aplikasi.
 - [ ] Lengkapi dukungan aplikasi dan pemasang Windows. Uji pemakaian harian serta pemulihan data.
 - [x] Siapkan deskripsi GitHub dan pemeriksa lokal untuk citra, tautan dokumentasi, repositori serta pekerjaan terbuka.
-- [ ] Setelah seluruh pekerjaan selesai, dorong ke main, isi profil GitHub dan terbitkan ISO beserta checksum.
+- [x] Siapkan prarilis 0.2-alfa untuk pengujian publik beserta kedua ISO dan checksum.
+- [ ] Terbitkan versi stabil setelah penyelesaian dan pengujian target di atas.
 
 ## Arahan desain
 Rancang desktop VIBRION dengan lambang inti energi berbentuk V, aksen biru es, panel tipis dan dok mengambang. Jaga kontras teks, area klik dan keterbacaan pada layar kecil. Bandingkan hasil lewat tangkapan mesin virtual.

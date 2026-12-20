@@ -1,6 +1,6 @@
 # Penerbitan VIBRION OS
 
-Repositori tujuan adalah [hairift/VIBRION-OS](https://github.com/hairift/VIBRION-OS). Publikasi menunggu penyelesaian target yang disepakati dalam [rencana](../RENCANA.md). Selama pengembangan, kedua citra ISO disimpan di komputer pengembang.
+Repositori tujuan adalah [hairift/VIBRION-OS](https://github.com/hairift/VIBRION-OS). [Prarilis 0.2-alfa](https://github.com/hairift/VIBRION-OS/releases/tag/v0.2-alfa) ditujukan untuk pengujian di mesin virtual. Pekerjaan terbuka untuk rilis stabil tercatat dalam [rencana](../RENCANA.md).
 
 ## Deskripsi repositori
 
@@ -16,9 +16,12 @@ Jalankan dari akar proyek dengan Python 3.9 atau lebih baru dan Git.
 
 ```bash
 python3 periksa_rilis.py
+python3 periksa_rilis.py --alfa
 ```
 
 Pemeriksa membandingkan SHA-256 kedua ISO, memeriksa tautan berkas lokal dalam Markdown, tujuan pengiriman Git, perubahan di luar commit serta daftar pekerjaan terbuka. Kode keluar 1 berarti masih ada hal yang perlu ditinjau. Pemeriksa berjalan tanpa menghubungi GitHub. Nilai SHA-256 hanya membuktikan kecocokan dengan catatan yang ada. Catatan pengujian tetap perlu dicocokkan dengan sumber dan citra yang akan dipublikasikan.
+
+Opsi `--alfa` tetap menampilkan pekerjaan terbuka sebagai informasi. Kesalahan checksum, tautan, tujuan Git atau perubahan di luar commit tetap menghasilkan kode gagal pada kedua mode.
 
 ## Berkas untuk halaman rilis
 
