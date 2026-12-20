@@ -6,6 +6,7 @@
 - [x] Telusuri ilustrasi pahlawan super dan catat rujukan di dokumentasi/LATAR.md.
 - [ ] Lengkapi koleksi tim Marvel dan verifikasi izin distribusi sebelum mengemasnya.
 - [x] Tulis ulang 43 manual berbahasa Indonesia dan perbarui pembaca indeks.
+- [x] Perbarui nama variabel, komentar dan keluaran perintah di direktori `commands`, termasuk statistik memori, diska dan proses.
 - [ ] Lokalkan sisa dialog, komentar, dokumentasi pengembang dan variabel. Pertahankan nama API, ABI dan pemberitahuan lisensi.
 - [x] Uji ext2, GRUB, boot QEMU, pencarian, terminal, manual dan TCC. Simpan tangkapan layar asli.
 - [x] Uji pemasangan otomatis ke diska virtual Q35 kosong, mulai ulang tanpa ISO, baca ulang berkas dan periksa ext2.
@@ -24,6 +25,7 @@
 - [x] Evaluasi PE32+ dan jalankan contoh konsol yang memakai tiga fungsi KERNEL32 di Windows dan VIBRION.
 - [ ] Lengkapi SMP, penjadwalan, pengandar, grafis, seluruh layanan EDXI, pustaka dan TCC di x86-64. Uji kesetaraan aplikasi.
 - [ ] Lengkapi dukungan aplikasi dan pemasang Windows. Uji pemakaian harian serta pemulihan data.
+- [x] Siapkan deskripsi GitHub dan pemeriksa lokal untuk citra, tautan dokumentasi, repositori serta pekerjaan terbuka.
 - [ ] Setelah seluruh pekerjaan selesai, dorong ke main, isi profil GitHub dan terbitkan ISO beserta checksum.
 
 ## Arahan desain

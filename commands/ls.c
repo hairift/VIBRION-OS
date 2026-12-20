@@ -7,63 +7,67 @@
 #include "unistd.h"
 #include "string.h"
 
-#define MAX_NAMES 128
-#define NAME      64
+#define BATAS_NAMA 128
+#define PANJANG_NAMA      64
 
-static char names[MAX_NAMES][NAME];
-static int tty = 0;
+static char daftar_nama[BATAS_NAMA][PANJANG_NAMA];
+static int terminal = 0;
 
-static int list(const char* where) {
-    int n = list_dir(where, &names[0][0], NAME, MAX_NAMES);
+static int tampilkan_daftar(const char* direktori) {
+    if (!*direktori || strlen(direktori) >= 128) {
+        print("ls: jalur kosong atau terlalu panjang");
+        return 1;
+    }
+    int n = list_dir(direktori, &daftar_nama[0][0], PANJANG_NAMA, BATAS_NAMA);
     if (n < 0) {
-        write(2, "ls: ", sizeof("ls: ") - 1); write(2, where, strlen(where));
+        write(2, "ls: ", sizeof("ls: ") - 1); write(2, direktori, strlen(direktori));
         write(2, ": direktori tidak ditemukan\n", sizeof(": direktori tidak ditemukan\n") - 1);
         return 1;
     }
-    // Alphabetical order (insertion sort: they are few)
+    // Urutkan nama secara alfabetis dengan pengurutan sisip.
     for (int i = 1; i < n; i++) {
-        char t[NAME];
-        strcpy(t, names[i]);
+        char t[PANJANG_NAMA];
+        strcpy(t, daftar_nama[i]);
         int j = i - 1;
-        while (j >= 0 && strcmp(names[j], t) > 0) { strcpy(names[j + 1], names[j]); j--; }
-        strcpy(names[j + 1], t);
+        while (j >= 0 && strcmp(daftar_nama[j], t) > 0) { strcpy(daftar_nama[j + 1], daftar_nama[j]); j--; }
+        strcpy(daftar_nama[j + 1], t);
     }
     for (int i = 0; i < n; i++) {
-        int dir = 0;
-        if (tty) {
-            char path[192];
-            uint32_t size;
-            strcpy(path, where);
-            if (path[strlen(path) - 1] != '/') strcat(path, "/");
-            strcat(path, names[i]);
-            int type = 0;
-            if (file_lstat(path, &type, &size) == 0 && type == 2) {
-                char to[256];
-                if (readlink(path, to, sizeof(to)) < 0) to[0] = '\0';
+        int folder = 0;
+        if (terminal) {
+            char jalur[192];
+            uint32_t ukuran;
+            strcpy(jalur, direktori);
+            if (jalur[strlen(jalur) - 1] != '/') strcat(jalur, "/");
+            strcat(jalur, daftar_nama[i]);
+            int jenis = 0;
+            if (file_lstat(jalur, &jenis, &ukuran) == 0 && jenis == 2) {
+                char sasaran[256];
+                if (readlink(jalur, sasaran, sizeof(sasaran)) < 0) sasaran[0] = '\0';
                 write(1, "\033[1;36m", 7);
-                write(1, names[i], strlen(names[i]));
-                write(1, "\033[0m -> ", 9);
-                write(1, to, strlen(to));
+                write(1, daftar_nama[i], strlen(daftar_nama[i]));
+                write(1, "\033[0m -> ", sizeof("\033[0m -> ") - 1);
+                write(1, sasaran, strlen(sasaran));
                 write(1, "\n", 1);
                 continue;
             }
-            dir = (type == 1);
+            folder = (jenis == 1);
         }
-        if (dir) write(1, "\033[1;34m", 7);
-        write(1, names[i], strlen(names[i]));
-        if (dir) write(1, "/\033[0m", 5);
+        if (folder) write(1, "\033[1;34m", 7);
+        write(1, daftar_nama[i], strlen(daftar_nama[i]));
+        if (folder) write(1, "/\033[0m", 5);
         write(1, "\n", 1);
     }
     return 0;
 }
 
 int main(int jumlah_argumen, char** argumen) {
-    tty = isatty(1);
-    if (jumlah_argumen < 2) return list(".");
+    terminal = isatty(1);
+    if (jumlah_argumen < 2) return tampilkan_daftar(".");
     int status = 0;
     for (int i = 1; i < jumlah_argumen; i++) {
         if (jumlah_argumen > 2) { write(1, argumen[i], strlen(argumen[i])); write(1, ":\n", 2); }
-        if (list(argumen[i])) status = 1;
+        if (tampilkan_daftar(argumen[i])) status = 1;
     }
     return status;
 }

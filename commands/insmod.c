@@ -7,12 +7,12 @@
 #include "unistd.h"
 #include "string.h"
 
-static char out[4096];
+static char keluaran[4096];
 
 int main(int jumlah_argumen, char** argumen) {
     if (jumlah_argumen < 2) { write(2, "cara pakai: insmod PENGANDAR.drv\n", sizeof("cara pakai: insmod PENGANDAR.drv\n") - 1); return 2; }
-    int n = kcmd("insmod", argumen[1], out, sizeof(out));
+    int n = kcmd("insmod", argumen[1], keluaran, sizeof(keluaran));
     if (n < 0) return 1;
-    write(1, out, n);
+    write(1, keluaran, n);
     return 0;
 }

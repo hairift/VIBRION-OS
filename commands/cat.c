@@ -17,20 +17,20 @@ int main(int jumlah_argumen, char** argumen) {
     }
     int status = 0;
     for (int i = 1; i < jumlah_argumen; i++) {
-        uint32_t size = 0, letti = 0;
-        int n = load_file_part(argumen[i], penyangga, 0, sizeof(penyangga), &size);
+        uint32_t ukuran = 0, dibaca = 0;
+        int n = load_file_part(argumen[i], penyangga, 0, sizeof(penyangga), &ukuran);
         if (n < 0) {
             write(2, "cat: ", sizeof("cat: ") - 1); write(2, argumen[i], strlen(argumen[i]));
             write(2, ": berkas tidak ditemukan\n", sizeof(": berkas tidak ditemukan\n") - 1);
             status = 1;
             continue;
         }
-        // Il file si legge a pezzi: puo' essere piu' grande del buffer
+        // Baca bertahap karena berkas dapat melebihi kapasitas penyangga.
         while (n > 0) {
             write(1, penyangga, n);
-            letti += n;
-            if (letti >= size) break;
-            n = load_file_part(argumen[i], penyangga, letti, sizeof(penyangga), &size);
+            dibaca += n;
+            if (dibaca >= ukuran) break;
+            n = load_file_part(argumen[i], penyangga, dibaca, sizeof(penyangga), &ukuran);
         }
     }
     return status;

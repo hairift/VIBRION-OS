@@ -8,18 +8,24 @@
 #include "string.h"
 
 int main(int jumlah_argumen, char** argumen) {
-    char path[128];
+    char jalur[128];
     if (jumlah_argumen < 2) {
-        theme_get(path);
-        print(path);
+        theme_get(jalur);
+        print(jalur);
         return 0;
     }
-    if (strchr(argumen[1], '/')) strcpy(path, argumen[1]);
-    else { strcpy(path, "/system/themes/"); strcat(path, argumen[1]); }
-    int n = strlen(path);
-    if (n < 5 || strcmp(path + n - 5, ".json") != 0) strcat(path, ".json");
-    if (theme_set(path) != 0) {
-        write(2, "theme: ", sizeof("theme: ") - 1); write(2, path, strlen(path));
+    const char *awalan = strchr(argumen[1], '/') ? "" : "/system/themes/";
+    int n = strlen(argumen[1]);
+    const char *akhiran = n >= 5 && !strcmp(argumen[1]+n-5, ".json") ? "" : ".json";
+    if (!n || strlen(awalan) + n + strlen(akhiran) >= sizeof(jalur)) {
+        print("theme: jalur kosong atau terlalu panjang");
+        return 2;
+    }
+    strcpy(jalur, awalan);
+    strcat(jalur, argumen[1]);
+    strcat(jalur, akhiran);
+    if (theme_set(jalur) != 0) {
+        write(2, "theme: ", sizeof("theme: ") - 1); write(2, jalur, strlen(jalur));
         write(2, ": tema tidak ditemukan atau tidak valid\n", sizeof(": tema tidak ditemukan atau tidak valid\n") - 1);
         return 1;
     }

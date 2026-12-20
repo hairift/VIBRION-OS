@@ -9,119 +9,119 @@
 #include "string.h"
 #include "fcntl.h"
 
-#define MAN_DIR  "/system/man/"
-#define PAGE_MAX 16384
-#define NAMES    128
-#define NAME_LEN 32
+#define FOLDER_MANUAL  "/system/man/"
+#define BATAS_HALAMAN 16384
+#define JUMLAH_NAMA    128
+#define PANJANG_NAMA 32
 
-static char page[PAGE_MAX + 1];
-static char names[NAMES][NAME_LEN];
+static char halaman[BATAS_HALAMAN + 1];
+static char daftar_nama[JUMLAH_NAMA][PANJANG_NAMA];
 
-static void say(int fd, const char* s) { write(fd, s, strlen(s)); }
+static void tulis(int deskriptor, const char* s) { write(deskriptor, s, strlen(s)); }
 
-// Reads the page name into page[]: its length, -1 if there is none
-static int load(const char* name) {
-    char path[96];
-    if (strlen(name) > 40 || strchr(name, '/')) return -1;
-    strcpy(path, MAN_DIR);
-    strcat(path, name);
-    int fd = open(path, O_RDONLY);
-    if (fd < 0) return -1;
+// Kembalikan panjang halaman atau -1 jika tidak tersedia.
+static int muat(const char* nama) {
+    char jalur[96];
+    if (strlen(nama) > 40 || strchr(nama, '/')) return -1;
+    strcpy(jalur, FOLDER_MANUAL);
+    strcat(jalur, nama);
+    int deskriptor = open(jalur, O_RDONLY);
+    if (deskriptor < 0) return -1;
     int n = 0, r;
-    while (n < PAGE_MAX && (r = read(fd, page + n, PAGE_MAX - n)) > 0) n += r;
-    close(fd);
-    page[n] = '\0';
+    while (n < BATAS_HALAMAN && (r = read(deskriptor, halaman + n, BATAS_HALAMAN - n)) > 0) n += r;
+    close(deskriptor);
+    halaman[n] = '\0';
     return n;
 }
 
-// The summary of the page in page[]: what follows " - " on the line after
-// "NAME". Copied into out (empty if the page has none).
-static void summary(char* out, int max) {
-    out[0] = '\0';
-    char* p = strstr(page, "NAMA\n");
-    if (!p) return;
-    p += 5;
-    char* end = strchr(p, '\n');
-    char* dash = strstr(p, " - ");
-    if (!dash || (end && dash > end)) return;
-    dash += 3;
+// Ambil ringkasan setelah tanda hubung pada baris di bawah NAMA.
+
+static void ringkas(char* keluaran, int batas) {
+    keluaran[0] = '\0';
+    char* teks = strstr(halaman, "NAMA\n");
+    if (!teks) return;
+    teks += 5;
+    char* akhir = strchr(teks, '\n');
+    char* pemisah = strstr(teks, " - ");
+    if (!pemisah || (akhir && pemisah > akhir)) return;
+    pemisah += 3;
     int k = 0;
-    while (dash[k] && dash[k] != '\n' && k < max - 1) { out[k] = dash[k]; k++; }
-    out[k] = '\0';
+    while (pemisah[k] && pemisah[k] != '\n' && k < batas - 1) { keluaran[k] = pemisah[k]; k++; }
+    keluaran[k] = '\0';
 }
 
-static char lower(char c) { return (c >= 'A' && c <= 'Z') ? c + 32 : c; }
+static char huruf_kecil(char c) { return (c >= 'A' && c <= 'Z') ? c + 32 : c; }
 
-static int contains(const char* s, const char* w) {
+static int memuat(const char* s, const char* w) {
     for (; *s; s++) {
         int k = 0;
-        while (w[k] && s[k] && lower(s[k]) == lower(w[k])) k++;
+        while (w[k] && s[k] && huruf_kecil(s[k]) == huruf_kecil(w[k])) k++;
         if (!w[k]) return 1;
     }
     return 0;
 }
 
-// Every page (or those matching word), one line each
-static int list(const char* word) {
-    int n = list_dir(MAN_DIR, &names[0][0], NAME_LEN, NAMES);
-    if (n <= 0) { say(2, "man: tidak ada manual di " MAN_DIR "\n"); return 1; }
-    for (int i = 1; i < n; i++) {                 // alphabetical order
-        char t[NAME_LEN];
-        strcpy(t, names[i]);
+// Tampilkan satu baris per halaman yang cocok.
+static int tampilkan_daftar(const char* kata) {
+    int n = list_dir(FOLDER_MANUAL, &daftar_nama[0][0], PANJANG_NAMA, JUMLAH_NAMA);
+    if (n <= 0) { tulis(2, "man: tidak ada manual di " FOLDER_MANUAL "\n"); return 1; }
+    for (int i = 1; i < n; i++) {                 // Urutkan secara alfabetis.
+        char t[PANJANG_NAMA];
+        strcpy(t, daftar_nama[i]);
         int j = i - 1;
-        while (j >= 0 && strcmp(names[j], t) > 0) { strcpy(names[j + 1], names[j]); j--; }
-        strcpy(names[j + 1], t);
+        while (j >= 0 && strcmp(daftar_nama[j], t) > 0) { strcpy(daftar_nama[j + 1], daftar_nama[j]); j--; }
+        strcpy(daftar_nama[j + 1], t);
     }
-    int found = 0;
+    int ditemukan = 0;
     for (int i = 0; i < n; i++) {
-        char sum[80];
-        if (load(names[i]) < 0) continue;
-        summary(sum, sizeof(sum));
-        if (word && !contains(names[i], word) && !contains(sum, word)) continue;
-        say(1, "  ");
-        say(1, names[i]);
-        for (int k = strlen(names[i]); k < 11; k++) say(1, " ");
-        say(1, sum);
-        say(1, "\n");
-        found++;
+        char ringkasan[80];
+        if (muat(daftar_nama[i]) < 0) continue;
+        ringkas(ringkasan, sizeof(ringkasan));
+        if (kata && !memuat(daftar_nama[i], kata) && !memuat(ringkasan, kata)) continue;
+        tulis(1, "  ");
+        tulis(1, daftar_nama[i]);
+        for (int k = strlen(daftar_nama[i]); k < 11; k++) tulis(1, " ");
+        tulis(1, ringkasan);
+        tulis(1, "\n");
+        ditemukan++;
     }
-    if (word && !found) { say(2, "man: tidak ditemukan "); say(2, word); say(2, "\n"); return 1; }
-    if (!word) say(1, "Ketik man NAMA untuk membuka halaman.\n");
+    if (kata && !ditemukan) { tulis(2, "man: tidak ditemukan "); tulis(2, kata); tulis(2, "\n"); return 1; }
+    if (!kata) tulis(1, "Ketik man NAMA untuk membuka halaman.\n");
     return 0;
 }
 
-// The page in page[], section titles highlighted on a terminal
-static void show(void) {
-    int tty = isatty(1);
-    char* p = page;
-    while (*p) {
-        char* end = strchr(p, '\n');
-        int len = end ? (int)(end - p) : (int)strlen(p);
-        int title = tty && len > 0 && p[0] != ' ';
-        if (title) say(1, "\033[97m");
-        write(1, p, len);
-        if (title) say(1, "\033[0m");
-        say(1, "\n");
-        if (!end) break;
-        p = end + 1;
+// Sorot judul bagian ketika keluaran menuju terminal.
+static void tampilkan(void) {
+    int terminal = isatty(1);
+    char* teks = halaman;
+    while (*teks) {
+        char* akhir = strchr(teks, '\n');
+        int panjang = akhir ? (int)(akhir - teks) : (int)strlen(teks);
+        int judul = terminal && panjang > 0 && teks[0] != ' ';
+        if (judul) tulis(1, "\033[97m");
+        write(1, teks, panjang);
+        if (judul) tulis(1, "\033[0m");
+        tulis(1, "\n");
+        if (!akhir) break;
+        teks = akhir + 1;
     }
 }
 
 int main(int jumlah_argumen, char** argumen) {
-    if (jumlah_argumen < 2) return list(0);
+    if (jumlah_argumen < 2) return tampilkan_daftar(0);
     if (strcmp(argumen[1], "-k") == 0) {
-        if (jumlah_argumen < 3) { say(2, "cara pakai: man -k KATA\n"); return 2; }
-        return list(argumen[2]);
+        if (jumlah_argumen < 3) { tulis(2, "cara pakai: man -k KATA\n"); return 2; }
+        return tampilkan_daftar(argumen[2]);
     }
     int status = 0;
     for (int i = 1; i < jumlah_argumen; i++) {
-        if (load(argumen[i]) < 0) {
-            say(2, "man: tidak ada halaman untuk "); say(2, argumen[i]); say(2, " (ketik man untuk daftar)\n");
+        if (muat(argumen[i]) < 0) {
+            tulis(2, "man: tidak ada halaman untuk "); tulis(2, argumen[i]); tulis(2, " (ketik man untuk daftar)\n");
             status = 1;
             continue;
         }
-        if (i > 1) say(1, "\n");
-        show();
+        if (i > 1) tulis(1, "\n");
+        tampilkan();
     }
     return status;
 }

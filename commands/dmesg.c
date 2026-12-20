@@ -8,8 +8,8 @@
 
 int main(int jumlah_argumen, char** argumen) {
     (void)jumlah_argumen; (void)argumen;
-    static char buf[16384];
-    int n = klog_read(buf, sizeof(buf));
-    write(1, buf, n);
+    static char penyangga[16384];
+    int n = klog_read(penyangga, sizeof(penyangga));
+    write(1, penyangga, n);
     return 0;
 }

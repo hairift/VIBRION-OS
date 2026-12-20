@@ -107,6 +107,7 @@ Desktop lengkap dan pemasang masih memakai kernel i686. Versi x86-64 menampilkan
 - [Arsitektur dan panduan pengembangan](dokumentasi/ARSITEKTUR.md)
 - [Sumber latar dan galeri rujukan](dokumentasi/LATAR.md)
 - [Rencana serta status pekerjaan](RENCANA.md)
+- [Pemeriksaan dan penerbitan](dokumentasi/PENERBITAN.md)
 
 ## Lisensi dan penghargaan
 

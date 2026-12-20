@@ -3,8 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p lokal
+patokan=$(mktemp)
 citra=$(mktemp)
-trap 'rm -f "$citra"' EXIT
+trap 'rm -f "$citra" "$patokan"' EXIT
 cp VIBRION-OS-i686.iso "$citra"
 : > lokal/serial.log
 ketik() {
@@ -52,6 +53,15 @@ ketik() {
         ketik c a t spc h i l a n g
         sleep 2
         echo 'screendump lokal/berkas.ppm'
+        ketik c l e a r
+        ketik m e m i n f o
+        ketik f s i n f o
+        ketik t i m e
+        ketik l s spc slash
+        echo 'screendump lokal/statistik.ppm'
+        ketik t o p spc minus n spc 1
+        sleep 2
+        echo 'screendump lokal/proses.ppm'
         echo 'sendkey ctrl-spc'
         sleep 1
         ketik k a l k
@@ -70,7 +80,12 @@ ketik() {
     -vga std -audio none -device AC97 -nic user,model=rtl8139,restrict=on -display none \
     -serial file:lokal/serial.log -monitor stdio >/dev/null
 if grep -E 'APP ERROR|KERNEL PANIC|OOM ERROR' lokal/serial.log; then exit 1; fi
-for nama in desktop menu terminal manual; do test -s "lokal/$nama.ppm"; done
+for nama in desktop menu terminal manual; do
+    test -s "lokal/$nama.ppm" && test "lokal/$nama.ppm" -nt "$patokan" || exit 1
+done
 if [[ ${1:-} == --tcc ]]; then
-    for nama in tcc berkas kalkulator pengaturan; do test -s "lokal/$nama.ppm"; done
+    for nama in tcc berkas statistik proses kalkulator pengaturan; do
+        test -s "lokal/$nama.ppm" && test "lokal/$nama.ppm" -nt "$patokan" || exit 1
+    done
+    python3 uji_teks.py
 fi

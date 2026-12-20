@@ -9,24 +9,24 @@
 
 int main(int jumlah_argumen, char** argumen) {
     (void)jumlah_argumen; (void)argumen;
-    rtc_time_t t;
-    get_time(&t);
-    sys_info_t s;
-    sys_info(&s);
-    unsigned int sec = s.uptime_ticks / 100;
-    // Due cifre per ciascuno (printf non conosce "%02d")
-    char r[40];
-    int v[6] = { t.day, t.month, t.year, t.hour, t.minute, t.second };
-    const char* sep = "//\0::";
+    rtc_time_t jam;
+    get_time(&jam);
+    sys_info_t sistem;
+    sys_info(&sistem);
+    unsigned int detik = sistem.uptime_ticks / 100;
+    // Susun dua digit secara manual karena printf belum mendukung lebar angka.
+    char hasil[40];
+    int v[6] = { jam.day, jam.month, jam.year, jam.hour, jam.minute, jam.second };
+    const char* pemisah = "//\0::";
     int k = 0;
     for (int i = 0; i < 6; i++) {
-        if (i == 2) { r[k++] = '2'; r[k++] = '0'; }
-        r[k++] = (char)('0' + (v[i] / 10) % 10);
-        r[k++] = (char)('0' + v[i] % 10);
-        if (i < 5) r[k++] = (i == 2) ? ' ' : sep[i];
+        if (i == 2) { hasil[k++] = '2'; hasil[k++] = '0'; }
+        hasil[k++] = (char)('0' + (v[i] / 10) % 10);
+        hasil[k++] = (char)('0' + v[i] % 10);
+        if (i < 5) hasil[k++] = (i == 2) ? ' ' : pemisah[i];
     }
-    r[k] = '\0';
-    print(r);
-    printf("up for %d min %d s\n", sec / 60, sec % 60);
+    hasil[k] = '\0';
+    print(hasil);
+    printf("aktif selama %d menit %d detik\n", detik / 60, detik % 60);
     return 0;
 }

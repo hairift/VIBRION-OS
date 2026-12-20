@@ -93,6 +93,16 @@ Skrip `uji_meja.py` mengirim gerakan tetikus dan klik dok, lalu menelusuri direk
 
 Pada ISO `fd64415890ca342825159b4e3cd2d21986c225ba086e3074953923d0860839ea`, TCC berhasil mengompilasi dan menjalankan program C. Perintah `cp` menolak tujuan yang sama dengan sumber dalam tiga percobaan. Percobaan pertama menggunakan nama identik, kedua melalui tautan keras dan ketiga melalui tautan simbolis. Salinan ke `b.c` masih memuat kode C semula. Uji pemasangan pada diska virtual kosong juga lulus, termasuk pembacaan berkas setelah mulai ulang dan lima tahap pemeriksaan ext2.
 
+## Pengujian setelah pelokalan perintah
+
+Versi i686 `54cae95918092e455272b229a3c89109f2c626f0aac20d95c5467477ab547a66` menjalankan uji terminal, TCC dan perlindungan salinan. Skrip `uji_teks.py` mencocokkan pola huruf dari `gfx.c` dengan piksel hijau di jendela terminal bawaan pada layar 1024 × 768. Pemeriksa mengenali pesan sukses program C, tiga penolakan penyalinan, isi kode yang disalin, statistik memori dan ringkasan proses. Warna teks lain serta bentuk huruf yang sama persis membutuhkan pemeriksaan visual.
+
+![Memori, sistem berkas dan waktu aktif](statistik.png)
+
+![Pemakaian dua prosesor virtual](proses.png)
+
+Versi x86-64 `0c3e0ed2990847d4b1b70f342d764e7d10c13679cfe22f84d2b5027126542b7b` lulus pengujian ulang lima program i686, contoh Windows, pemulihan pengecualian, pembacaan WAV dan interaksi desktop. Pemasangan permanen terakhir diuji pada citra i686 sebelumnya yang tercantum di bagian perlindungan salinan.
+
 ## Pengujian yang masih diperlukan
 
 Uji pemulihan saat kehabisan ruang, perubahan tautan selama penyalinan, perubahan resolusi berulang, layanan Ollama dan koneksi jaringan eksternal. Uji pada perangkat fisik belum dilakukan.

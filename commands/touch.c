@@ -18,11 +18,11 @@ int main(int jumlah_argumen, char** argumen) {
     if (jumlah_argumen < 2) { write(2, "cara pakai: touch BERKAS...\n", sizeof("cara pakai: touch BERKAS...\n") - 1); return 2; }
     int status = 0;
     for (int i = 1; i < jumlah_argumen; i++) {
-        int t; uint32_t sz;
-        if (file_stat(argumen[i], &t, &sz) == 0) continue;
-        int fd = open(argumen[i], O_WRONLY | O_CREAT);
-        if (fd < 0) { lapor_galat("touch", argumen[i], "gagal membuat"); status = 1; continue; }
-        close(fd);
+        int t; uint32_t ukuran;
+        if (file_stat(argumen[i], &t, &ukuran) == 0) continue;
+        int deskriptor = open(argumen[i], O_WRONLY | O_CREAT);
+        if (deskriptor < 0) { lapor_galat("touch", argumen[i], "gagal membuat"); status = 1; continue; }
+        close(deskriptor);
     }
     return status;
 }

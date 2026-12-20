@@ -8,14 +8,17 @@
 
 int main(int jumlah_argumen, char** argumen) {
     (void)jumlah_argumen; (void)argumen;
-    sys_info_t s;
-    sys_info(&s);
-    if (!s.fs_blocks) { print("Unknown file system or unreadable disk."); return 1; }
-    print("File system ext2");
-    printf("  total inodes   %d\n", s.fs_inodes);
-    printf("  free inodes    %d\n", s.fs_free_inodes);
-    int per_mb = 1024 * 1024 / s.fs_block_size;
-    printf("  total blocks   %d of %d bytes (%d MB)\n", s.fs_blocks, s.fs_block_size, s.fs_blocks / per_mb);
-    printf("  free blocks    %d (%d MB)\n", s.fs_free_blocks, s.fs_free_blocks / per_mb);
+    sys_info_t sistem;
+    sys_info(&sistem);
+    if (!sistem.fs_blocks || !sistem.fs_block_size || sistem.fs_block_size > 1024*1024) {
+        print("Sistem berkas tidak dikenal atau diska tidak terbaca.");
+        return 1;
+    }
+    print("Sistem berkas ext2");
+    printf("  jumlah inode   %d\n", sistem.fs_inodes);
+    printf("  inode bebas    %d\n", sistem.fs_free_inodes);
+    int per_mib = 1024 * 1024 / sistem.fs_block_size;
+    printf("  jumlah blok    %d x %d bita (%d MiB)\n", sistem.fs_blocks, sistem.fs_block_size, sistem.fs_blocks / per_mib);
+    printf("  blok bebas     %d (%d MiB)\n", sistem.fs_free_blocks, sistem.fs_free_blocks / per_mib);
     return 0;
 }
