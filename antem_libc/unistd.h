@@ -68,6 +68,8 @@ int symlink(const char *target, const char *linkpath);
 int readlink(const char *pathname, char *buf, int size);
 int rename(const char *oldpath, const char *newpath);
 int file_links(const char *pathname);
+// Hasil 1 jika kedua jalur merujuk inode yang sama, -1 jika sumber hilang.
+int berkas_sama(const char *sumber, const char *tujuan);
 
 // System (syscalls 57-61), for the terminal's commands. The same
 // structures are in the kernel (sys_info_t, proc_info_t): change them together.

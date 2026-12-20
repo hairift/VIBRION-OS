@@ -32,7 +32,7 @@ ls
 man cp
 ```
 
-Perintah `cp` dapat menimpa berkas tujuan. Pemeriksaan jalur identik tidak mendeteksi semua cara merujuk berkas yang sama, misalnya melalui tautan keras. Hindari memakai berkas sumber sebagai tujuan.
+Perintah `cp` dapat menimpa berkas tujuan. Kernel memeriksa apakah kedua jalur mengarah ke inode yang sama sebelum penyalinan. Jangan mengganti tautan atau mengubah berkas selama penyalinan berlangsung.
 
 Untuk meninjau mesin, jalankan `ps`, `meminfo`, `fsinfo`, `disks`, `pci` dan `dmesg`. Perintah `top -n 3` membatasi pemantauan pada tiga pembaruan. Baca `man shell` untuk mempelajari penyaluran keluaran dan pengendalian pekerjaan.
 

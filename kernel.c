@@ -5609,6 +5609,12 @@ void syscall_handler(uint32_t sys_id, uint32_t arg1, uint32_t arg2, uint32_t arg
                 case 2: if (r->buf && r->max > 0) res = ext2_readlink(fa, r->buf, (uint32_t)r->max); break;
                 case 3: if (r->b) res = ext2_rename(fa, fb); break;
                 case 4: res = ext2_lstat(fa, &r->type, &r->size, &r->links); break;
+                case 5: {
+                    if (!r->b) break;
+                    uint32_t sumber = ext2_resolve_path(fa);
+                    if (sumber) res = sumber == ext2_resolve_path(fb);
+                    break;
+                }
             }
             vfs_release();
             r->res = res;

@@ -34,7 +34,9 @@ int salin(const char* sumber, const char* sasaran) {
     }
     if (file_stat(sumber, &jenis, &ukuran) != 0) { lapor_galat("cp", sumber, "berkas tidak ditemukan"); return 1; }
     if (jenis == 1) { lapor_galat("cp", sumber, "berupa direktori"); return 1; }
-    if (!strcmp(sumber, tujuan)) { lapor_galat("cp", sumber, "sumber dan tujuan sama"); return 1; }
+    int sama = berkas_sama(sumber, tujuan);
+    if (sama < 0) { lapor_galat("cp", sumber, "gagal memeriksa sumber"); return 1; }
+    if (sama) { lapor_galat("cp", sumber, "sumber dan tujuan sama"); return 1; }
     int masukan = open(sumber, O_RDONLY);
     if (masukan < 0) { lapor_galat("cp", sumber, "gagal membaca"); return 1; }
     int keluaran = open(tujuan, O_WRONLY | O_CREAT | O_TRUNC);

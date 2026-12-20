@@ -9,6 +9,7 @@
 - [ ] Lokalkan sisa dialog, komentar, dokumentasi pengembang dan variabel. Pertahankan nama API, ABI dan pemberitahuan lisensi.
 - [x] Uji ext2, GRUB, boot QEMU, pencarian, terminal, manual dan TCC. Simpan tangkapan layar asli.
 - [x] Uji pemasangan otomatis ke diska virtual Q35 kosong, mulai ulang tanpa ISO, baca ulang berkas dan periksa ext2.
+- [x] Cegah penyalinan ke inode yang sama dan uji jalur identik, tautan keras serta tautan simbolis.
 - [x] Uji pengandar RTL8139 melalui ARP dan ping ke gerbang virtual.
 - [x] Rekam 14 jendela aplikasi serta cocokkan keluaran AC97 dengan seluruh sampel nada bawaan.
 - [ ] Uji seluruh alur aplikasi, jaringan eksternal, perangkat audio fisik, penyimpanan jangka panjang dan pemulihan.
@@ -18,8 +19,11 @@
 - [x] Jalankan program EDXI i686 bawaan melalui segmen kompatibilitas dan gerbang layanan kernel 64-bit. Uji uname, echo, cat, grep dan man.
 - [x] Pulihkan konsol x86-64 sesudah dua jenis pengecualian CPU dari aplikasi pengguna.
 - [x] Tampilkan konsol x86-64 pada layar grafis 1024 × 768 dengan latar Carina dan kursor.
+- [x] Tambahkan dok, tetikus PS/2, jendela yang bisa digeser, penjelajah ext2, pratinjau teks dan draf Catatan di RAM pada x86-64.
+- [x] Uji pembacaan blok tak langsung ganda pada berkas WAV berukuran 384.044 bita.
+- [x] Evaluasi PE32+ dan jalankan contoh konsol yang memakai tiga fungsi KERNEL32 di Windows dan VIBRION.
 - [ ] Lengkapi SMP, penjadwalan, pengandar, grafis, seluruh layanan EDXI, pustaka dan TCC di x86-64. Uji kesetaraan aplikasi.
-- [ ] Evaluasi pemuat PE dan API Windows. Uji pemakaian harian serta pemulihan data.
+- [ ] Lengkapi dukungan aplikasi dan pemasang Windows. Uji pemakaian harian serta pemulihan data.
 - [ ] Setelah seluruh pekerjaan selesai, dorong ke main, isi profil GitHub dan terbitkan ISO beserta checksum.
 
 ## Arahan desain

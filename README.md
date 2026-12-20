@@ -5,6 +5,7 @@
 <p align="center">
   <img alt="Versi 0.2 alfa" src="https://img.shields.io/badge/versi-0.2%20alfa-116399">
   <img alt="Arsitektur i686" src="https://img.shields.io/badge/arsitektur-i686-173249">
+  <img alt="Versi eksperimental x86-64" src="https://img.shields.io/badge/x86--64-eksperimental-79501b">
   <img alt="Lisensi GPL versi 2" src="https://img.shields.io/badge/lisensi-GPL%20v2-18715d">
 </p>
 
@@ -66,23 +67,40 @@ Jalankan `python3 uji_pasang.py` untuk mencoba pemasang pada diska sementara ber
 
 ![Pemasangan ke diska virtual selesai](dokumentasi/selesai.png)
 
-### Konsol x86-64
+### Desktop eksperimental x86-64
 
 Setelah membuat ISO i686, jalankan perintah berikut dari akar proyek. Skrip mengambil volume ext2 dari ISO desktop agar kedua versi membaca berkas sistem yang sama. Konsol grafis memerlukan VGA standar dengan resolusi 1024 × 768 dan kedalaman warna 32 bit.
 
 ```bash
+sudo apt-get install gcc-mingw-w64-x86-64 python3-pefile
 bash x86_64/bangun.sh
 sha256sum -c VIBRION-konsol-x86_64.iso.sha256
+python3 x86_64/uji_meja.py
 qemu-system-x86_64 -m 256 -vga std -cdrom VIBRION-konsol-x86_64.iso -nic none
 ```
 
 Ketik `bantuan` di konsol. Perintah `versi`, `memori`, `waktu`, `ls /` dan `cat /system/profile` dijalankan oleh kernel 64-bit. Perintah `jalankan uname`, `jalankan echo halo`, `jalankan man help`, `jalankan cat /system/profile` dan `jalankan grep desktop /system/profile` memakai program EDXI i686 dari volume tersebut. Keluaran `uname` menunjukkan versi program lama. Gunakan `versi` untuk melihat arsitektur kernel aktif.
 
-![Konsol x86-64 menjalankan program EDXI](dokumentasi/arsitektur.png)
+Klik dok atau gunakan pintasan berikut. Geser bilah judul untuk memindahkan jendela. Tombol kuning menyembunyikannya.
+
+| Tombol | Fungsi |
+| --- | --- |
+| F1 | Kembali ke Terminal |
+| F2 | Jelajahi volume ext2. Tekan panah atas atau bawah untuk memilih, Enter untuk membuka dan Backspace untuk kembali |
+| F3 | Tulis draf sementara hingga 1.600 karakter. Draf hilang saat mesin dimatikan |
+| F4 | Tampilkan latar desktop |
+
+![Penjelajah berkas x86-64](dokumentasi/folder64.png)
+
+![Pembaca manual x86-64](dokumentasi/manual64.png)
+
+Ketik `jalankan salam.exe` untuk mencoba program konsol Windows x64 yang dikemas bersama kernel. Program ini menggunakan tiga fungsi dari KERNEL32. Pemasang aplikasi Windows dan berkas EXE lain belum didukung.
+
+![Terminal x86-64 menjalankan program i686 dan contoh Windows](dokumentasi/arsitektur.png)
 
 ### Batasan versi alfa
 
-Desktop dan pemasang masih memakai kernel i686. Konsol x86-64 mendukung satu aplikasi sekaligus dengan volume baca saja. Dukungan aplikasi Windows, port desktop 64-bit, lokalisasi menyeluruh dan pengujian penggunaan harian masih terbuka. Penaut juga melaporkan segmen pengandar yang dapat dibaca, ditulis dan dieksekusi sekaligus. Belum ada jaminan keamanan atau keandalan untuk data penting.
+Desktop lengkap dan pemasang masih memakai kernel i686. Versi x86-64 menampilkan satu jendela aktif dan mengakses volume dalam mode baca saja. Kesetaraan aplikasi, lokalisasi menyeluruh dan pengujian penggunaan harian masih terbuka. Penaut juga melaporkan segmen pengandar yang dapat dibaca, ditulis dan dieksekusi sekaligus. Belum ada jaminan keamanan atau keandalan untuk data penting.
 
 - [Panduan aplikasi dan latihan terminal](dokumentasi/APLIKASI.md)
 - [Prosedur uji dan cara membaca hasilnya](dokumentasi/PENGUJIAN.md)

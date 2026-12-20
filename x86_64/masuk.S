@@ -4,8 +4,16 @@
 simpan_rsp: .quad 0
 .section .text
 .code64
-.global masuk_edxi, layanan_edxi
+.global masuk_edxi, layanan_edxi, masuk_salam
 masuk_edxi:
+    mov $0x40000010, %edi
+    mov $0x1b, %esi
+    mov $0x407ffff0, %edx
+    jmp masuk_pengguna
+masuk_salam:
+    mov $0x3b, %esi
+    mov $0x407fffc8, %edx
+masuk_pengguna:
     push %rbx
     push %rbp
     push %r12
@@ -14,10 +22,10 @@ masuk_edxi:
     push %r15
     mov %rsp, simpan_rsp(%rip)
     pushq $0x23
-    pushq $0x407ffff0
+    push %rdx
     pushq $0x202
-    pushq $0x1b
-    pushq $0x40000010
+    push %rsi
+    push %rdi
     mov $0x23, %ax
     mov %ax, %ds
     mov %ax, %es
@@ -28,6 +36,14 @@ masuk_edxi:
     xor %ebp, %ebp
     xor %esi, %esi
     xor %edi, %edi
+    xor %r8d, %r8d
+    xor %r9d, %r9d
+    xor %r10d, %r10d
+    xor %r11d, %r11d
+    xor %r12d, %r12d
+    xor %r13d, %r13d
+    xor %r14d, %r14d
+    xor %r15d, %r15d
     iretq
 
 # Gerbang int 0x80. TSS menyediakan tumpukan kernel tersendiri.
@@ -66,7 +82,10 @@ galat_dengan_kode:
 galat_tanpa_kode:
     cld
     cmpw $0x1b, 8(%rsp)
+    je pulih
+    cmpw $0x3b, 8(%rsp)
     jne berhenti
+pulih:
     and $-16, %rsp
     lea pesan_galat(%rip), %rdi
     call cetak

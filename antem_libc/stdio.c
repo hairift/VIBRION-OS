@@ -1333,6 +1333,10 @@ int file_lstat(const char* path, int* type, uint32_t* size) {
     if (size) *size = r.size;
     return 0;
 }
+int berkas_sama(const char *sumber, const char *tujuan) {
+    link_req_t permintaan = { 5, sumber, tujuan, 0, 0, 0, 0, 0, 0 };
+    return link_call(&permintaan);
+}
 int file_links(const char* path) {
     link_req_t r = { 4, path, 0, 0, 0, 0, 0, 0, 0 };
     return link_call(&r) == 0 ? (int)r.links : -1;

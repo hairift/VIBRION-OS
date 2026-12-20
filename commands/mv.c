@@ -16,14 +16,14 @@ static void lapor_galat(const char* jalur, const char* pesan) {
 int main(int jumlah_argumen, char** argumen) {
     if (jumlah_argumen != 3) { write(2, "cara pakai: mv SUMBER TUJUAN\n", sizeof("cara pakai: mv SUMBER TUJUAN\n") - 1); return 2; }
     const char* sumber = argumen[1];
-    int t; uint32_t sz;
+    int jenis; uint32_t ukuran;
     char tujuan[256];
     if (strlen(argumen[2]) > 200) { lapor_galat(argumen[2], "nama terlalu panjang"); return 1; }
     strcpy(tujuan, argumen[2]);
-    if (file_lstat(sumber, &t, &sz) != 0) { lapor_galat(sumber, "berkas tidak ditemukan"); return 1; }
-    if (file_stat(tujuan, &t, &sz) == 0 && t == 1) {    // ke dalam direktori
+    if (file_lstat(sumber, &jenis, &ukuran) != 0) { lapor_galat(sumber, "berkas tidak ditemukan"); return 1; }
+    if (file_stat(tujuan, &jenis, &ukuran) == 0 && jenis == 1) {    // ke dalam direktori
         int n = strlen(sumber);
-        while (n > 1 && sumber[n - 1] == '/') n--;       // "a/" is "a"
+        while (n > 1 && sumber[n - 1] == '/') n--;       // hapus garis miring penutup
         int s = n;
         while (s > 0 && sumber[s - 1] != '/') s--;
         n = strlen(tujuan);
@@ -36,11 +36,11 @@ int main(int jumlah_argumen, char** argumen) {
         n = strlen(tujuan);
         while (n > 1 && tujuan[n - 1] == '/') tujuan[--n] = '\0';
     }
-    int r = rename(sumber, tujuan);
-    if (r == 0) return 0;
-    lapor_galat(r == -4 ? sumber : tujuan,
-         r == -1 ? "tujuan berupa direktori" :
-         r == -2 ? "direktori tidak ditemukan" :
-         r == -4 ? "direktori tidak dapat dipindah ke dalam dirinya sendiri" : "gagal memindahkan");
+    int hasil = rename(sumber, tujuan);
+    if (hasil == 0) return 0;
+    lapor_galat(hasil == -4 ? sumber : tujuan,
+         hasil == -1 ? "tujuan berupa direktori" :
+         hasil == -2 ? "direktori tidak ditemukan" :
+         hasil == -4 ? "direktori tidak dapat dipindah ke dalam dirinya sendiri" : "gagal memindahkan");
     return 1;
 }

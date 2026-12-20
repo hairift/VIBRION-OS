@@ -88,6 +88,7 @@ gdt:
 .quad 0, 0x00af9a000000ffff, 0x00cf92000000ffff
 .quad 0x00cffa000000ffff, 0x00cff2000000ffff
 .quad 0, 0
+.quad 0x00affa000000ffff
 penunjuk_gdt:
 .word penunjuk_gdt - gdt - 1
 .long gdt

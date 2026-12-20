@@ -329,7 +329,7 @@ static int copy_file(const char* src, const char* dst) {
         if (write(out, copy_buf, n) != n) { ok = 0; break; }
     if (n < 0) ok = 0;
     close(in);
-    close(out);                 // the file reaches the disk here
+    if (close(out) < 0) ok = 0;
     return ok;
 }
 
@@ -373,14 +373,17 @@ static int inside(const char* p, const char* folder) {
     return !strncmp(p, folder, n) && (p[n] == '\0' || p[n] == '/');
 }
 
-// A free name in cwd for a copy of name: "name copy", "name copy 2"...,
-// before the extension of a file
-static void copy_name(char* out, const char* name, int folder) {
+// Sisakan ruang untuk akhiran sebelum ekstensi dan tolak kandidat yang terpotong.
+static int copy_name(char* out, const char* name, int folder) {
     char stem[NAME_MAX], ext[NAME_MAX] = "";
+    if (strlen(name) + 8 >= NAME_MAX) return 0;
     strcpy(stem, name);
     char* dot = folder ? 0 : strrchr(stem, '.');
     if (dot && dot != stem) { strcpy(ext, dot); *dot = '\0'; }
     for (int k = 1; k < 100; k++) {
+        int tambahan = 8 + (k == 1 ? 0 : k < 10 ? 2 : 3);
+        if (strlen(name) + tambahan >= NAME_MAX ||
+            strlen(cwd) + strlen(name) + tambahan + 1 >= 128) return 0;
         char p[PATH_MAX];
         strcpy(out, stem);
         strcat(out, " salinan");
@@ -388,8 +391,9 @@ static void copy_name(char* out, const char* name, int folder) {
                      num[0] = ' '; for (int q = 0; q < j; q++) num[q + 1] = r[j - 1 - q]; num[j + 1] = '\0'; strcat(out, num); }
         strcat(out, ext);
         join(p, cwd, out);
-        if (!exists(p)) return;
+        if (!exists(p)) return 1;
     }
+    return 0;
 }
 
 // The clipboard: whole paths, and whether they were cut
@@ -428,10 +432,15 @@ static void cmd_paste(void) {
         }
         if (!strcmp(from_dir, cwd)) {
             if (clip_cut) continue;                 // moved to where it is
-            copy_name(name, base_name(src), t == 1);
+            if (!copy_name(name, base_name(src), t == 1)) { failed++; continue; }
         } else {
+            if (strlen(cwd) + strlen(name) + 1 >= 128) { failed++; continue; }
             join(dst, cwd, name);
             if (exists(dst)) {
+                if (berkas_sama(src, dst) != 0) {
+                    gui_message("Berkas", "Tujuan sama dengan sumber atau sumber tidak dapat diperiksa.");
+                    continue;
+                }
                 static char q[NAME_MAX + 80];
                 strcpy(q, "Nama \""); strcat(q, name); strcat(q, "\" sudah ada. Timpa?");
                 if (!gui_ask("Berkas", q)) continue;

@@ -14,16 +14,16 @@ static void lapor_galat(const char* perintah, const char* jalur, const char* pes
 }
 
 int main(int jumlah_argumen, char** argumen) {
-    int ricorsivo = 0, status = 0, i = 1;
-    if (jumlah_argumen > 1 && strcmp(argumen[1], "-r") == 0) { ricorsivo = 1; i = 2; }
+    int rekursif = 0, status = 0, i = 1;
+    if (jumlah_argumen > 1 && strcmp(argumen[1], "-r") == 0) { rekursif = 1; i = 2; }
     if (i >= jumlah_argumen) { write(2, "cara pakai: rm [-r] BERKAS...\n", sizeof("cara pakai: rm [-r] BERKAS...\n") - 1); return 2; }
     for (; i < jumlah_argumen; i++) {
-        int t; uint32_t sz;
-        // file_lstat: a symbolic link (type 2) is removed itself, never pesan it names
-        if (file_lstat(argumen[i], &t, &sz) != 0) { lapor_galat("rm", argumen[i], "berkas tidak ditemukan"); status = 1; continue; }
-        if (t == 1 && !ricorsivo) { lapor_galat("rm", argumen[i], "berupa direktori (use rm -r)"); status = 1; continue; }
-        int r = (t == 1) ? rmdir_all(argumen[i]) : unlink(argumen[i]);
-        if (r != 0) { lapor_galat("rm", argumen[i], "gagal menghapus"); status = 1; }
+        int jenis; uint32_t ukuran;
+        // Hapus tautan simbolis tanpa menghapus berkas yang ditunjuk.
+        if (file_lstat(argumen[i], &jenis, &ukuran) != 0) { lapor_galat("rm", argumen[i], "berkas tidak ditemukan"); status = 1; continue; }
+        if (jenis == 1 && !rekursif) { lapor_galat("rm", argumen[i], "berupa direktori (gunakan rm -r)"); status = 1; continue; }
+        int hasil = (jenis == 1) ? rmdir_all(argumen[i]) : unlink(argumen[i]);
+        if (hasil != 0) { lapor_galat("rm", argumen[i], "gagal menghapus"); status = 1; }
     }
     return status;
 }

@@ -43,6 +43,10 @@ ketik() {
         sleep 2
         echo 'screendump lokal/tcc.ppm'
         ketik c p spc u j i dot c spc u j i dot c
+        ketik l n spc u j i dot c spc k
+        ketik c p spc u j i dot c spc k
+        ketik l n spc minus s spc u j i dot c spc s
+        ketik c p spc u j i dot c spc s
         ketik c p spc u j i dot c spc b dot c
         ketik c a t spc b dot c
         ketik c a t spc h i l a n g

@@ -12,6 +12,7 @@ python3 uji_smp.py --putaran 3
 python3 uji_pasang.py
 python3 uji_aplikasi.py
 bash x86_64/bangun.sh
+python3 x86_64/uji_meja.py
 ```
 
 Proses pembuatan ISO memeriksa tanda Multiboot dan konsistensi ext2 sebelum dan sesudah berkas pemasang ditambahkan. Skrip membandingkan kernel, desktop, kompilator, skrip pustaka, logo, latar bawaan serta isi setiap manual dengan berkas yang dimasukkan ke citra.
@@ -56,7 +57,7 @@ Pada pembuatan berikutnya, ISO i686 dengan SHA-256 `cf614bbcf49976be86031f67d8e0
 
 ![Panel utama Pengaturan](pengaturan.png)
 
-## Citra desktop terbaru
+## Uji aplikasi dan suara
 
 ISO i686 dengan SHA-256 `1a0233dfaa181cad06408d0440f52f34fe380554e4c7eed56cd03973a65d59f3` lulus pengujian ulang terminal, kompilasi C, kalkulator dan pemasangan. Skrip `uji_aplikasi.py` juga merekam 14 jendela. Tangkapan layar memastikan jendela terbuka. Setiap fungsi di dalamnya masih perlu diuji tersendiri.
 
@@ -82,6 +83,16 @@ Pengujian yang sama lulus pada ISO grafis dengan SHA-256 `c50b00ee030edd1a85cc95
 
 ![Konsol grafis x86-64 setelah uji pemulihan](arsitektur.png)
 
+## Pengujian desktop 64-bit
+
+ISO dengan SHA-256 `4e99b066d59b050a52806f3c65546cbee7b9d079ba57c9574d8d101c1befc6f1` membaca 384.044 bita dari `/system/media/startup.wav` hingga blok tak langsung ganda. Program `salam.exe` menghasilkan pesan yang sama dan kode keluar nol di Windows dan VIBRION. Uji berikutnya menjalankan kembali program i686 `echo` lalu membaca jam kernel.
+
+Skrip `uji_meja.py` mengirim gerakan tetikus dan klik dok, lalu menelusuri direktori hingga `/system/man/ai`. Pemeriksa membedakan warna huruf manual dari pesan galat berkas biner. Skrip juga mengetik draf dua baris, menyembunyikan jendela, membandingkan layar setelah draf dibuka kembali, menyeret jendela dan memeriksa posisi baru kursor teks. Terakhir, F1 membuka terminal untuk menjalankan `versi`. Hasil tangkapan tersimpan di `lokal/meja64`.
+
+## Perlindungan salinan pada i686
+
+Pada ISO `fd64415890ca342825159b4e3cd2d21986c225ba086e3074953923d0860839ea`, TCC berhasil mengompilasi dan menjalankan program C. Perintah `cp` menolak tujuan yang sama dengan sumber dalam tiga percobaan. Percobaan pertama menggunakan nama identik, kedua melalui tautan keras dan ketiga melalui tautan simbolis. Salinan ke `b.c` masih memuat kode C semula. Uji pemasangan pada diska virtual kosong juga lulus, termasuk pembacaan berkas setelah mulai ulang dan lima tahap pemeriksaan ext2.
+
 ## Pengujian yang masih diperlukan
 
-Uji pemulihan saat kehabisan ruang, alias jalur berkas, perubahan resolusi berulang, layanan Ollama dan koneksi jaringan eksternal. Uji pada perangkat fisik belum dilakukan.
+Uji pemulihan saat kehabisan ruang, perubahan tautan selama penyalinan, perubahan resolusi berulang, layanan Ollama dan koneksi jaringan eksternal. Uji pada perangkat fisik belum dilakukan.

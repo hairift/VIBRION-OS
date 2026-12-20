@@ -56,7 +56,8 @@ static void perintah(char *baris, uint32_t memori) {
     while (*argumen == ' ') ++argumen;
     if (sama(baris, "bantuan"))
         cetak("versi  memori  waktu  ls [jalur]  cat jalur  bersih  mulaiulang\n"
-              "Program i686: jalankan uname, echo, cat, grep atau man NAMA\n");
+              "Program i686: jalankan uname, echo, cat, grep atau man NAMA\n"
+              "periksa jalur    Contoh Windows x64: jalankan salam.exe\n");
     else if (sama(baris, "jalankan")) jalankan(argumen);
     else if (sama(baris, "versi")) cetak("VIBRION OS x86-64 / kernel eksperimental\n");
     else if (sama(baris, "memori")) {
@@ -65,6 +66,7 @@ static void perintah(char *baris, uint32_t memori) {
         cetak("Waktu aktif: "); angka(detik_aktif()); cetak(" detik\n");
     } else if (sama(baris, "ls")) daftar(argumen);
     else if (sama(baris, "cat")) baca_teks(argumen);
+    else if (sama(baris, "periksa")) periksa_berkas(argumen);
     else if (sama(baris, "bersih")) bersihkan();
     else if (sama(baris, "mulaiulang")) keluar(0x64, 0xfe);
     else if (*baris) cetak("Perintah tidak dikenal. Ketik bantuan.\n");
@@ -87,6 +89,7 @@ void konsol(uint32_t memori, int grafis) {
         for (;;) {
             kursor();
             char c = baca_tombol();
+            if (!c || (grafis && tombol_meja(c))) continue;
             if (c == '\n') break;
             if (c == '\b') {
                 if (n) { --n; karakter(c); }

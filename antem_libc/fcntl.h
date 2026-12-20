@@ -1,4 +1,4 @@
-// Ante-Millennium Operating System - antem_fcntl
+// VIBRION OS - antem_fcntl
 // Copyright (C) 2026  Alberto Sanfelice
 
 // This program is free software; you can redistribute it and/or
@@ -16,23 +16,23 @@
 // <https://www.gnu.org/licenses/>.
 
 
-// Costanti POSIX per il controllo dei file
+// Konstanta POSIX untuk akses berkas
 
 #ifndef _ANTEM_FCNTL_H
 #define _ANTEM_FCNTL_H
 
-// --- Modalita' di accesso base ---
-#define O_RDONLY    0x0000  // Solo lettura
-#define O_WRONLY    0x0001  // Solo scrittura
-#define O_RDWR      0x0002  // Lettura e scrittura
+// --- Mode akses dasar ---
+#define O_RDONLY    0x0000  // Hanya baca
+#define O_WRONLY    0x0001  // Hanya tulis
+#define O_RDWR      0x0002  // Baca dan tulis
 
-// --- Flag di creazione e comportamento ---
-#define O_CREAT     0x0040  // Crea il file se non esiste
-#define O_EXCL      0x0080  // Errore se il file esiste gia'
-#define O_TRUNC     0x0200  // Svuota il file prima di scriverci
-#define O_APPEND    0x0400  // Scrivi sempre alla fine del file
+// --- Opsi pembuatan dan penulisan ---
+#define O_CREAT     0x0040  // Buat berkas jika belum ada
+#define O_EXCL      0x0080  // Gagal jika berkas sudah ada
+#define O_TRUNC     0x0200  // Kosongkan berkas sebelum menulis
+#define O_APPEND    0x0400  // Selalu tulis di akhir berkas
 
-// Flag obsoleto di Windows/DOS che TCC a volte cerca per sicurezza
-#define O_BINARY    0x0000  // (Su Linux/Ante-M i file sono sempre binari)
+// Penanda kompatibilitas Windows dan DOS untuk TCC
+#define O_BINARY    0x0000  // Berkas selalu diproses sebagai data biner
 
 #endif

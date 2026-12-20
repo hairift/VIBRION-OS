@@ -116,7 +116,31 @@ int tangani_layanan(uint32_t nomor, uint32_t alamat, uint32_t mode, uint32_t kel
     return 1;
 }
 
+// Pengemasan PE dilakukan oleh alat pembangunan untuk contoh bawaan.
+extern const uint8_t salam_awal[], salam_akhir[], layanan_awal[], layanan_akhir[];
+extern const uint8_t keluaran[], tulis[], selesai[];
+extern void masuk_salam(uintptr_t alamat);
+
+static void pasang_impor(unsigned posisi_impor, const uint8_t *fungsi) {
+    uint64_t alamat = DASAR + 0x600000 + ((uintptr_t)fungsi - (uintptr_t)layanan_awal);
+    for (int i = 0; i < 8; ++i) ruang[posisi_impor+i] = alamat >> (8*i);
+}
+#include "salam.h"
+
+static void contoh_windows(void) {
+    size_t citra = (uintptr_t)salam_akhir - (uintptr_t)salam_awal;
+    size_t layanan = (uintptr_t)layanan_akhir - (uintptr_t)layanan_awal;
+    if (citra > 0x600000 || layanan > 0x100000 || TITIK_MASUK >= citra) return;
+    for (size_t i = 0; i < UKURAN; ++i) ruang[i] = 0;
+    for (size_t i = 0; i < citra; ++i) ruang[i] = salam_awal[i];
+    for (size_t i = 0; i < layanan; ++i) ruang[0x600000+i] = layanan_awal[i];
+    berkas[0] = 0;
+    hubungkan();
+    masuk_salam(DASAR + TITIK_MASUK);
+}
+
 void jalankan(const char *perintah) {
+    if (sama(perintah, "salam.exe")) { contoh_windows(); return; }
     if (sama(perintah, "ujipulih")) {
         // UD2 lalu HLT di tingkat pengguna menguji dua bentuk bingkai CPU.
         ruang[16] = 0x0f;

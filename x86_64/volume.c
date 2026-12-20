@@ -39,22 +39,34 @@ int kaitkan(uintptr_t awal, uintptr_t akhir) {
     return inode(2) != NULL;
 }
 
-// Dua belas blok langsung dan satu tingkat blok tak langsung.
+// Blok berukuran 1 KiB memuat 256 alamat. Citra bawaan cukup dengan dua tingkat.
+#define JUMLAH_BLOK (12u + 256u + 256u * 256u)
 static const uint8_t *blok(const uint8_t *simpul, unsigned indeks) {
-    if (indeks >= 268) return NULL;
+    if (indeks >= JUMLAH_BLOK) return NULL;
     const uint8_t *entri = simpul + 40;
     if (indeks >= 12) {
-        uint64_t alamat = baca32(entri + 48);
+        int ganda = indeks >= 268;
+        uint64_t alamat = baca32(entri + (ganda ? 52 : 48));
         if (!alamat) return NULL;
         entri = rentang(alamat * 1024, 1024);
         if (!entri) return NULL;
-        indeks -= 12;
+        indeks -= ganda ? 268 : 12;
+        if (ganda) {
+            alamat = baca32(entri + (indeks / 256) * 4);
+            if (!alamat) return NULL;
+            entri = rentang(alamat * 1024, 1024);
+            if (!entri) return NULL;
+            indeks %= 256;
+        }
     }
     uint64_t alamat = baca32(entri + indeks * 4);
     return alamat ? rentang(alamat * 1024, 1024) : NULL;
 }
 
-static uint32_t telusuri(const uint8_t *direktori, const char *nama, size_t panjang) {
+typedef struct { unsigned awal, jumlah, kapasitas; entri_t *hasil; } halaman_t;
+
+static uint32_t telusuri(const uint8_t *direktori, const char *nama, size_t panjang,
+                         halaman_t *halaman) {
     if (!direktori || (baca16(direktori) & 0xf000) != 0x4000) return 0;
     uint32_t sisa = baca32(direktori + 4);
     for (unsigned i = 0; sisa; ++i) {
@@ -68,7 +80,16 @@ static uint32_t telusuri(const uint8_t *direktori, const char *nama, size_t panj
             j += langkah;
             uint32_t nomor = baca32(baris);
             if (!nomor) continue;
-            if (!nama) {
+            if (halaman) {
+                if (!n || (baris[8] == '.' && (n == 1 || (n == 2 && baris[9] == '.')))) continue;
+                if (halaman->awal) { --halaman->awal; continue; }
+                const uint8_t *anak = inode(nomor);
+                if (!anak || halaman->jumlah >= halaman->kapasitas) return 0;
+                entri_t *item = &halaman->hasil[halaman->jumlah++];
+                item->folder = (baca16(anak) & 0xf000) == 0x4000;
+                for (unsigned k = 0; k < n; ++k) item->nama[k] = baris[8+k];
+                item->nama[n] = 0;
+            } else if (!nama) {
                 for (unsigned k = 0; k < n; ++k) karakter(baris[8+k]);
                 cetak("  ");
             } else if (panjang == n) {
@@ -88,7 +109,7 @@ static const uint8_t *cari(const char *jalur) {
         if (*jalur == '/') { ++jalur; continue; }
         const char *nama = jalur;
         while (*jalur && *jalur != '/') ++jalur;
-        simpul = inode(telusuri(simpul, nama, jalur - nama));
+        simpul = inode(telusuri(simpul, nama, jalur - nama, NULL));
     }
     return simpul;
 }
@@ -99,8 +120,14 @@ void daftar(const char *jalur) {
         cetak("Direktori tidak ditemukan.\n");
         return;
     }
-    telusuri(simpul, NULL, 0);
+    telusuri(simpul, NULL, 0, NULL);
     karakter('\n');
+}
+
+int isi_folder(const char *jalur, unsigned awal, entri_t *daftar, unsigned kapasitas) {
+    halaman_t halaman = {awal, 0, kapasitas, daftar};
+    telusuri(cari(jalur), NULL, 0, &halaman);
+    return halaman.jumlah;
 }
 
 int baca_bagian(const char *jalur, uint8_t *tujuan, uint32_t posisi,
@@ -108,7 +135,7 @@ int baca_bagian(const char *jalur, uint8_t *tujuan, uint32_t posisi,
     const uint8_t *simpul = cari(jalur);
     if (!simpul || (baca16(simpul) & 0xf000) != 0x8000) return -1;
     *panjang = baca32(simpul + 4);
-    if (*panjang > 268 * 1024) return -1;
+    if (*panjang > JUMLAH_BLOK * 1024) return -1;
     if (posisi >= *panjang) return 0;
     uint32_t sisa = *panjang - posisi;
     if (kapasitas < sisa) sisa = kapasitas;
@@ -140,7 +167,7 @@ void baca_teks(const char *jalur) {
         return;
     }
     uint32_t sisa = baca32(simpul + 4);
-    if (sisa > 268 * 1024) { cetak("Berkas melebihi 268 KiB.\n"); return; }
+    if (sisa > JUMLAH_BLOK * 1024) { cetak("Berkas terlalu besar.\n"); return; }
     for (unsigned i = 0; sisa; ++i) {
         const uint8_t *isi = blok(simpul, i);
         if (!isi) { cetak("Blok tidak dapat dibaca.\n"); return; }
@@ -152,4 +179,18 @@ void baca_teks(const char *jalur) {
         sisa -= n;
     }
     karakter('\n');
+}
+
+void periksa_berkas(const char *jalur) {
+    uint8_t isi[4096];
+    uint32_t panjang, dibaca = 0;
+    do {
+        int n = baca_bagian(jalur, isi, dibaca, sizeof isi, &panjang);
+        if (n < 0 || (!n && dibaca < panjang)) {
+            cetak("Tidak dapat membaca seluruh berkas.\n");
+            return;
+        }
+        dibaca += n;
+    } while (dibaca < panjang);
+    cetak("Bita terbaca: "); angka(dibaca); karakter('\n');
 }

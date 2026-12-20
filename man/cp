@@ -7,6 +7,7 @@ PENGGUNAAN
 KETERANGAN
     Jika tujuan berupa direktori, gunakan nama asal. Berkas tujuan yang
     sudah ada akan ditimpa. Penyalinan direktori belum didukung.
+    Dua jalur ke inode yang sama ditolak, termasuk tautan keras dan simbolis.
 
 LIHAT JUGA
     mv, rm

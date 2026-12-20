@@ -14,35 +14,35 @@ static void lapor_galat(const char* jalur, const char* pesan) {
 }
 
 int main(int jumlah_argumen, char** argumen) {
-    int sym = 0, i = 1;
-    if (jumlah_argumen > 1 && strcmp(argumen[1], "-s") == 0) { sym = 1; i = 2; }
+    int simbolis = 0, i = 1;
+    if (jumlah_argumen > 1 && strcmp(argumen[1], "-s") == 0) { simbolis = 1; i = 2; }
     if (jumlah_argumen - i != 2) { write(2, "cara pakai: ln [-s] TARGET NAMA\n", sizeof("cara pakai: ln [-s] TARGET NAMA\n") - 1); return 2; }
-    const char* target = argumen[i];
-    char name[256];
-    int t; uint32_t sz;
+    const char* sasaran = argumen[i];
+    char nama[256];
+    int jenis; uint32_t ukuran;
     if (strlen(argumen[i + 1]) > 200) { lapor_galat(argumen[i + 1], "nama terlalu panjang"); return 1; }
-    strcpy(name, argumen[i + 1]);
-    if (file_stat(name, &t, &sz) == 0 && t == 1) {    // into a folder
-        int n = strlen(target);
-        while (n > 1 && target[n - 1] == '/') n--;
+    strcpy(nama, argumen[i + 1]);
+    if (file_stat(nama, &jenis, &ukuran) == 0 && jenis == 1) {    // ke dalam direktori
+        int n = strlen(sasaran);
+        while (n > 1 && sasaran[n - 1] == '/') n--;
         int s = n;
-        while (s > 0 && target[s - 1] != '/') s--;
-        int k = strlen(name);
-        if (k + (k && name[k - 1] != '/') + (n - s) >= sizeof(name)) {
-            lapor_galat(name, "jalur terlalu panjang");
+        while (s > 0 && sasaran[s - 1] != '/') s--;
+        int k = strlen(nama);
+        if (k + (k && nama[k - 1] != '/') + (n - s) >= sizeof(nama)) {
+            lapor_galat(nama, "jalur terlalu panjang");
             return 1;
         }
-        if (k && name[k - 1] != '/') strcat(name, "/");
-        k = strlen(name);
-        for (int j = s; j < n; j++) name[k++] = target[j];
-        name[k] = '\0';
+        if (k && nama[k - 1] != '/') strcat(nama, "/");
+        k = strlen(nama);
+        for (int j = s; j < n; j++) nama[k++] = sasaran[j];
+        nama[k] = '\0';
     }
-    if (!sym && file_lstat(target, &t, &sz) != 0) { lapor_galat(target, "berkas tidak ditemukan"); return 1; }
-    int r = sym ? symlink(target, name) : link(target, name);
-    if (r == 0) return 0;
-    lapor_galat(r == -1 ? target : name,
-         r == -1 ? "direktori hanya mendukung tautan simbolis (ln -s)" :
-         r == -2 ? "direktori tidak ditemukan" :
-         r == -3 ? "sudah ada" : "gagal membuat tautan");
+    if (!simbolis && file_lstat(sasaran, &jenis, &ukuran) != 0) { lapor_galat(sasaran, "berkas tidak ditemukan"); return 1; }
+    int hasil = simbolis ? symlink(sasaran, nama) : link(sasaran, nama);
+    if (hasil == 0) return 0;
+    lapor_galat(hasil == -1 ? sasaran : nama,
+         hasil == -1 ? "direktori hanya mendukung tautan simbolis (ln -s)" :
+         hasil == -2 ? "direktori tidak ditemukan" :
+         hasil == -3 ? "sudah ada" : "gagal membuat tautan");
     return 1;
 }
