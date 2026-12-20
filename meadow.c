@@ -69,10 +69,10 @@ static void cmd_restart(void) { want_restart = 1; }
 static void cmd_quit(void)    { want_quit = 1; }
 
 static menu_item_t file_menu[] = {
-    { "Save Animal...", cmd_save },
-    { "Load Animal...", cmd_load },
-    { "Start Again",    cmd_restart },
-    { "Quit",           cmd_quit },
+    { "Simpan hewan...", cmd_save },
+    { "Muat hewan...", cmd_load },
+    { "Ulangi",    cmd_restart },
+    { "Keluar",           cmd_quit },
 };
 
 // ---------------------------------------------------------------------------
@@ -166,27 +166,27 @@ static void do_save(void) {
     if (sel < 0) return;
     char p[256];
     strcpy(p, ANIMAL_FILE);
-    if (!gui_file_save("Save Animal", p, sizeof p)) return;
+    if (!gui_file_save("Simpan hewan", p, sizeof p)) return;
     ai_genome_t* g = (ai_genome_t*)sel_genome();
     g->fitness = eco_fitness(&eco.an[sel]);
-    if (!ai_genome_save(g, p)) gui_message("Save Animal", "The file could not be written.");
+    if (!ai_genome_save(g, p)) gui_message("Simpan hewan", "Berkas gagal disimpan.");
 }
 
 static void do_load(void) {
     char p[256];
     strcpy(p, ANIMAL_FILE);
-    if (!gui_file_open("Load Animal", p, sizeof p)) return;
+    if (!gui_file_open("Muat hewan", p, sizeof p)) return;
     ai_genome_t* g = ai_genome_load(p);
     int kind = !g ? -1 : g->inputs == ECO_PREY_IN ? ECO_PREY : g->inputs == ECO_HUNT_IN ? ECO_HUNT : -1;
     if (kind < 0 || g->outputs != ECO_OUTPUTS) {
         ai_genome_free(g);
-        gui_message("Load Animal", "That file is not an animal of Meadow.");
+        gui_message("Muat hewan", "Berkas hewan Meadow tidak valid.");
         return;
     }
     // it takes the place of its kind's worst, alive, and is shown
     int i = eco_put_genome(&eco, kind, g);
     ai_genome_free(g);
-    if (i < 0) { gui_message("Load Animal", "Not enough memory."); return; }
+    if (i < 0) { gui_message("Muat hewan", "Memori tidak cukup."); return; }
     choose(i);
 }
 
@@ -222,7 +222,7 @@ static int fit_buffer(uint32_t** buf, int* bw_, int* bh_, int w, int h) {
 // would count for the window's least size, and they follow its width:
 // the window would grow at every frame)
 static void counters(uint32_t* buf, int w, int h, const int* values) {
-    static const char* names[3] = { "Grazers", "Hunters", "Births" };
+    static const char* names[3] = { "Perumput", "Pemburu", "Lahir" };
     gfx_target_begin(buf, w, h, 0);             // with transparency: round corners
     int dw = (w - 16) / 3;
     for (int i = 0; i < 3; i++) {
@@ -246,7 +246,7 @@ int main(void) {
     td_out_n = ECO_OUTPUTS;
     td_pad = 8;
     meadow_reset();
-    if (!ready_) { gui_message("Meadow", "Not enough memory for the meadow."); return 1; }
+    if (!ready_) { gui_message("Meadow", "Memori tidak cukup untuk simulasi."); return 1; }
     make_dot(dots[0], ECO_PREY_INK);
     make_dot(dots[1], ECO_HUNT_INK);
     make_dot(dots[2], ECO_GRASS_INK);
@@ -259,7 +259,7 @@ int main(void) {
         if (want_load) { want_load = 0; do_load(); }
         if (want_restart) {
             want_restart = 0;
-            if (gui_ask("Start Again", "Forget every animal and start a new meadow?")) meadow_reset();
+            if (gui_ask("Ulangi", "Hapus semua hewan dan mulai simulasi baru?")) meadow_reset();
             last_tick = get_ticks();
         }
 
@@ -267,7 +267,7 @@ int main(void) {
         advance(now);
 
         gui_clear();
-        gui_menu("File", file_menu, 4);
+        gui_menu("Berkas", file_menu, 4);
         int ww = 0, wh = 0;
         get_window_size(&ww, &wh);
         int cw = ww - 8, ch = wh - 34;              // the room inside the window
@@ -312,10 +312,10 @@ int main(void) {
         }
 
         // the buttons and the clock above the meadow
-        gui_action_button(ANCHOR_TL, fx, 10, 84, 25, BUTTON_DEFAULT, 0xFF000000, paused ? "Resume" : "Pause", cmd_pause);
-        const char* sp = speed == 1 ? "Speed 1x" : speed == 2 ? "Speed 2x" : speed == 4 ? "Speed 4x" : "Speed max";
+        gui_action_button(ANCHOR_TL, fx, 10, 84, 25, BUTTON_DEFAULT, 0xFF000000, paused ? "Lanjut" : "Jeda", cmd_pause);
+        const char* sp = speed == 1 ? "Laju 1x" : speed == 2 ? "Laju 2x" : speed == 4 ? "Laju 4x" : "Maks.";
         gui_action_button(ANCHOR_TL, fx + 92, 10, 104, 25, BUTTON_DEFAULT, 0xFF000000, sp, cmd_speed);
-        gui_action_button(ANCHOR_TL, fx + 204, 10, 104, 25, BUTTON_DEFAULT, 0xFF000000, "Start again", cmd_restart);
+        gui_action_button(ANCHOR_TL, fx + 204, 10, 104, 25, BUTTON_DEFAULT, 0xFF000000, "Ulangi", cmd_restart);
         {
             char st[32];
             int secs = (int)(eco.step / 60);
@@ -325,13 +325,13 @@ int main(void) {
 
         // the legend under the meadow
         {
-            static const char* names[3] = { "Grazers", "Hunters", "Grass" };
+            static const char* names[3] = { "Perumput", "Pemburu", "Rumput" };
             int ly = fy + mh + 8;
             for (int i = 0; i < 3; i++) {
                 gui_image(fx + i * 90, ly + 3, 12, 12, dots[i]);
                 gui_text(ANCHOR_TL, fx + i * 90 + 16, ly, names[i], 0xFF101418);
             }
-            const char* hint = "Click an animal to see its mind";
+            const char* hint = "Klik hewan untuk melihat jaringannya";
             gui_text(ANCHOR_TL, fx + mw - get_prop_string_width(hint), ly, hint, 0xFF8A8F96);
         }
 
@@ -357,19 +357,19 @@ int main(void) {
             char line[96];
             int life = k->lived / 60;
             if (k->kind == ECO_HUNT)
-                snprintf(line, sizeof line, "Hunter #%d: %d s of life, %d eaten%s", k->id, life, k->eaten,
-                         eco_ready(k) ? "" : ", too young to judge");
+                snprintf(line, sizeof line, "Pemburu #%d umur %d dtk, %d mangsa%s", k->id, life, k->eaten,
+                         eco_ready(k) ? "" : ", belum dinilai");
             else
-                snprintf(line, sizeof line, "Grazer #%d: %d s of life, %d young%s", k->id, life, k->children,
-                         eco_ready(k) ? "" : ", too young to judge");
+                snprintf(line, sizeof line, "Perumput #%d umur %d dtk, %d anak%s", k->id, life, k->children,
+                         eco_ready(k) ? "" : ", belum dinilai");
             if (eco_ready(k)) {
                 char f[24];
-                snprintf(f, sizeof f, ", fitness %.1f", eco_fitness(k));
+                snprintf(f, sizeof f, ", nilai %.1f", eco_fitness(k));
                 strcat(line, f);
             }
             gui_text_bold(ANCHOR_TL, px, ty, line, 0xFF101418);
         } else
-            gui_text_bold(ANCHOR_TL, px, ty, "Nobody is alive: newcomers are on their way", 0xFF101418);
+            gui_text_bold(ANCHOR_TL, px, ty, "Populasi baru akan muncul", 0xFF101418);
         int nby = ty + 22, nbh = ch - nby - MARGIN;
         if (nbh < 120) nbh = 120;
         fit_buffer(&bbuf, &bw, &bh, pw, nbh);

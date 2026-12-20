@@ -32,6 +32,7 @@
 // l'aveva, la console se e' partito col comando desktop, altrimenti il
 // desktop del kernel.
 
+#include "antem_libc/nama_aplikasi.h"
 #include "gfx.h"
 #include "antem_libc/stdio.h"
 #include "antem_libc/stdlib.h"
@@ -840,19 +841,6 @@ static sm_icon_t* sm_icon(const char* name) {
 // A name too long for its tile (it would touch the highlight's edges) is
 // cut and ends with ".." (05-12-2026): "Screen testing" -> "Screen te.."
 #define SM_LABEL_ROOM (SM_TILE_W - 4)   // on its slip, at most the pill's width - 4
-static const char* nama_lokal(const char* nama) {
-    static const struct { const char *berkas, *label; } daftar[] = {
-        {"note","Catatan"}, {"files","Berkas"}, {"settings","Pengaturan"},
-        {"player","Pemutar"}, {"images","Gambar"}, {"calculator","Kalkulator"},
-        {"controls","Kendali"}, {"bench","Tolok ukur"}, {"Hello","Halo"},
-        {"progress","Progres"}, {"screen_test","Uji layar"}, {"window_test","Uji jendela"},
-        {"install","Pasang"}, {"app","Contoh"}
-    };
-    for (unsigned i = 0; i < sizeof daftar / sizeof daftar[0]; ++i)
-        if (!strcmp(nama, daftar[i].berkas)) return daftar[i].label;
-    return nama;
-}
-
 static void sm_label(const char* name, char* out) {
     name = nama_lokal(name);
     int k = 0;

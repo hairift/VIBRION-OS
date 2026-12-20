@@ -5,32 +5,60 @@ uji=$(mktemp -d)
 trap 'rm -rf "$uji"' EXIT
 mkdir -p "$uji/cd/boot/grub"
 gcc -m64 -c awal.S -o "$uji/awal.o"
-gcc -m64 -ffreestanding -fno-pie -mno-red-zone -mgeneral-regs-only -fno-stack-protector \
-    -O2 -Wall -Wextra -Werror -c inti.c -o "$uji/inti.o"
-ld -m elf_x86_64 -T taut.ld "$uji/awal.o" "$uji/inti.o" -o "$uji/inti.elf"
+gcc -m64 -c masuk.S -o "$uji/masuk.o"
+for nama in inti interupsi konsol volume edxi; do
+    gcc -m64 -ffreestanding -fno-pie -mno-red-zone -mgeneral-regs-only -fno-stack-protector \
+        -O2 -Wall -Wextra -Werror -c "$nama.c" -o "$uji/$nama.o"
+done
+ld -m elf_x86_64 -T taut.ld "$uji"/*.o -o "$uji/inti.elf"
 # GRUB masuk dalam mode 32-bit. Kode yang sudah ditautkan tetap memuat inti 64-bit.
 objcopy -O elf32-i386 "$uji/inti.elf" "$uji/cd/boot/awal"
 grub-file --is-x86-multiboot "$uji/cd/boot/awal"
 cat > "$uji/cd/boot/grub/grub.cfg" <<'AKHIR'
 set timeout=0
 terminal_output console
-menuentry "VIBRION OS - diagnostik x86-64" {
+menuentry "VIBRION OS - konsol x86-64" {
     multiboot /boot/awal
+    module /boot/disk.img disk.img
     boot
 }
 AKHIR
+xorriso -osirrox on -indev ../VIBRION-OS-i686.iso -extract /boot/disk.img "$uji/cd/boot/disk.img"
 grub-mkrescue -o "$uji/uji.iso" "$uji/cd"
 {
     for ((i=0;i<60;i++)); do
-        if grep -q 'LULUS:' "$uji/catatan" 2>/dev/null; then break; fi
+        if grep -q 'vibrion>' "$uji/catatan" 2>/dev/null; then break; fi
         sleep 1
     done
+    for tombol in v e r s i ret l s spc slash ret w a k t u ret c a t spc slash s y s t e m slash m a n slash u n a m e ret \
+        j a l a n k a n spc c a t spc slash s y s t e m slash p r o f i l e ret \
+        j a l a n k a n spc g r e p spc d e s k t o p spc slash s y s t e m slash p r o f i l e ret \
+        j a l a n k a n spc m a n spc h e l p ret \
+        j a l a n k a n spc u j i p u l i h ret \
+        b e r s i h ret v e r s i ret j a l a n k a n spc u n a m e ret \
+        j a l a n k a n spc e c h o spc h a l o ret w a k t u ret; do
+        echo "sendkey $tombol 50"
+        sleep 0.16
+    done
+    sleep 1
     echo "screendump $uji/layar.ppm"
     echo quit
 } | qemu-system-x86_64 -machine accel=kvm:tcg -m 256 -cdrom "$uji/uji.iso" \
     -display none -debugcon "file:$uji/catatan" -monitor stdio -nic none -no-reboot > "$uji/monitor"
 cat "$uji/catatan"
 grep -q 'LULUS:' "$uji/catatan"
+grep -q 'kernel eksperimental' "$uji/catatan"
+grep -q 'apps' "$uji/catatan"
+grep -Eq 'Waktu aktif: [1-9][0-9]* detik' "$uji/catatan"
+grep -q 'uname - lihat versi sistem' "$uji/catatan"
+grep -q '^halo$' "$uji/catatan"
+grep -q 'VIBRION OS 0.2-alfa i686' "$uji/catatan"
+test "$(grep -c '^Kode keluar: 0' "$uji/catatan")" -eq 5
+test "$(grep -c '^Aplikasi dihentikan akibat pengecualian CPU' "$uji/catatan")" -eq 2
+grep -q 'help - ringkasan perintah' "$uji/catatan"
+if grep -q 'GALAT INTI' "$uji/catatan"; then exit 1; fi
 mkdir -p ../lokal
 cp "$uji/layar.ppm" ../lokal/arsitektur.ppm
-cp "$uji/uji.iso" ../VIBRION-diagnostik-x86_64.iso
+cp "$uji/uji.iso" ../VIBRION-konsol-x86_64.iso
+cd ..
+sha256sum VIBRION-konsol-x86_64.iso > VIBRION-konsol-x86_64.iso.sha256

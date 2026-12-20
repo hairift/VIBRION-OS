@@ -25,13 +25,13 @@ static char path[256] = "";
 void cmd_open(void) {
     char p[256];
     strcpy(p, path[0] ? path : "/system/icons");
-    if (gui_file_open("Open an image", p, sizeof(p))) strcpy(path, p);
+    if (gui_file_open("Buka gambar", p, sizeof(p))) strcpy(path, p);
 }
 
 void cmd_quit(void) { exit(0); }
 
 static menu_item_t file_menu[] = {
-    { "Open...", cmd_open },
+    { "Buka...", cmd_open },
     { "Keluar",    cmd_quit },
 };
 
@@ -49,7 +49,7 @@ int main(int argc, char** argv) {
         // The view: margins on every side, the status line below it
         int shown = gui_imageview(0, ANCHOR_FILL, MARGIN, MARGIN, MARGIN, MARGIN + STATUS_H, path);
 
-        const char* status = !path[0] ? "Open an image with File > Open." : (shown ? path : "This file is not an image the system can read.");
+        const char* status = !path[0] ? "Pilih Berkas > Buka untuk melihat gambar." : (shown ? path : "Format gambar tidak didukung.");
         gui_text(ANCHOR_BL, MARGIN, 6, status, 0xFF4A5566);
 
         gui_yield();

@@ -29,10 +29,10 @@ void main() {
     char buf1[32];
     char buf2[32];
     
-    print("Enter the first integer:");
+    print("Masukkan bilangan bulat pertama");
     read_string(buf1, 32); // La nostra nuova funzione bloccante!
     
-    print("Enter the second integer:");
+    print("Masukkan bilangan bulat kedua");
     read_string(buf2, 32); 
     
     // Convertiamo le stringhe in numeri (grazie al nuovo atoi!)
@@ -43,7 +43,7 @@ void main() {
     print("----------------------------------------");
     
     // Sfruttiamo la magia della tua printf per iniettare il numero nel testo!
-    printf("THE SUM IS: %d\n", sum);
+    printf("HASIL PENJUMLAHAN %d\n", sum);
     
     print("========================================");
 }

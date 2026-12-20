@@ -58,19 +58,19 @@ static int modified(void) {
 // above 127 becomes two or three UTF-8 bytes.
 static int write_file(const char* path) {
     char* t = text_now();
-    if (!t) { gui_message("Error", "Out of memory."); return 0; }
+    if (!t) { gui_message("Galat", "Memori tidak cukup."); return 0; }
     int len = (int)strlen(t);
     char* utf = (char*)malloc(3 * len + 1);          // the euro takes 3 bytes
-    if (!utf) { free(t); gui_message("Error", "Out of memory."); return 0; }
+    if (!utf) { free(t); gui_message("Galat", "Memori tidak cukup."); return 0; }
     int n = 0;
     for (int i = 0; t[i]; i++) n += latin9_to_utf8((unsigned char)t[i], utf + n);
     free(t);
     int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC);
-    if (fd < 0) { free(utf); gui_message("Error", "Cannot write the file: does the folder exist?"); return 0; }
+    if (fd < 0) { free(utf); gui_message("Galat", "Gagal menulis. Periksa direktori tujuan."); return 0; }
     int ok = (write(fd, utf, n) == n);
     close(fd);                         // the file reaches the disk here
     free(utf);
-    if (!ok) { gui_message("Error", "The file was not written completely."); return 0; }
+    if (!ok) { gui_message("Galat", "Berkas belum tersimpan sepenuhnya."); return 0; }
     mark_saved();
     return 1;
 }
@@ -93,7 +93,7 @@ static int save(void) {
 // 1 = go on, 0 = stop (saving was cancelled).
 static int can_leave(void) {
     if (!modified()) return 1;
-    if (!gui_ask("Note", "The document has unsaved changes. Save them?")) return 1;
+    if (!gui_ask("Catatan", "Simpan perubahan dokumen?")) return 1;
     return save();
 }
 
@@ -107,7 +107,7 @@ void cmd_new(void) {
 // Reads the file p into the text area (the library makes it Latin-9)
 static void load_path(const char* p) {
     int fd = open(p, O_RDONLY);
-    if (fd < 0) { gui_message("Error", "Cannot open the file."); return; }
+    if (fd < 0) { gui_message("Galat", "Berkas gagal dibuka."); return; }
     // the whole file, however long: the buffer doubles as it fills
     int cap = 4096, n = 0, r;
     char* data = (char*)malloc(cap + 1);
@@ -120,7 +120,7 @@ static void load_path(const char* p) {
         }
     }
     close(fd);
-    if (!data) { gui_message("Error", "The file is too large for the memory."); return; }
+    if (!data) { gui_message("Galat", "Ukuran berkas melebihi sisa memori."); return; }
     data[n] = '\0';
     gui_textarea_set(0, data);           // the library converts to Latin-9
     free(data);
@@ -145,14 +145,14 @@ void cmd_quit(void)    { if (can_leave()) exit(0); }
 static int hscroll_on = 1;
 void cmd_hscroll(void) { hscroll_on = !hscroll_on; }
 static menu_item_t view_menu[] = {
-    { "Horizontal scrollbar: On", cmd_hscroll },
+    { "Gulir mendatar aktif", cmd_hscroll },
 };
 
 static menu_item_t file_menu[] = {
     { "Baru",        cmd_new },
-    { "Open...",    cmd_open },
+    { "Buka...",    cmd_open },
     { "Simpan",       cmd_save },
-    { "Save as...", cmd_save_as },
+    { "Simpan sebagai...", cmd_save_as },
     { "Keluar",       cmd_quit },
 };
 
@@ -180,7 +180,7 @@ int main(int argc, char** argv) {
         gui_set_context(main_win);
         gui_clear();
         gui_menu("Berkas", file_menu, 5);
-        view_menu[0].label = hscroll_on ? "Horizontal scrollbar: On" : "Horizontal scrollbar: Off";
+        view_menu[0].label = hscroll_on ? "Gulir mendatar aktif" : "Gulir mendatar nonaktif";
         gui_menu("Lihat", view_menu, 1);
 
         // The text area fills the window, whatever its size. It is anchored

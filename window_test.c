@@ -54,17 +54,17 @@ static void mostra(int de) {
 
 void main() {
     int de = desktop_pid();
-    if (de == 0) { print("This needs the desktop app (boot with de=app)."); return; }
+    if (de == 0) { print("Buka program ini melalui desktop."); return; }
 
     surf = surface_create(W, H, &surf_at);       // a fixed size: rows of W pixels
-    if (surf < 0) { print("No surface available."); return; }
+    if (surf < 0) { print("Permukaan jendela tidak tersedia."); return; }
     px = SURF_PX(surf_at);
 
     surface_header_t* h = SURF_HD(surf_at);
     h->stride = W;
     h->w = W;
     h->h = H;
-    const char* t = "Window test";
+    const char* t = "Uji jendela";
     int i = 0;
     while (t[i]) { h->title[i] = t[i]; i++; }
     h->title[i] = '\0';

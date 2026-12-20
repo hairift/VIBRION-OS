@@ -56,12 +56,12 @@ static int prova_messaggi(void) {
 }
 
 void main() {
-    print("Screen test as an app. Esc to quit.");
+    print("Uji layar. Tekan Esc untuk keluar.");
     int messaggi_ok = prova_messaggi();
-    print(messaggi_ok ? "Messages: OK" : "Messages: ERROR");
+    print(messaggi_ok ? "Pesan berhasil" : "Pesan gagal");
 
     if (display_take(&d) != 0) {
-        print("The screen already belongs to another app.");
+        print("Layar sedang dipakai aplikasi lain.");
         return;
     }
 

@@ -68,10 +68,10 @@ static void cmd_restart(void) { want_restart = 1; }
 static void cmd_quit(void)    { want_quit = 1; }
 
 static menu_item_t file_menu[] = {
-    { "Save Tank...",  cmd_save },
-    { "Load Tank...",  cmd_load },
-    { "Start Again",   cmd_restart },
-    { "Quit",          cmd_quit },
+    { "Simpan tank...",  cmd_save },
+    { "Muat tank...",  cmd_load },
+    { "Ulangi",   cmd_restart },
+    { "Keluar",          cmd_quit },
 };
 
 // ---------------------------------------------------------------------------
@@ -148,26 +148,26 @@ static void do_save(void) {
     if (sel < 0) return;
     char p[256];
     strcpy(p, TANK_FILE);
-    if (!gui_file_save("Save Tank", p, sizeof p)) return;
+    if (!gui_file_save("Simpan tank", p, sizeof p)) return;
     ai_genome_t* g = ar.team[ar.k[sel].team]->genomes[sel % RT_TEAM];
     g->fitness = rt_fitness(&ar.k[sel]);
-    if (!ai_genome_save(g, p)) gui_message("Save Tank", "The file could not be written.");
+    if (!ai_genome_save(g, p)) gui_message("Simpan tank", "Berkas gagal disimpan.");
 }
 
 static void do_load(void) {
     char p[256];
     strcpy(p, TANK_FILE);
-    if (!gui_file_open("Load Tank", p, sizeof p)) return;
+    if (!gui_file_open("Muat tank", p, sizeof p)) return;
     ai_genome_t* g = ai_genome_load(p);
     if (!g || g->inputs != RT_INPUTS || g->outputs != TK_OUTPUTS) {
         ai_genome_free(g);
-        gui_message("Load Tank", "That file is not a tank of TanksRT.");
+        gui_message("Muat tank", "Berkas tank TanksRT tidak valid.");
         return;
     }
     // it joins the red team in place of its worst tank, and is shown
     int i = rt_put_genome(&ar, TEAM_RED, g);
     ai_genome_free(g);
-    if (i < 0) { gui_message("Load Tank", "Not enough memory."); return; }
+    if (i < 0) { gui_message("Muat tank", "Memori tidak cukup."); return; }
     choose(i);
 }
 
@@ -224,7 +224,7 @@ static int fit_buffer(uint32_t** buf, int* bw_, int* bh_, int w, int h) {
 // put that text over Start again). The window's least size is worked out
 // from it, so the panel at its right is never cut either.
 static int field_least(void) {
-    return 414 + 16 + get_prop_string_width("Births 99999  -  999:59");
+    return 414 + 16 + get_prop_string_width("Lahir 99999  -  999:59");
 }
 
 int main(void) {
@@ -238,7 +238,7 @@ int main(void) {
     td_names_n = RT_INPUTS;
     td_pad = 6;
     arena_reset();
-    if (!ready_) { gui_message("TanksRT", "Not enough memory for the arena."); return 1; }
+    if (!ready_) { gui_message("TanksRT", "Memori tidak cukup untuk arena."); return 1; }
     make_dot(dot_red, RT_RED_INK);
     make_dot(dot_blue, RT_BLUE_INK);
     last_tick = get_ticks();
@@ -250,14 +250,14 @@ int main(void) {
         if (want_load) { want_load = 0; do_load(); }
         if (want_restart) {
             want_restart = 0;
-            if (gui_ask("Start Again", "Forget both teams and start with new tanks?")) arena_reset();
+            if (gui_ask("Ulangi", "Hapus kedua tim dan mulai lagi dengan tank baru?")) arena_reset();
             last_tick = get_ticks();
         }
 
         advance(get_ticks());
 
         gui_clear();
-        gui_menu("File", file_menu, 4);
+        gui_menu("Berkas", file_menu, 4);
         int ww = 0, wh = 0;
         get_window_size(&ww, &wh);
         int cw = ww - 8, ch = wh - 34;              // the room inside the window
@@ -290,15 +290,15 @@ int main(void) {
         }
 
         // the buttons and the clock above the field
-        gui_action_button(ANCHOR_TL, fx, 8, 84, 25, BUTTON_DEFAULT, 0xFF000000, paused ? "Resume" : "Pause", cmd_pause);
-        const char* sp = speed == 1 ? "Speed 1x" : speed == 2 ? "Speed 2x" : speed == 4 ? "Speed 4x" : "Speed max";
+        gui_action_button(ANCHOR_TL, fx, 8, 84, 25, BUTTON_DEFAULT, 0xFF000000, paused ? "Lanjut" : "Jeda", cmd_pause);
+        const char* sp = speed == 1 ? "Laju 1x" : speed == 2 ? "Laju 2x" : speed == 4 ? "Laju 4x" : "Maks.";
         gui_action_button(ANCHOR_TL, fx + 92, 8, 104, 25, BUTTON_DEFAULT, 0xFF000000, sp, cmd_speed);
-        gui_action_button(ANCHOR_TL, fx + 204, 8, 96, 25, BUTTON_DEFAULT, 0xFF000000, "Save tank", cmd_save);
-        gui_action_button(ANCHOR_TL, fx + 308, 8, 106, 25, BUTTON_DEFAULT, 0xFF000000, "Start again", cmd_restart);
+        gui_action_button(ANCHOR_TL, fx + 204, 8, 96, 25, BUTTON_DEFAULT, 0xFF000000, "Simpan", cmd_save);
+        gui_action_button(ANCHOR_TL, fx + 308, 8, 106, 25, BUTTON_DEFAULT, 0xFF000000, "Ulangi", cmd_restart);
         {
             char st[64];
             int secs = (int)(ar.step / 60);
-            snprintf(st, sizeof st, "Births %d  -  %d:%02d", ar.births[0] + ar.births[1], secs / 60, secs % 60);
+            snprintf(st, sizeof st, "Lahir %d  -  %d:%02d", ar.births[0] + ar.births[1], secs / 60, secs % 60);
             gui_text(ANCHOR_TL, fx + fw - get_prop_string_width(st), 12, st, 0xFF4A5566);
         }
 
@@ -312,7 +312,7 @@ int main(void) {
         // the teams
         for (int t = 0; t < 2; t++) {
             char line[48];
-            snprintf(line, sizeof line, "%s  %d kills", t ? "Blue" : "Red", ar.kills[t]);
+            snprintf(line, sizeof line, "%s  %d poin", t ? "Biru" : "Merah", ar.kills[t]);
             gui_image(rx[t], 15, 12, 12, t ? dot_blue : dot_red);
             gui_text_bold(ANCHOR_TL, rx[t] + 18, 11, line, 0xFF101418);
             fit_buffer(&rbuf[t], &rw_[t], &rh_[t], cwid, ROSTER_H);
@@ -329,12 +329,12 @@ int main(void) {
             char line[96];
             int age = k->age / 60;
             if (rt_ready(k))
-                snprintf(line, sizeof line, "%s #%d: %d s old, fitness %.1f, species %d",
-                         k->team ? "Blue" : "Red", k->id, age, rt_fitness(k),
+                snprintf(line, sizeof line, "%s #%d umur %d dtk, nilai %.1f, spesies %d",
+                         k->team ? "Biru" : "Merah", k->id, age, rt_fitness(k),
                          ar.team[k->team]->genomes[sel % RT_TEAM]->species + 1);
             else
-                snprintf(line, sizeof line, "%s #%d: %d s old, too young to judge",
-                         k->team ? "Blue" : "Red", k->id, age);
+                snprintf(line, sizeof line, "%s #%d umur %d dtk, belum dinilai",
+                         k->team ? "Biru" : "Merah", k->id, age);
             gui_text_bold(ANCHOR_TL, px, ty, line, 0xFF101418);
         }
         int nby = ty + 22, nbh = ch - nby - MARGIN;

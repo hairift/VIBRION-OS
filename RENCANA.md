@@ -8,10 +8,16 @@
 - [x] Tulis ulang 43 manual berbahasa Indonesia dan perbarui pembaca indeks.
 - [ ] Lokalkan sisa dialog, komentar, dokumentasi pengembang dan variabel. Pertahankan nama API, ABI dan pemberitahuan lisensi.
 - [x] Uji ext2, GRUB, boot QEMU, pencarian, terminal, manual dan TCC. Simpan tangkapan layar asli.
-- [ ] Uji semua aplikasi, pemasang di diska virtual kosong, jaringan, audio, penyimpanan permanen dan pemulihan.
+- [x] Uji pemasangan otomatis ke diska virtual Q35 kosong, mulai ulang tanpa ISO, baca ulang berkas dan periksa ext2.
+- [x] Uji pengandar RTL8139 melalui ARP dan ping ke gerbang virtual.
+- [x] Rekam 14 jendela aplikasi serta cocokkan keluaran AC97 dengan seluruh sampel nada bawaan.
+- [ ] Uji seluruh alur aplikasi, jaringan eksternal, perangkat audio fisik, penyimpanan jangka panjang dan pemulihan.
 - [x] Tulis panduan bahasa Indonesia beserta batasan dan hasil pengujian.
 - [x] Jalankan diagnostik mode panjang dan kode C 64-bit dari GRUB.
-- [ ] Port x86-64 mencakup boot, paging, interupsi, SMP, pemuat dan pustaka. Uji kesetaraan aplikasi.
+- [x] Bangun konsol x86-64 dengan tabel halaman, interupsi PIT dan PS/2 serta pembaca ext2.
+- [x] Jalankan program EDXI i686 bawaan melalui segmen kompatibilitas dan gerbang layanan kernel 64-bit. Uji uname, echo, cat, grep dan man.
+- [x] Pulihkan konsol x86-64 sesudah dua jenis pengecualian CPU dari aplikasi pengguna.
+- [ ] Lengkapi SMP, penjadwalan, pengandar, grafis, seluruh layanan EDXI, pustaka dan TCC di x86-64. Uji kesetaraan aplikasi.
 - [ ] Evaluasi pemuat PE dan API Windows. Uji pemakaian harian serta pemulihan data.
 - [ ] Setelah seluruh pekerjaan selesai, dorong ke main, isi profil GitHub dan terbitkan ISO beserta checksum.
 

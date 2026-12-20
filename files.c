@@ -227,7 +227,7 @@ static int n_history = 0;
 static void go_to(const char* path, int remember) {
     int t = 0;
     if (file_stat(path, &t, 0) != 0 || t != 1) {
-        gui_message("Files", "This folder cannot be opened.");
+        gui_message("Berkas", "Direktori gagal dibuka.");
         return;
     }
     if (remember && strcmp(path, cwd)) {
@@ -289,13 +289,13 @@ static void open_item(int i) {
         launch_app_args("/apps/note.edxi", cmd);
         return;
     case K_PROGRAM: {
-        if (has_ext(items[i].name, ".drv")) { gui_message("Files", "A driver is started by the system, not opened."); return; }
+        if (has_ext(items[i].name, ".drv")) { gui_message("Berkas", "Pengandar dijalankan oleh sistem."); return; }
         // Byte 4 of the header: 1 for an app with a window, 0 for one that
         // lives in a terminal
         unsigned char hd[16];
         uint32_t size = 0;
         if (load_file_part(p, hd, 0, 16, &size) < 16 || hd[0] != 'E' || hd[1] != 'D' || hd[2] != 'X' || hd[3] != 'I') {
-            gui_message("Files", "This is not a program the system can start.");
+            gui_message("Berkas", "Program ini tidak dapat dijalankan.");
             return;
         }
         if (hd[4]) { launch_app(p); return; }
@@ -304,7 +304,7 @@ static void open_item(int i) {
         return;
     }
     default:
-        gui_message("Files", "No app on this system opens this kind of file.");
+        gui_message("Berkas", "Tidak ada aplikasi untuk jenis berkas ini.");
     }
 }
 
@@ -383,7 +383,7 @@ static void copy_name(char* out, const char* name, int folder) {
     for (int k = 1; k < 100; k++) {
         char p[PATH_MAX];
         strcpy(out, stem);
-        strcat(out, " copy");
+        strcat(out, " salinan");
         if (k > 1) { char num[8]; int v = k, j = 0; char r[8]; while (v) { r[j++] = '0' + v % 10; v /= 10; }
                      num[0] = ' '; for (int q = 0; q < j; q++) num[q + 1] = r[j - 1 - q]; num[j + 1] = '\0'; strcat(out, num); }
         strcat(out, ext);
@@ -423,7 +423,7 @@ static void cmd_paste(void) {
         strcpy(from_dir, src);
         parent(from_dir);
         if (t == 1 && inside(cwd, src)) {
-            gui_message("Files", "A folder cannot be put inside itself.");
+            gui_message("Berkas", "Direktori tidak dapat dipindah ke dalam dirinya.");
             continue;
         }
         if (!strcmp(from_dir, cwd)) {
@@ -433,8 +433,8 @@ static void cmd_paste(void) {
             join(dst, cwd, name);
             if (exists(dst)) {
                 static char q[NAME_MAX + 80];
-                strcpy(q, "An item named \""); strcat(q, name); strcat(q, "\" is already here. Replace it?");
-                if (!gui_ask("Files", q)) continue;
+                strcpy(q, "Nama \""); strcat(q, name); strcat(q, "\" sudah ada. Timpa?");
+                if (!gui_ask("Berkas", q)) continue;
                 if (!remove_path(dst)) { failed++; continue; }
             }
         }
@@ -448,7 +448,7 @@ static void cmd_paste(void) {
     if (clip_cut) n_clip = 0;                       // what was cut is now here
     read_folder();
     for (int i = 0; i < n_done; i++) { int k = find_item(done[i]); if (k >= 0) items[k].sel = 1; }
-    if (failed) gui_message("Files", clip_cut ? "Some items could not be moved." : "Some items could not be copied: is the disk full, or read-only?");
+    if (failed) gui_message("Berkas", clip_cut ? "Sebagian objek gagal dipindah." : "Salinan tidak lengkap. Periksa ruang dan izin tulis.");
 }
 
 static void cmd_select_all(void) { for (int i = 0; i < n_items; i++) items[i].sel = 1; dirty = 1; }
@@ -459,14 +459,14 @@ static void cmd_delete(void) {
     static char q[NAME_MAX + 96];
     if (k == 1) {
         for (int i = 0; i < n_items; i++) if (items[i].sel) {
-            strcpy(q, "Delete \""); strcat(q, items[i].name);
-            strcat(q, items[i].kind == K_FOLDER ? "\" and everything in it?" : "\"?");
+            strcpy(q, "Hapus \""); strcat(q, items[i].name);
+            strcat(q, items[i].kind == K_FOLDER ? "\" beserta seluruh isinya?" : "\"?");
         }
     } else {
         char num[12]; itoa(k, num, 10);
-        strcpy(q, "Delete these "); strcat(q, num); strcat(q, " items?");
+        strcpy(q, "Hapus "); strcat(q, num); strcat(q, " objek?");
     }
-    strcat(q, " They cannot be brought back.");
+    strcat(q, " Data tidak dapat dipulihkan.");
     if (!gui_ask("Hapus", q)) return;
     int failed = 0;
     for (int i = 0; i < n_items; i++) if (items[i].sel) {
@@ -475,27 +475,27 @@ static void cmd_delete(void) {
         if (!remove_path(p)) failed++;
     }
     read_folder();
-    if (failed) gui_message("Files", "Some items could not be deleted.");
+    if (failed) gui_message("Berkas", "Sebagian objek gagal dihapus.");
 }
 
 // A name the system can keep: not empty, no '/', not "." or ".."
 static int good_name(const char* s) {
     if (!s[0] || strchr(s, '/') || !strcmp(s, ".") || !strcmp(s, "..")) {
-        gui_message("Files", "A name cannot be empty, \".\", \"..\" or have a \"/\" in it.");
+        gui_message("Berkas", "Isi nama tanpa garis miring. Nama . dan .. tidak diizinkan.");
         return 0;
     }
-    if ((int)strlen(s) >= NAME_MAX) { gui_message("Files", "The name is too long."); return 0; }
+    if ((int)strlen(s) >= NAME_MAX) { gui_message("Berkas", "Nama terlalu panjang."); return 0; }
     return 1;
 }
 
 static void cmd_new_folder(void) {
-    char name[NAME_MAX] = "untitled folder";
-    if (!gui_input("New Folder", "Name of the new folder:", name, sizeof(name))) return;
+    char name[NAME_MAX] = "direktori baru";
+    if (!gui_input("Direktori baru", "Nama direktori baru", name, sizeof(name))) return;
     if (!good_name(name)) return;
     char p[PATH_MAX];
     join(p, cwd, name);
-    if (exists(p)) { gui_message("Files", "There is already an item with this name here."); return; }
-    if (mkdir(p) != 0) { gui_message("Files", "The folder could not be made."); return; }
+    if (exists(p)) { gui_message("Berkas", "Nama tersebut sudah dipakai."); return; }
+    if (mkdir(p) != 0) { gui_message("Berkas", "Direktori gagal dibuat."); return; }
     read_folder();
     select_only(find_item(name));
 }
@@ -506,14 +506,14 @@ static void cmd_rename(void) {
     if (i < 0) return;
     char name[NAME_MAX];
     strcpy(name, items[i].name);
-    if (!gui_input("Ubah nama", "New name:", name, sizeof(name))) return;
+    if (!gui_input("Ubah nama", "Nama baru", name, sizeof(name))) return;
     if (!strcmp(name, items[i].name) || !good_name(name)) return;
     char src[PATH_MAX], dst[PATH_MAX];
     join(src, cwd, items[i].name);
     join(dst, cwd, name);
-    if (exists(dst)) { gui_message("Files", "There is already an item with this name here."); return; }
+    if (exists(dst)) { gui_message("Berkas", "Nama tersebut sudah dipakai."); return; }
     if (rename(src, dst) != 0) {
-        gui_message("Files", "The item could not be renamed.");
+        gui_message("Berkas", "Gagal mengubah nama.");
         return;
     }
     read_folder();
@@ -738,7 +738,7 @@ static void draw_grid(void) {
         }
     }
     if (!n_items) {
-        const char* t = "This folder is empty";
+        const char* t = "Direktori kosong";
         draw_prop_string(t, 2 + (vw - get_prop_string_width(t)) / 2, gh / 2 - 8, 0xFF8A8F96);
     }
     // the selection band: a light blue veil with a darker edge
@@ -923,31 +923,31 @@ static void keys(void) {
 // ============================================================================
 
 static menu_item_t file_menu[] = {
-    { "New Folder",   cmd_new_folder },
+    { "Direktori baru",   cmd_new_folder },
     { "Buka",         cmd_open },
-    { "Rename...",    cmd_rename },
+    { "Ubah nama...",    cmd_rename },
     { "Hapus",       cmd_delete },
-    { "Refresh",      cmd_refresh },
+    { "Muat ulang",      cmd_refresh },
     { "Tutup",        cmd_quit },
 };
 static menu_item_t edit_menu[] = {
     { "Potong",          cmd_cut },
     { "Salin",         cmd_copy },
     { "Tempel",        cmd_paste },
-    { "Select All",   cmd_select_all },
+    { "Pilih semua",   cmd_select_all },
 };
 static menu_item_t go_menu[] = {
     { "Kembali",         cmd_back },
-    { "Up",           cmd_up },
+    { "Naik",           cmd_up },
 };
 
-static const char* place_names[] = { "Komputer", "Apps", "Wallpapers", "Icons", "Manual", "Sistem" };
+static const char* place_names[] = { "Komputer", "Aplikasi", "Latar", "Ikon", "Manual", "Sistem" };
 static const char* place_paths[] = { "/", "/apps", "/system/wallpapers", "/system/icons", "/system/man", "/system" };
 #define PLACES 6
 
 static void size_text(char* out, uint32_t n) {
     char num[16];
-    if (n < 1024) { itoa(n, num, 10); strcpy(out, num); strcat(out, " bytes"); return; }
+    if (n < 1024) { itoa(n, num, 10); strcpy(out, num); strcat(out, " bita"); return; }
     if (n < 1024 * 1024) { itoa((n + 512) / 1024, num, 10); strcpy(out, num); strcat(out, " KB"); return; }
     uint32_t tenths = (n / 1024) * 10 / 1024;
     itoa(tenths / 10, num, 10); strcpy(out, num); strcat(out, ".");
@@ -968,7 +968,7 @@ int main(int argc, char** argv) {
         gui_clear();
         gui_menu("Berkas", file_menu, 6);
         gui_menu("Sunting", edit_menu, 4);
-        gui_menu("Go", go_menu, 2);
+        gui_menu("Tuju", go_menu, 2);
 
         int ww = 0, wh = 0;
         get_window_size(&ww, &wh);
@@ -978,7 +978,7 @@ int main(int argc, char** argv) {
         gui_enabled(n_history > 0);
         gui_action_button(ANCHOR_TL, MARGIN, 8, 70, 25, 0xFFE8E8E8, 0xFF000000, "Kembali", cmd_back);
         gui_enabled(strcmp(cwd, "/") != 0);
-        gui_action_button(ANCHOR_TL, MARGIN + 78, 8, 60, 25, 0xFFE8E8E8, 0xFF000000, "Up", cmd_up);
+        gui_action_button(ANCHOR_TL, MARGIN + 78, 8, 60, 25, 0xFFE8E8E8, 0xFF000000, "Naik", cmd_up);
         gui_enabled(1);
         {
             // the path, its start cut away if it is too long
@@ -1022,20 +1022,20 @@ int main(int argc, char** argv) {
         int k = count_selected();
         itoa(n_items, num, 10);
         strcpy(st, num);
-        strcat(st, n_items == 1 ? " item" : " items");
+        strcat(st, n_items == 1 ? " objek" : " objek");
         if (k == 1) {
             for (int i = 0; i < n_items; i++) if (items[i].sel) {
                 strcat(st, ", \"");
                 int n = strlen(st);
                 for (int c = 0; items[i].name[c] && c < 40; c++) st[n++] = items[i].name[c];
                 st[n] = '\0';
-                strcat(st, "\" selected");
-                if (items[i].link) strcat(st, ", a link");
+                strcat(st, "\" dipilih");
+                if (items[i].link) strcat(st, ", tautan");
                 else if (items[i].kind != K_FOLDER) { char sz[24]; size_text(sz, items[i].size); strcat(st, ", "); strcat(st, sz); }
             }
         } else if (k > 1) {
             itoa(k, num, 10);
-            strcat(st, ", "); strcat(st, num); strcat(st, " selected");
+            strcat(st, ", "); strcat(st, num); strcat(st, " dipilih");
         }
         gui_text(ANCHOR_BL, gx, 6, st, 0xFF4A5566);
 

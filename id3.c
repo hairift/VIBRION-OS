@@ -59,7 +59,7 @@ static const char* new_program =
     "#include <stdio.h>\n"
     "\n"
     "int main(int argc, char **argv) {\n"
-    "    printf(\"Hello from ID3!\\n\");\n"
+    "    printf(\"Halo dari ID3!\\n\");\n"
     "    return 0;\n"
     "}\n";
 
@@ -70,7 +70,7 @@ static const char* example_terminal =
     "#include <stdio.h>\n"
     "\n"
     "int main(int argc, char **argv) {\n"
-    "    printf(\"Hello world!\\n\");\n"
+    "    printf(\"Halo dunia!\\n\");\n"
     "    return 0;\n"
     "}\n";
 
@@ -81,7 +81,7 @@ static const char* example_window =
     "#include <stdio.h>\n"
     "#include <stdlib.h>\n"
     "\n"
-    "// what the button does when it is clicked\n"
+    "// tindakan ketika tombol ditekan\n"
     "void on_close(void) {\n"
     "    exit(0);\n"
     "}\n"
@@ -89,12 +89,12 @@ static const char* example_window =
     "int main(void) {\n"
     "    gui_set_window_size(240, 120);\n"
     "    while (1) {\n"
-    "        gui_poll_events();              // mouse and keys\n"
-    "        gui_clear();                    // the window is described again at every frame\n"
-    "        gui_text_bold(ANCHOR_TC, 0, 20, \"Hello world!\", 0xFF000000);\n"
+    "        gui_poll_events();              // tetikus dan papan ketik\n"
+    "        gui_clear();                    // gambar jendela setiap bingkai\n"
+    "        gui_text_bold(ANCHOR_TC, 0, 20, \"Halo dunia!\", 0xFF000000);\n"
     "        gui_action_button(ANCHOR_BC, 0, 12, 120, 25, BUTTON_DEFAULT, 0xFF000000,\n"
-    "                          \"Close\", on_close);\n"
-    "        gui_yield();                    // the frame to the desktop, then wait\n"
+    "                          \"Tutup\", on_close);\n"
+    "        gui_yield();                    // kirim bingkai lalu tunggu\n"
     "    }\n"
     "}\n";
 
@@ -112,19 +112,19 @@ static int modified(void) {
 
 static int write_file(const char* path) {
     char* t = text_now();
-    if (!t) { gui_message("Error", "Out of memory."); return 0; }
+    if (!t) { gui_message("Galat", "Memori tidak cukup."); return 0; }
     int len = (int)strlen(t);
     char* utf = (char*)malloc(3 * len + 1);          // the euro takes 3 bytes
-    if (!utf) { free(t); gui_message("Error", "Out of memory."); return 0; }
+    if (!utf) { free(t); gui_message("Galat", "Memori tidak cukup."); return 0; }
     int n = 0;
     for (int i = 0; t[i]; i++) n += latin9_to_utf8((unsigned char)t[i], utf + n);
     free(t);
     int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC);
-    if (fd < 0) { free(utf); gui_message("Error", "Cannot write the file: does the folder exist?"); return 0; }
+    if (fd < 0) { free(utf); gui_message("Galat", "Gagal menulis. Periksa direktori tujuan."); return 0; }
     int ok = (write(fd, utf, n) == n);
     close(fd);                         // the file reaches the disk here
     free(utf);
-    if (!ok) { gui_message("Error", "The file was not written completely."); return 0; }
+    if (!ok) { gui_message("Galat", "Berkas belum tersimpan sepenuhnya."); return 0; }
     mark_saved();
     return 1;
 }
@@ -132,7 +132,7 @@ static int write_file(const char* path) {
 static int save_as(void) {
     char p[256];
     strcpy(p, file_name[0] ? file_name : suggested);
-    if (!gui_file_save("Save as", p, sizeof(p))) return 0;
+    if (!gui_file_save("Simpan sebagai", p, sizeof(p))) return 0;
     if (!write_file(p)) return 0;
     strcpy(file_name, p);
     return 1;
@@ -145,13 +145,13 @@ static int save(void) {
 
 static int can_leave(void) {
     if (!modified()) return 1;
-    if (!gui_ask("ID3", "The program has unsaved changes. Save them?")) return 1;
+    if (!gui_ask("ID3", "Simpan perubahan program?")) return 1;
     return save();
 }
 
 static void load_path(const char* p) {
     int fd = open(p, O_RDONLY);
-    if (fd < 0) { gui_message("Error", "Cannot open the file."); return; }
+    if (fd < 0) { gui_message("Galat", "Berkas gagal dibuka."); return; }
     // the whole file, however long: the buffer doubles as it fills
     int cap = 4096, n = 0, r;
     char* data = (char*)malloc(cap + 1);
@@ -164,7 +164,7 @@ static void load_path(const char* p) {
         }
     }
     close(fd);
-    if (!data) { gui_message("Error", "The file is too large for the memory."); return; }
+    if (!data) { gui_message("Galat", "Ukuran berkas melebihi sisa memori."); return; }
     data[n] = '\0';
     gui_textarea_set(CODE, data);           // the library converts to Latin-9
     free(data);
@@ -181,7 +181,7 @@ static void use_example(const char* code, const char* name) {
     file_name[0] = '\0';
     strcpy(suggested, name);
     gui_textarea_set(OUT, "");
-    out_add("Example ready: Build > Compile & Run asks where to save it, then runs it.\n");
+    out_add("Pilih Bangun > Kompilasi dan jalankan, lalu tentukan lokasi penyimpanan.\n");
 }
 void cmd_example_terminal(void) { use_example(example_terminal, "/hello.c"); }
 void cmd_example_window(void)   { use_example(example_window, "/hello_window.c"); }
@@ -199,7 +199,7 @@ void cmd_open(void) {
     if (!can_leave()) return;
     char p[256];
     strcpy(p, file_name[0] ? file_name : "/");
-    if (!gui_file_open("Open", p, sizeof(p))) return;
+    if (!gui_file_open("Buka", p, sizeof(p))) return;
     load_path(p);
 }
 
@@ -235,11 +235,11 @@ static void program_path(void) {
 static void run_program(void) {
     char cmd[300];
     if (program_gui) {
-        if (launch_app(program) < 0) out_add("Cannot start the program.\n");
+        if (launch_app(program) < 0) out_add("Gagal menjalankan program.\n");
     } else {
         // a terminal of its own, which stays open when the program ends
         snprintf(cmd, sizeof(cmd), "terminal %s", program);
-        if (launch_app_args("/system/sys_apps/terminal.edxi", cmd) < 0) out_add("Cannot start the terminal.\n");
+        if (launch_app_args("/system/sys_apps/terminal.edxi", cmd) < 0) out_add("Terminal gagal dibuka.\n");
     }
 }
 
@@ -249,7 +249,7 @@ static void start_build(int then_run) {
     program_path();
     program_gui = uses_gui();                           // a window app?
     int p[2];
-    if (pipe(p) != 0) { gui_message("Error", "Cannot start tcc (no pipe)."); return; }
+    if (pipe(p) != 0) { gui_message("Galat", "TCC gagal dimulai. Saluran tidak tersedia."); return; }
     char cmd[600];
     snprintf(cmd, sizeof(cmd), "tcc %s\"%s\" -o \"%s\"", program_gui ? "-gui " : "", file_name, program);
     gui_textarea_set(OUT, "");
@@ -259,7 +259,7 @@ static void start_build(int then_run) {
     close(p[1]);                                        // the child keeps its own copy
     if (build_pid < 0) {
         close(p[0]);
-        out_add("Cannot start tcc: is it installed (" TCC ")?\n");
+        out_add("Periksa pemasangan TCC (" TCC ")?\n");
         return;
     }
     build_fd = p[0];
@@ -283,10 +283,10 @@ static void poll_build(void) {
         close(build_fd);
         build_pid = build_fd = -1;
         if (status == 0) {
-            out_add(program_gui ? "Done: a window app.\n" : "Done: a terminal program.\n");
+            out_add(program_gui ? "Aplikasi grafis siap.\n" : "Program terminal siap.\n");
             if (run_after) run_program();
         } else {
-            out_add("Not compiled: see the messages above.\n");
+            out_add("Kompilasi gagal. Baca pesan di atas.\n");
         }
         run_after = 0;
     }
@@ -295,10 +295,10 @@ static void poll_build(void) {
 void cmd_compile(void)     { start_build(0); }
 void cmd_compile_run(void) { start_build(1); }
 void cmd_run(void) {
-    if (!file_name[0]) { gui_message("ID3", "Save and compile the program first."); return; }
+    if (!file_name[0]) { gui_message("ID3", "Simpan dan kompilasi program dahulu."); return; }
     program_path();
     int type; uint32_t size;
-    if (file_stat(program, &type, &size) != 0) { gui_message("ID3", "Compile the program first."); return; }
+    if (file_stat(program, &type, &size) != 0) { gui_message("ID3", "Kompilasi program terlebih dahulu."); return; }
     program_gui = uses_gui();
     run_program();
 }
@@ -308,24 +308,24 @@ void cmd_run(void) {
 static int hscroll_on = 1;
 void cmd_hscroll(void) { hscroll_on = !hscroll_on; }
 static menu_item_t view_menu[] = {
-    { "Horizontal scrollbar: On", cmd_hscroll },
+    { "Gulir mendatar aktif", cmd_hscroll },
 };
 
 static menu_item_t file_menu[] = {
-    { "New",        cmd_new },
-    { "Open...",    cmd_open },
-    { "Save",       cmd_save },
-    { "Save as...", cmd_save_as },
-    { "Quit",       cmd_quit },
+    { "Baru",        cmd_new },
+    { "Buka...",    cmd_open },
+    { "Simpan",       cmd_save },
+    { "Simpan sebagai...", cmd_save_as },
+    { "Keluar",       cmd_quit },
 };
 static menu_item_t examples_menu[] = {
-    { "Hello world (terminal)", cmd_example_terminal },
-    { "Hello world (window)",   cmd_example_window },
+    { "Halo dunia (terminal)", cmd_example_terminal },
+    { "Halo dunia (jendela)",   cmd_example_window },
 };
 static menu_item_t build_menu[] = {
-    { "Compile",       cmd_compile },
-    { "Run",           cmd_run },
-    { "Compile & Run", cmd_compile_run },
+    { "Kompilasi",       cmd_compile },
+    { "Jalankan",           cmd_run },
+    { "Kompilasi dan jalankan", cmd_compile_run },
 };
 
 static volatile int asked_to_quit = 0;
@@ -348,11 +348,11 @@ int main(int argc, char** argv) {
         poll_build();
         gui_set_context(main_win);
         gui_clear();
-        gui_menu("File", file_menu, 5);
-        gui_menu("Build", build_menu, 3);
-        gui_menu("Examples", examples_menu, 2);
-        view_menu[0].label = hscroll_on ? "Horizontal scrollbar: On" : "Horizontal scrollbar: Off";
-        gui_menu("View", view_menu, 1);
+        gui_menu("Berkas", file_menu, 5);
+        gui_menu("Bangun", build_menu, 3);
+        gui_menu("Contoh", examples_menu, 2);
+        view_menu[0].label = hscroll_on ? "Gulir mendatar aktif" : "Gulir mendatar nonaktif";
+        gui_menu("Lihat", view_menu, 1);
 
         // Both panes fill the window (anchored bottom-right, as in note,
         // so the window can still shrink): the code on top, the messages

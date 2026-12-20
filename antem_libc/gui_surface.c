@@ -37,6 +37,7 @@
 // finestre figlie arriveranno (passi B2b e B4).
 
 #include "gfx.h"
+#include "nama_aplikasi.h"
 #include "stdio.h"
 #include "stdlib.h"
 #include "gui_surface.h"
@@ -293,12 +294,13 @@ static int gs_open(int idx, const char* title, int w, int h) {
         hd->title[i] = '\0';
     } else {
         asm volatile ("int $0x80" : : "a"(40), "b"((unsigned int)hd->title), "c"(sizeof(hd->title)) : "memory");
-        // The kernel gives the program's file name ("settings.edxi"): the
-        // window and the dock show the app's name instead ("Settings")
+        // Gunakan nama yang sama seperti menu untuk jendela utama.
         char* t = hd->title;
         int n = 0;
         while (t[n]) n++;
         if (n > 5 && strcmp(t + n - 5, ".edxi") == 0) t[n - 5] = '\0';
+        const char *label = nama_lokal(t);
+        if (label != t && strlen(label) < sizeof(hd->title)) strcpy(t, label);
         if (t[0] >= 'a' && t[0] <= 'z') t[0] -= 32;
     }
     return 1;

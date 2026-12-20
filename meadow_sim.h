@@ -120,17 +120,17 @@ typedef struct {
 } eco_t;
 
 static const char* eco_prey_names[ECO_PREY_IN] = {
-    "Hunter left", "Hunter ahead", "Hunter near", "Hunters near",
-    "Grass here", "Grass ahead", "Grass left", "Grass right",
-    "Friend left", "Friend ahead", "Friend near",
-    "Energy", "Wall ahead", "Wall side", "In a herd",
+    "Pemburu kiri", "Pemburu depan", "Pemburu dekat", "Pemburu dekat",
+    "Ada rumput", "Rumput depan", "Rumput kiri", "Rumput kanan",
+    "Kawan kiri", "Kawan depan", "Kawan dekat",
+    "Energi", "Batas depan", "Batas sisi", "Kelompok",
 };
 static const char* eco_hunt_names[ECO_HUNT_IN] = {
-    "Prey left", "Prey ahead", "Prey near", "Prey fleeing", "Preys near",
-    "Hunter left", "Hunter ahead", "Hunter near",
-    "Energy", "Wall ahead", "Wall side", "Full", "Prey alone",
+    "Mangsa kiri", "Mangsa depan", "Mangsa dekat", "Mangsa lari", "Mangsa dekat",
+    "Pemburu kiri", "Pemburu depan", "Pemburu dekat",
+    "Energi", "Batas depan", "Batas sisi", "Kenyang", "Sendiri",
 };
-static const char* eco_out_names[ECO_OUTPUTS] = { "Turn", "Speed" };
+static const char* eco_out_names[ECO_OUTPUTS] = { "Belok", "Laju" };
 
 // each kind's body: top speed, turning, costs
 static const double eco_top[2]   = { 2.2, 2.3 };

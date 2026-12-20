@@ -317,7 +317,7 @@ static void eco_graph(const eco_t* e, uint32_t* buf, int w, int h) {
             td_disc(px, py, 3, col, 255);
         }
     } else {
-        const char* t = "The meadow is waking up...";
+        const char* t = "Simulasi dimulai...";
         draw_prop_string(t, (w - get_prop_string_width(t)) / 2, h / 2 - 8, 0xFF8A8F96);
     }
     td_end();

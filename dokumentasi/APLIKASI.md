@@ -55,6 +55,24 @@ Aplikasi Robot menggunakan layanan model bahasa lokal melalui jaringan. Dalam ra
 
 Simulasi Tanks melatih dua tank dari generasi ke generasi. TanksRT memperbarui dua tim saat simulasi berjalan. Meadow memodelkan tumbuhan, pemakan rumput dan pemangsa. Ketiganya memakai pustaka jaringan saraf lokal. Baca `man ai` untuk pengantar pemrogramannya.
 
+## Galeri mesin virtual
+
+Di Berkas, pilih direktori sistem untuk meninjau isi volume. Di ID3, mulailah dengan program C sederhana dari menu Contoh.
+
+![Pengelola berkas pada direktori akar](app-berkas.png)
+
+![Penyunting ID3](app-id3.png)
+
+Pemutar menyediakan nada VIBRION selama dua detik. Gunakan perangkat AC97 lalu klik Putar pada jalur bawaan `/system/media/startup.wav`. Untuk membuat ulang berkas stereo PCM 16 bit pada 48 kHz, jalankan `python3 media/nada.py` di komputer pengembang sebelum membangun ISO.
+
+![Pemutar dengan nada bawaan](app-pemutar.png)
+
+Panel kanan kedua simulasi memperlihatkan masukan dan keputusan jaringan saraf.
+
+![Dua tim dalam TanksRT](app-tanksrt.png)
+
+![Simulasi ekosistem Meadow](app-meadow.png)
+
 ## Pemasang
 
-Program Pasang dapat menulis tabel partisi dan sistem berkas. Pengujian awal tidak menyambungkan diska tujuan. Jika mengevaluasi pemasang, gunakan mesin virtual terpisah dengan satu diska virtual kosong yang boleh dihapus seluruhnya. Jangan gunakan diska fisik atau citra yang menyimpan data penting.
+Program Pasang menulis tabel partisi dan sistem berkas. Untuk menguji, jalankan `python3 uji_pasang.py` dari akar proyek. Skrip menyiapkan satu diska virtual kosong dan menghapus citra sementara setelah uji. Jangan gunakan diska fisik atau citra yang menyimpan data penting.

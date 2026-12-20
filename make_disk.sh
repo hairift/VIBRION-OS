@@ -56,6 +56,8 @@ done
 for f in commands/*.edxi; do e2cp "$f" "$IMG:/system/sys_apps/commands/$(basename "$f")"; done
 e2cp de.edxi "$IMG:/system/de.edxi"
 e2cp profile "$IMG:/system/profile"
+e2mkdir "$IMG:/system/media"
+e2cp media/startup.wav "$IMG:/system/media/startup.wav"
 
 # The drivers: audio and network, and the video cards'
 e2cp ac97.drv "$IMG:/system/drivers/ac97.drv"

@@ -62,17 +62,17 @@ void main() {
         gui_set_context(main_win);
         gui_clear();
 
-        gui_text_bold(ANCHOR_TL, 16, 14, "Progress bar...", 0xFF000000);
+        gui_text_bold(ANCHOR_TL, 16, 14, "Kemajuan...", 0xFF000000);
         gui_progress(16, 44, 320, 26, permille, 1000, (running || done) ? pct : "");
 
-        const char* stato = running ? "Loading..."
-                          : done    ? "Completed!"
-                                    : "Press Start to begin.";
+        const char* stato = running ? "Memuat..."
+                          : done    ? "Selesai!"
+                                    : "Tekan Mulai.";
         gui_text_bold(ANCHOR_TL, 16, 80, stato, 0xFF4A5566);
 
         gui_action_button(ANCHOR_TL, 126, 110, 100, 28,
                           running ? 0xFFC9CCD2 : BUTTON_DEFAULT, 0xFF000000,
-                          done ? "Again" : "Start", cmd_start);
+                          done ? "Ulangi" : "Mulai", cmd_start);
 
         // Mentre la barra avanza ci si risveglia da soli 50 volte al secondo;
         // da ferma si dorme fino al prossimo clic, senza consumare nulla

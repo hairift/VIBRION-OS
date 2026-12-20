@@ -101,15 +101,15 @@ void main() {
         // =======================================================
         gui_clear();
 
-        gui_text_bold(ANCHOR_TL, 14, 12, "AC'97 Audio Player", 0xFF000080);           // 0
+        gui_text_bold(ANCHOR_TL, 14, 12, "Pemutar audio AC'97", 0xFF000080);           // 0
         gui_text_bold(ANCHOR_TL, 14, 50, "Berkas", 0xFF000000);                          // 1
         gui_textbox(ANCHOR_TR, 20, 46, campo_w, 24, 0xFFFFFFFF, 60, audio_path);       // 2
 
         // Verde scuro se in riproduzione, altrimenti verde acceso
         uint32_t play_color = is_playing ? 0xFF008000 : 0xFF00FF00;
 
-        gui_action_button(ANCHOR_BL, 14, 12, 90, 30, play_color, 0xFF000000, "PLAY", cmd_play);
-        gui_action_button(ANCHOR_BL, 112, 12, 90, 30, 0xFFFF0000, 0xFFFFFFFF, "STOP", cmd_stop);
+        gui_action_button(ANCHOR_BL, 14, 12, 90, 30, play_color, 0xFF000000, "PUTAR", cmd_play);
+        gui_action_button(ANCHOR_BL, 112, 12, 90, 30, 0xFFFF0000, 0xFFFFFFFF, "HENTI", cmd_stop);
         gui_action_button(ANCHOR_BR, 14, 12, 80, 30, BUTTON_DEFAULT, 0xFF000000, "Tentang", cmd_about);
 
         // =======================================================
@@ -118,8 +118,8 @@ void main() {
         if (about_win != -1) {
             gui_set_context(about_win);
             gui_clear();
-            gui_text_bold(ANCHOR_TC, 0, 24, "VIBRION OS Media Player v1.0", 0xFF000080);
-            gui_text_bold(ANCHOR_TC, 0, 48, "By Alberto Sanfelice", 0xFF000000);
+            gui_text_bold(ANCHOR_TC, 0, 24, "Pemutar VIBRION OS", 0xFF000080);
+            gui_text_bold(ANCHOR_TC, 0, 48, "Karya Alberto Sanfelice", 0xFF000000);
         }
 
         gui_yield();

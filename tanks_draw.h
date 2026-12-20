@@ -363,11 +363,11 @@ static void td_graph(const trainer_t* tr, uint32_t* buf, int w, int h) {
 // The network of a genome, its neurons lit by their last values
 // ---------------------------------------------------------------------------
 static const char* td_input_names[TK_INPUTS] = {
-    "Enemy left", "Enemy ahead", "Enemy far", "Aimed side", "Aimed at me",
-    "Bullet side", "Bullet ahead", "Bullet near", "Wall ahead", "Wall left",
-    "Wall right", "Loaded", "Enemy loaded", "Bullet on me", "Wall behind",
+    "Lawan kiri", "Lawan depan", "Lawan jauh", "Arah bidik", "Dibidik",
+    "Peluru sisi", "Peluru depan", "Peluru dekat", "Batas depan", "Batas kiri",
+    "Batas kanan", "Siap", "Lawan siap", "Terkena", "Batas belakang",
 };
-static const char* td_output_names[TK_OUTPUTS] = { "Turn", "Move", "Fire" };
+static const char* td_output_names[TK_OUTPUTS] = { "Belok", "Gerak", "Tembak" };
 // The inputs' names td_brain writes: TanksRT points these at its own
 static const char** td_names = td_input_names;
 static int td_names_n = TK_INPUTS;

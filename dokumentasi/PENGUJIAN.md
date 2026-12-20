@@ -9,6 +9,8 @@ bash bangun.sh
 sha256sum -c VIBRION-OS-i686.iso.sha256
 bash uji.sh --tcc
 python3 uji_smp.py --putaran 3
+python3 uji_pasang.py
+python3 uji_aplikasi.py
 bash x86_64/bangun.sh
 ```
 
@@ -28,7 +30,9 @@ Skrip membaca pesan kesiapan desktop dari porta serial. Jika aplikasi berhenti a
 | `berkas.ppm` | Penyalinan ke jalur identik ditolak, berkas salinan berisi program asli, pesan berkas hilang terbaca |
 | `kalkulator.ppm` | Penjumlahan 6 dan 7 menghasilkan 13 |
 | `pengaturan.ppm` | Panel perangkat dan sistem terbuka |
-| `arsitektur.ppm` | ISO diagnostik melaporkan mode panjang aktif |
+| `arsitektur.ppm` | Konsol x86-64 menjalankan program i686 dan kembali ke baris perintah |
+| `pemasangan/selesai.ppm` | Pemasang mengonfirmasi penulisan dan pembacaan ulang diska |
+| `pemasangan/baca.ppm` | Perintah `cat bukti` menghasilkan `vibrion` setelah mulai ulang |
 
 ## Masalah yang ditangani
 
@@ -46,12 +50,34 @@ Penyalinan ke nama yang sama ditolak. Penyalinan ke nama berbeda menghasilkan is
 
 ![Hasil uji salin dan baca berkas](berkas.png)
 
-Kalkulator menampilkan 13 untuk 6 + 7. Pengaturan menampilkan lima pilihan. Judul jendela kedua aplikasi masih berbahasa Inggris.
+Pada pembuatan berikutnya, ISO i686 dengan SHA-256 `cf614bbcf49976be86031f67d8e0986cfc8fb044cddab29b67fbcf2b63b0ab42` lulus uji terminal dan program C. Kalkulator menampilkan 13 untuk 6 + 7. Pengaturan menampilkan lima pilihan. Judul jendela kedua aplikasi mengikuti nama di menu.
 
 ![Kalkulator setelah penjumlahan](kalkulator.png)
 
 ![Panel utama Pengaturan](pengaturan.png)
 
+## Citra desktop terbaru
+
+ISO i686 dengan SHA-256 `1a0233dfaa181cad06408d0440f52f34fe380554e4c7eed56cd03973a65d59f3` lulus pengujian ulang terminal, kompilasi C, kalkulator dan pemasangan. Skrip `uji_aplikasi.py` juga merekam 14 jendela. Tangkapan layar memastikan jendela terbuka. Setiap fungsi di dalamnya masih perlu diuji tersendiri.
+
+Pada jaringan virtual terbatas, RTL8139 mendapat jawaban ARP dan balasan ping dari gerbang 10.0.2.2. Uji ini tidak membutuhkan akses internet.
+
+![Hasil ARP dan ping di Terminal](app-terminal.png)
+
+Pemutar membuka `/system/media/startup.wav`. QEMU merekam keluaran AC97 ke `lokal/aplikasi/suara.wav`. Seluruh 384.000 bita sampel PCM berurutan cocok dengan sumber. Skrip menggunakan perintah monitor `wavcapture` dan `stopcapture`. Versi QEMU yang dipakai menandai kedua perintah sebagai usang.
+
+## Pemasangan dan mulai ulang
+
+Mesin Q35 menggunakan RAM 512 MiB, dua CPU, VGA standar dan diska virtual kosong 256 MiB. Pemasang meminta persetujuan sebelum menulis. Setelah penyalinan dan pemeriksaan tabel partisi, mesin dinyalakan tanpa CD. Perintah `echo vibrion > bukti` dijalankan dari terminal pada diska. Setelah mesin dinyalakan lagi, `cat bukti` menghasilkan `vibrion`. Pemeriksaan terpisah dengan `debugfs` mengonfirmasi isi berkas dan `e2fsck -fn` lulus kelima tahap.
+
+![Persetujuan penghapusan diska virtual](konfirmasi.png)
+
+![Berkas setelah mulai ulang dari diska](baca.png)
+
+## Konsol x86-64
+
+ISO dengan SHA-256 `05c86bcc84edc113ad025a45b1d84642a08938b99837c0c1015d5e00e7424b3a` berhasil membaca direktori akar dan manual dari ext2. Lima program EDXI i686 menghasilkan kode keluar nol. Pengujian mencakup `cat` untuk profil, `grep` untuk kata desktop dan `man help`. Setelah `jalankan ujipulih` menghasilkan dua pengecualian CPU, konsol masih berhasil menjalankan `uname` dan `echo halo`. Jam tetap berjalan.
+
 ## Pengujian yang masih diperlukan
 
-Uji pemasangan dan mulai ulang dari diska virtual kosong, pemulihan saat kehabisan ruang, alias jalur berkas, aplikasi grafis lain, perubahan resolusi berulang, layanan Ollama, jaringan dan keluaran suara. Uji pada perangkat fisik belum dilakukan.
+Uji pemulihan saat kehabisan ruang, alias jalur berkas, perubahan resolusi berulang, layanan Ollama dan koneksi jaringan eksternal. Uji pada perangkat fisik belum dilakukan.

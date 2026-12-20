@@ -77,11 +77,11 @@ static void cmd_restart(void) { want_restart = 1; }
 static void cmd_quit(void)    { want_quit = 1; }
 
 static menu_item_t file_menu[] = {
-    { "Save Champion...", cmd_save },
-    { "Load Champion...", cmd_load },
-    { "Unload Champion",  cmd_unload },
-    { "Start Again",      cmd_restart },
-    { "Quit",             cmd_quit },
+    { "Simpan juara...", cmd_save },
+    { "Muat juara...", cmd_load },
+    { "Lepas juara",  cmd_unload },
+    { "Ulangi",      cmd_restart },
+    { "Keluar",             cmd_quit },
 };
 
 // ---------------------------------------------------------------------------
@@ -143,9 +143,9 @@ static void show_advance(uint32_t now) {
 }
 
 static void gen_label(char* out, int size, int idx) {
-    if (idx < 0 || idx >= tr.n_hall) snprintf(out, size, "First generation");
-    else if (!tr.hall_gen[idx]) snprintf(out, size, "Loaded champion");
-    else snprintf(out, size, "Generation %d champion", tr.hall_gen[idx]);
+    if (idx < 0 || idx >= tr.n_hall) snprintf(out, size, "Generasi awal");
+    else if (!tr.hall_gen[idx]) snprintf(out, size, "Juara dimuat");
+    else snprintf(out, size, "Juara generasi %d", tr.hall_gen[idx]);
 }
 
 // ---------------------------------------------------------------------------
@@ -186,21 +186,21 @@ static void train_slice(uint32_t now) {
 static void do_save(void) {
     int k = tr.n_hall - 1;
     while (k >= 0 && !tr.hall_gen[k]) k--;
-    if (k < 0) { gui_message("Save Champion", "No generation has finished yet."); return; }
+    if (k < 0) { gui_message("Simpan juara", "Belum ada generasi yang selesai."); return; }
     char p[256];
     strcpy(p, CHAMP_FILE);
-    if (!gui_file_save("Save Champion", p, sizeof p)) return;
-    if (!ai_genome_save(tr.hall[k], p)) gui_message("Save Champion", "The file could not be written.");
+    if (!gui_file_save("Simpan juara", p, sizeof p)) return;
+    if (!ai_genome_save(tr.hall[k], p)) gui_message("Simpan juara", "Berkas gagal disimpan.");
 }
 
 static void do_load(void) {
     char p[256];
     strcpy(p, CHAMP_FILE);
-    if (!gui_file_open("Load Champion", p, sizeof p)) return;
+    if (!gui_file_open("Muat juara", p, sizeof p)) return;
     ai_genome_t* g = ai_genome_load(p);
     if (!g || g->inputs != TK_INPUTS || g->outputs != TK_OUTPUTS) {
         ai_genome_free(g);
-        gui_message("Load Champion", "That file is not a champion of Tanks.");
+        gui_message("Muat juara", "Berkas juara Tanks tidak valid.");
         return;
     }
     ai_genome_free(loaded);
@@ -214,7 +214,7 @@ static void do_load(void) {
 // Back to the trained champions on the screen; the loaded one stays in the
 // hall of fame as an opponent until Start Again
 static void do_unload(void) {
-    if (!loaded) { gui_message("Unload Champion", "No champion is loaded."); return; }
+    if (!loaded) { gui_message("Lepas juara", "Belum ada juara yang dimuat."); return; }
     ai_genome_free(loaded);
     loaded = 0;
     loaded_in_hall = -1;
@@ -254,7 +254,7 @@ static int fit_buffer(uint32_t** buf, int* bw_, int* bh_, int w, int h) {
 // put that text over Start again). The window's least size is worked out
 // from it, so the panel at its right is never cut either.
 static int field_least(void) {
-    return 426 + 16 + get_prop_string_width("Match 99999, 9999 s");
+    return 426 + 16 + get_prop_string_width("Laga 99999, 9999 dtk");
 }
 
 int main(void) {
@@ -265,7 +265,7 @@ int main(void) {
                             34 + TOP_H + field_least() * FIELD_H / FIELD_W + BOTTOM_H);
     ai_seed(get_ticks() * 2654435761u + 1);
     train_reset();
-    if (!trained) { gui_message("Tanks", "Not enough memory to train."); return 1; }
+    if (!trained) { gui_message("Tanks", "Memori tidak cukup untuk latihan."); return 1; }
     make_dot(dot_red, 0xFFE2402C);
     make_dot(dot_blue, 0xFF2F7FE0);
     rate_tick = get_ticks();
@@ -278,7 +278,7 @@ int main(void) {
         if (want_unload) { want_unload = 0; do_unload(); }
         if (want_restart) {
             want_restart = 0;
-            if (gui_ask("Start Again", "Forget every generation and train a new population?")) train_reset();
+            if (gui_ask("Ulangi", "Hapus semua generasi dan latih populasi baru?")) train_reset();
         }
 
         uint32_t now = get_ticks();
@@ -292,7 +292,7 @@ int main(void) {
         }
 
         gui_clear();
-        gui_menu("File", file_menu, 5);
+        gui_menu("Berkas", file_menu, 5);
         int ww = 0, wh = 0;
         get_window_size(&ww, &wh);
         int cw = ww - 8, ch = wh - 34;              // the room inside the window
@@ -328,14 +328,14 @@ int main(void) {
 
         // the buttons
         int by = fy + fh + 12;
-        gui_action_button(ANCHOR_TL, fx, by, 90, 25, BUTTON_DEFAULT, 0xFF000000, paused ? "Resume" : "Pause", cmd_pause);
-        const char* sp = speed == 1 ? "Speed 1x" : (speed == 2 ? "Speed 2x" : "Speed 4x");
+        gui_action_button(ANCHOR_TL, fx, by, 90, 25, BUTTON_DEFAULT, 0xFF000000, paused ? "Lanjut" : "Jeda", cmd_pause);
+        const char* sp = speed == 1 ? "Laju 1x" : (speed == 2 ? "Laju 2x" : "Laju 4x");
         gui_action_button(ANCHOR_TL, fx + 100, by, 96, 25, BUTTON_DEFAULT, 0xFF000000, sp, cmd_speed);
-        gui_action_button(ANCHOR_TL, fx + 206, by, 100, 25, BUTTON_DEFAULT, 0xFF000000, "Save best", cmd_save);
-        gui_action_button(ANCHOR_TL, fx + 316, by, 110, 25, BUTTON_DEFAULT, 0xFF000000, "Start again", cmd_restart);
+        gui_action_button(ANCHOR_TL, fx + 206, by, 100, 25, BUTTON_DEFAULT, 0xFF000000, "Simpan", cmd_save);
+        gui_action_button(ANCHOR_TL, fx + 316, by, 110, 25, BUTTON_DEFAULT, 0xFF000000, "Ulangi", cmd_restart);
         {
             char st[48];
-            if (show_on) snprintf(st, sizeof st, "Match %u, %d s", show_count, show.step / 60);
+            if (show_on) snprintf(st, sizeof st, "Laga %u, %d dtk", show_count, show.step / 60);
             else st[0] = 0;
             gui_text(ANCHOR_TL, fx + fw - get_prop_string_width(st), by + 4, st, 0xFF4A5566);
         }
@@ -344,23 +344,23 @@ int main(void) {
         int px = fx + fw + MARGIN, pw = cw - px - MARGIN;
         if (pw < 200) pw = 200;
         char num[48];
-        gui_text_bold(ANCHOR_TL, px, 11, "Generation", 0xFF101418);
+        gui_text_bold(ANCHOR_TL, px, 11, "Generasi", 0xFF101418);
         snprintf(num, sizeof num, "%d", tr.n_hist + 1);
         // filling across: its right side does not count for the window's
         // minimum size (which would grow with it at every frame)
         gui_display(ANCHOR_FILL_H, px, 34, MARGIN, 48, 0xFF20404F, 0xFFE6F7FF, num);
-        if (tr.n_hist) snprintf(num, sizeof num, "Best fitness  %.1f", tr.best_hist[tr.n_hist - 1]);
-        else snprintf(num, sizeof num, "Best fitness  -");
+        if (tr.n_hist) snprintf(num, sizeof num, "Nilai terbaik  %.1f", tr.best_hist[tr.n_hist - 1]);
+        else snprintf(num, sizeof num, "Nilai terbaik  -");
         gui_text(ANCHOR_TL, px, 90, num, 0xFF101418);
-        snprintf(num, sizeof num, "Species  %d", tr.n_hist ? tr.species_hist[tr.n_hist - 1] : 1);
+        snprintf(num, sizeof num, "Spesies  %d", tr.n_hist ? tr.species_hist[tr.n_hist - 1] : 1);
         {
             // at the panel's right edge, so a narrow window does not cut it
             int sx = cw - MARGIN - get_prop_string_width(num);
-            int least = px + get_prop_string_width("Best fitness  999.9") + 12;
+            int least = px + get_prop_string_width("Nilai terbaik  999.9") + 12;
             gui_text(ANCHOR_TL, sx < least ? least : (sx > px + 170 ? px + 170 : sx), 90, num, 0xFF101418);
         }
-        if (paused) snprintf(num, sizeof num, "Training paused");
-        else snprintf(num, sizeof num, "Training: %d matches a second", rate);
+        if (paused) snprintf(num, sizeof num, "Latihan dijeda");
+        else snprintf(num, sizeof num, "Latihan %d laga per detik", rate);
         gui_text(ANCHOR_TL, px, 110, num, 0xFF4A5566);
 
         int ngh = 72;                   // shorter: the network needs the rows (15 inputs)

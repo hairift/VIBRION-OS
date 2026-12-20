@@ -73,7 +73,7 @@ typedef struct {
 // of them, the other half is the same turned round the field's middle, so
 // both teams find the same field (the middle one is its own twin).
 // Tanks cannot cross them, bullets stop on them, the wall sensors and
-// "Enemy hidden" see them.
+// "Tersembunyi" see them.
 // ---------------------------------------------------------------------------
 typedef struct { double x, y, w, h; } rt_wall_t;
 
@@ -188,11 +188,11 @@ static int rt_push_out(tank_t* t) {
 }
 
 static const char* rt_input_names[RT_INPUTS] = {
-    "Enemy left", "Enemy ahead", "Enemy far", "Aimed side", "Aimed at me",
-    "Bullet side", "Bullet ahead", "Bullet near", "Bullet on me",
-    "Wall ahead", "Wall left", "Wall right", "Wall behind",
-    "Loaded", "Enemy loaded", "Ally left", "Ally ahead", "Ally near",
-    "Enemies near", "Enemy hidden",
+    "Lawan kiri", "Lawan depan", "Lawan jauh", "Arah bidik", "Dibidik",
+    "Peluru sisi", "Peluru depan", "Peluru dekat", "Terkena",
+    "Batas depan", "Batas kiri", "Batas kanan", "Batas belakang",
+    "Siap", "Lawan siap", "Kawan kiri", "Kawan depan", "Kawan dekat",
+    "Lawan dekat", "Tersembunyi",
 };
 
 // A tank's fitness: points per 10 seconds of its life

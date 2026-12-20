@@ -16,10 +16,18 @@ Untuk perintah terminal, buat berkas C di `commands` dan manual di `man` dengan 
 
 ## Batas portabilitas
 
-Prosesor virtual x86-64 dapat menjalankan sistem i686 ini. Kernel dan program tetap memakai penunjuk 32-bit. Peralihan ke 64-bit memerlukan tabel halaman baru, GDT dan TSS, penangan interupsi, pergantian konteks, titik masuk prosesor tambahan, serta kesepakatan pemanggilan antara aplikasi dan kernel. Pemuat EDXI dan Tiny C Compiler perlu jalur kompatibilitas agar aplikasi lama tetap berjalan.
+Target desktop memakai penunjuk 32-bit. Pada target konsol, `x86_64/awal.S` menerima kendali dari GRUB dalam mode terlindung lalu mengaktifkan PAE, tabel halaman empat tingkat dan mode panjang. Pemetaan identitas 1 GiB pertama menampung kernel dan modul diska. `interupsi.c` mengatur IDT, PIC, pengatur waktu PIT serta antrean tombol PS/2.
+
+`volume.c` membaca citra ext2 1 KiB bawaan melalui modul Multiboot. Pembaca mendukung 12 blok langsung dan satu tingkat blok tak langsung. Batas berkas adalah 268 KiB. Tautan simbolis dan berkas renggang belum didukung. Ketik jalur dari akar volume.
+
+`edxi.c` memuat satu program i686 dari daftar bawaan ke ruang pengguna 8 MiB pada alamat virtual `0x40000000`. Program dimulai setelah kepala EDXI 16 bita. `masuk.S` masuk ke segmen kompatibilitas pada tingkat hak pengguna. Gerbang `int 0x80` memakai tumpukan TSS untuk kembali ke kernel 64-bit. Layanan yang tersedia meliputi peta memori, penulisan terminal, pembacaan sebagian berkas, satu deskriptor baca dan penghentian proses.
+
+`jalankan ujipulih` menguji instruksi tidak sah dan instruksi istimewa dari tingkat pengguna. Penangan memeriksa segmen kode tersimpan lalu mengembalikan kendali ke konsol. Pengecualian di kernel tetap menghentikan mesin.
+
+Pengembangan berikutnya mencakup pergantian konteks, hak akses per halaman, prosesor tambahan, penulisan ext2, layanan grafis dan Tiny C Compiler. Jalankan hanya citra bawaan dalam VM. Program yang berulang tanpa akhir masih bisa memblokir konsol.
 
 Menjalankan program Windows juga memerlukan pemuat PE, pustaka impor dan implementasi API yang digunakan program. Versi ini belum menyediakan lapisan tersebut. Jangan mengganti ekstensi berkas EXE menjadi EDXI.
 
 ## Batas uji
 
-Uji otomatis memakai CD virtual tanpa diska tujuan. Pengandar audio dapat terdeteksi meskipun keluaran suara mesin uji dinonaktifkan. Deteksi kartu jaringan tidak membuktikan konektivitas. Pemeriksaan ext2 hanya menilai konsistensi citra saat dibuat. Pemasangan ke diska, ketahanan terhadap pemutusan daya, isolasi proses dan kesetaraan seluruh aplikasi masih memerlukan uji tersendiri.
+Uji desktop memakai CD virtual. Uji pemasangan memakai diska Q35 sementara. Pengandar audio dapat terdeteksi meskipun keluaran suara mesin uji dinonaktifkan. Pemeriksaan ext2 menilai konsistensi citra setelah pemasangan dan mulai ulang. Ketahanan terhadap pemutusan daya, isolasi proses dan kesetaraan seluruh aplikasi masih memerlukan uji tersendiri.

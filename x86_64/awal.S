@@ -29,7 +29,8 @@ _start:
     jz gagal
 
     # Peta identitas 1 GiB pertama dengan 512 halaman besar 2 MiB.
-    mov $(tabel_pdpt + 3), %eax
+    # Hak akses pengguna dibatasi lagi pada direktori per wilayah.
+    mov $(tabel_pdpt + 7), %eax
     mov %eax, tabel_pml4
     mov $(direktori + 3), %eax
     mov %eax, tabel_pdpt
@@ -78,10 +79,13 @@ mulai64:
     hlt
     jmp 2b
 
-.section .rodata
+.section .data
 .balign 8
+.global gdt, tabel_pdpt
 gdt:
 .quad 0, 0x00af9a000000ffff, 0x00cf92000000ffff
+.quad 0x00cffa000000ffff, 0x00cff2000000ffff
+.quad 0, 0
 penunjuk_gdt:
 .word penunjuk_gdt - gdt - 1
 .long gdt

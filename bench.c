@@ -29,30 +29,30 @@ void main() {
     gui_set_window_min_size(520, 400);
     uint32_t start = get_ticks();
     int frames = 0, frame = 0;
-    char result[64] = "Measuring...";
+    char result[64] = "Mengukur...";
     int first = 1;
 
     while (1) {
         gui_poll_events();
         gui_set_context(main_win);
         if (first) {
-            gui_textarea_set(0, "The quick brown fox jumps over the lazy dog.\n"
-                                "Perch\xc3\xa9 costa 5 \xe2\x82\xac? \xc3\x88 cos\xc3\xac.\n"
-                                "Line three\nLine four\nLine five");
+            gui_textarea_set(0, "Rubah melompati pagar kebun.\n"
+                                "Harga satuan 5 \xe2\x82\xac.\n"
+                                "Baris tiga\nBaris empat\nBaris lima");
             first = 0;
         }
         gui_clear();
-        gui_text_bold(ANCHOR_TL, 16, 12, "Drawing speed", 0xFF000000);
+        gui_text_bold(ANCHOR_TL, 16, 12, "Kecepatan gambar", 0xFF000000);
         gui_text(ANCHOR_TL, 16, 36, result, 0xFF1C4E9A);
-        gui_action_button(ANCHOR_TL, 16, 64, 110, 25, BUTTON_DEFAULT, 0xFF000000, "Button", cmd_nothing);
-        gui_action_button(ANCHOR_TL, 136, 64, 110, 25, 0xFFE8E8E8, 0xFF000000, "Another", cmd_nothing);
-        gui_checkbox(ANCHOR_TL, 270, 70, "A check box", &box);
+        gui_action_button(ANCHOR_TL, 16, 64, 110, 25, BUTTON_DEFAULT, 0xFF000000, "Tombol", cmd_nothing);
+        gui_action_button(ANCHOR_TL, 136, 64, 110, 25, 0xFFE8E8E8, 0xFF000000, "Lainnya", cmd_nothing);
+        gui_checkbox(ANCHOR_TL, 270, 70, "Kotak centang", &box);
         gui_listbox(ANCHOR_TL, 16, 106, 200, 130, 0, items, 7, &choice);
         gui_textarea(ANCHOR_TL, 232, 106, 270, 130, 0xFFFFFFFF, 0, 0);
         gui_progress(16, 254, 486, 26, (uint32_t)(frame % 100), 100, "");
         char n[16];
         itoa(frame, n, 10);
-        gui_text(ANCHOR_TL, 16, 296, "Frame", 0xFF4A5566);
+        gui_text(ANCHOR_TL, 16, 296, "Bingkai", 0xFF4A5566);
         gui_text(ANCHOR_TL, 70, 296, n, 0xFF4A5566);
         frame++;
         frames++;
@@ -65,7 +65,7 @@ void main() {
             b[0] = '.'; b[1] = (char)('0' + fps10 % 10); b[2] = 0;
             strcpy(result, a);
             strcat(result, b);
-            strcat(result, " frames per second");
+            strcat(result, " bingkai per detik");
             char line[80];
             strcpy(line, "bench: ");
             strcat(line, result);

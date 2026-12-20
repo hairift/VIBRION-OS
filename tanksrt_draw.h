@@ -173,7 +173,7 @@ static void rt_graph(const arena_t* a, uint32_t* buf, int w, int h) {
             if (mean) td_disc(px, py, 3, col, 255);
         }
     } else {
-        const char* t = "The tanks are getting to know each other...";
+        const char* t = "Tank mulai mengenali lawan...";
         draw_prop_string(t, (w - get_prop_string_width(t)) / 2, h / 2 - 8, 0xFF8A8F96);
     }
     td_end();

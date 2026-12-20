@@ -97,22 +97,33 @@ static int ac97_play_file(const char* path) {
     if (current_audio_ram) { kapi->kfree(current_audio_ram); current_audio_ram = 0; }
     if (current_bdl) { kapi->kfree(current_bdl); current_bdl = 0; }
 
+    // Jalur kosong merupakan permintaan berhenti dari pemutar.
+    if (!path || !*path) return 1;
     unsigned int file_size = 0;
     kapi->ext2_read_file(path, 0, 0, &file_size);
-    if (file_size == 0) return 0;
+    if (file_size < 44) return 0;
 
     current_audio_ram = (char*)kapi->kmalloc(file_size);
     if (!current_audio_ram) return 0;
 
-    kapi->ext2_read_file(path, current_audio_ram, file_size, &file_size);
+    unsigned int ukuran = file_size;
+    if (!kapi->ext2_read_file(path, current_audio_ram, file_size, &ukuran) ||
+        ukuran != file_size || __builtin_memcmp(current_audio_ram, "RIFF", 4) ||
+        __builtin_memcmp(current_audio_ram + 8, "WAVE", 4)) {
+        kapi->kfree(current_audio_ram);
+        current_audio_ram = 0;
+        return 0;
+    }
 
     int data_offset = -1;
     unsigned int data_size = 0;
-    int offset = 12;
-    while (offset < (int)file_size - 8) {
+    unsigned int offset = 12;
+    while (offset <= file_size - 8) {
         char id0 = current_audio_ram[offset];     char id1 = current_audio_ram[offset + 1];
         char id2 = current_audio_ram[offset + 2]; char id3 = current_audio_ram[offset + 3];
-        unsigned int chunk_size = *(unsigned int*)(current_audio_ram + offset + 4);
+        unsigned int chunk_size;
+        __builtin_memcpy(&chunk_size, current_audio_ram + offset + 4, 4);
+        if (chunk_size > file_size - offset - 8) break;
 
         if (id0 == 'd' && id1 == 'a' && id2 == 't' && id3 == 'a') {
             data_offset = offset + 8;
@@ -120,11 +131,14 @@ static int ac97_play_file(const char* path) {
             break;
         }
         unsigned int skip = chunk_size;
-        if (skip % 2 != 0) skip++;
+        if (skip % 2 != 0) {
+            if (skip == file_size - offset - 8) break;
+            skip++;
+        }
         offset += 8 + skip;
     }
 
-    if (data_offset == -1) {
+    if (data_offset < 0 || data_size < 4 || data_size % 4 != 0) {
         kapi->kfree(current_audio_ram); current_audio_ram = 0;
         return 0;
     }

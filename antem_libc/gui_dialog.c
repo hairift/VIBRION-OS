@@ -136,7 +136,7 @@ int gui_message(const char* title, const char* text) {
 }
 
 int gui_ask(const char* title, const char* text) {
-    return dlg_avviso(title, text, "Yes", "No");      // "Si'" con l'accento, in UTF-8
+    return dlg_avviso(title, text, "Ya", "Tidak");      // "Si'" con l'accento, in UTF-8
 }
 
 // ============================================================================
@@ -261,12 +261,12 @@ static int dlg_file(const char* titolo, char* path, int max, int salva) {
         if (salva) {
             gui_textbox(ANCHOR_TL, 70, 40 + lista_h + 14, W - 8 - 70 - DLG_MARGINE, 26, 0xFFFFFFFF, 200, nome);
             if (giro == 0) gs_focus(win, 0, strlen(nome));   // si scrive subito il nome
-            gui_text(ANCHOR_TL, DLG_MARGINE, 40 + lista_h + 18, "Name:", 0xFF000000);
+            gui_text(ANCHOR_TL, DLG_MARGINE, 40 + lista_h + 18, "Nama:", 0xFF000000);
         }
-        gui_text_bold(ANCHOR_TL, DLG_MARGINE, 12, "Folder:", 0xFF000000);
+        gui_text_bold(ANCHOR_TL, DLG_MARGINE, 12, "Direktori:", 0xFF000000);
         gui_text(ANCHOR_TL, DLG_MARGINE + 72, 12, dlg_cartella, 0xFF000000);
         gui_enabled(!(dlg_cartella[0] == '/' && dlg_cartella[1] == '\0'));
-        gui_action_button(ANCHOR_TR, DLG_MARGINE, 6, 70, 25, 0xFFE8E8E8, 0xFF000000, "Up", dlg_su);
+        gui_action_button(ANCHOR_TR, DLG_MARGINE, 6, 70, 25, 0xFFE8E8E8, 0xFF000000, "Naik", dlg_su);
         gui_enabled(1);
 
         int r = gui_listbox(ANCHOR_TL, DLG_MARGINE, 40, W - 8 - 2 * DLG_MARGINE, lista_h, 0,
@@ -275,9 +275,9 @@ static int dlg_file(const char* titolo, char* path, int max, int salva) {
         if (r && salva && sel >= 0 && !dlg_tipo[sel]) strncpy(nome, dlg_nomi[sel], 255);
 
         gui_action_button(ANCHOR_BR, DLG_MARGINE, 12, 90, 25, BUTTON_DEFAULT, 0xFF000000,
-                          salva ? "Save" : "Open", dlg_si);
+                          salva ? "Simpan" : "Buka", dlg_si);
         gui_action_button(ANCHOR_BR, DLG_MARGINE + 100, 12, 90, 25, 0xFFE8E8E8, 0xFF000000,
-                          "Cancel", dlg_no);
+                          "Batal", dlg_no);
 
         char c;
         while ((c = get_key())) {
@@ -312,10 +312,10 @@ static int dlg_file(const char* titolo, char* path, int max, int salva) {
                 if (dlg_trova(nome) >= 0) {           // c'e' gia': si chiede
                     static char dom[320];
                     dom[0] = '\0';
-                    strcat(dom, "The file ");
+                    strcat(dom, "Berkas ");
                     strcat(dom, nome);
-                    strcat(dom, " already exists. Replace it?");
-                    ok = gui_ask("Replace the file?", dom);
+                    strcat(dom, " sudah ada. Timpa?");
+                    ok = gui_ask("Timpa berkas?", dom);
                     gui_set_context(win);
                 }
                 if (ok) { strncpy(path, p, max - 1); path[max - 1] = '\0'; fatto = 1; }
@@ -366,7 +366,7 @@ int gui_input(const char* title, const char* prompt, char* text, int max) {
         if (giro == 0) gs_focus(win, 0, strlen(riga));   // the field takes the keys at once
         gui_text(ANCHOR_TL, DLG_MARGINE, 14, prompt ? prompt : "", 0xFF000000);
         gui_action_button(ANCHOR_BR, DLG_MARGINE, 12, 90, 25, BUTTON_DEFAULT, 0xFF000000, "OK", dlg_si);
-        gui_action_button(ANCHOR_BR, DLG_MARGINE + 100, 12, 90, 25, 0xFFE8E8E8, 0xFF000000, "Cancel", dlg_no);
+        gui_action_button(ANCHOR_BR, DLG_MARGINE + 100, 12, 90, 25, 0xFFE8E8E8, 0xFF000000, "Batal", dlg_no);
         char c;
         while ((c = get_key())) {
             if (c == '\n') dlg_risposta = 1;

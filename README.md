@@ -60,13 +60,29 @@ Uji lanjutan dengan `bash uji.sh --tcc` membuat berkas C di diska RAM, mengompil
 
 ![Kompilasi dan eksekusi program C dalam mesin virtual](dokumentasi/tcc.png)
 
-### Diagnostik x86-64
+### Pemasangan di diska virtual
 
-Jalankan `bash x86_64/bangun.sh` untuk membangun dan menguji `VIBRION-diagnostik-x86_64.iso` secara terpisah. Uji ini memeriksa mode panjang CPU serta pembacaan informasi memori dari GRUB. Mesin berhenti setelah menampilkan hasil.
+Jalankan `python3 uji_pasang.py` untuk mencoba pemasang pada diska sementara berkapasitas 256 MiB. Pengujian melepas ISO, membuka terminal dari sistem terpasang, menulis satu berkas lalu menyalakan mesin kembali. Skrip memeriksa isi berkas serta konsistensi ext2 sebelum menghapus diska sementara.
 
-![Diagnostik mode panjang dan memori](dokumentasi/arsitektur.png)
+![Pemasangan ke diska virtual selesai](dokumentasi/selesai.png)
 
-Sistem masih memakai kernel i686 32-bit dan aplikasi EDXI. Dukungan aplikasi Windows, port 64-bit, lokalisasi menyeluruh dan pengujian penggunaan harian masih terbuka. Penaut juga melaporkan segmen pengandar yang dapat dibaca, ditulis dan dieksekusi sekaligus. Belum ada jaminan keamanan atau keandalan untuk data penting.
+### Konsol x86-64
+
+Setelah membuat ISO i686, jalankan perintah berikut dari akar proyek. Skrip mengambil volume ext2 dari ISO desktop agar kedua versi membaca berkas sistem yang sama.
+
+```bash
+bash x86_64/bangun.sh
+sha256sum -c VIBRION-konsol-x86_64.iso.sha256
+qemu-system-x86_64 -m 256 -cdrom VIBRION-konsol-x86_64.iso -nic none
+```
+
+Ketik `bantuan` di konsol. Perintah `versi`, `memori`, `waktu`, `ls /` dan `cat /system/profile` dijalankan oleh kernel 64-bit. Perintah `jalankan uname`, `jalankan echo halo`, `jalankan man help`, `jalankan cat /system/profile` dan `jalankan grep desktop /system/profile` memakai program EDXI i686 dari volume tersebut. Keluaran `uname` menunjukkan versi program lama. Gunakan `versi` untuk melihat arsitektur kernel aktif.
+
+![Konsol x86-64 menjalankan program EDXI](dokumentasi/arsitektur.png)
+
+### Batasan versi alfa
+
+Desktop dan pemasang masih memakai kernel i686. Konsol x86-64 mendukung satu aplikasi sekaligus dengan volume baca saja. Dukungan aplikasi Windows, port desktop 64-bit, lokalisasi menyeluruh dan pengujian penggunaan harian masih terbuka. Penaut juga melaporkan segmen pengandar yang dapat dibaca, ditulis dan dieksekusi sekaligus. Belum ada jaminan keamanan atau keandalan untuk data penting.
 
 - [Panduan aplikasi dan latihan terminal](dokumentasi/APLIKASI.md)
 - [Prosedur uji dan cara membaca hasilnya](dokumentasi/PENGUJIAN.md)
