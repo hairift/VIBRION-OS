@@ -46,7 +46,7 @@ set menu_color_highlight=black/light-cyan
 set default=0
 insmod all_video
 set gfxpayload=1024x600x32,1024x768x32,auto
-menuentry "VIBRION OS 0.3  |  Sayap" {
+menuentry "VIBRION OS 0.4  |  Sayap" {
     multiboot /boot/myos.bin
     boot
 }
@@ -86,7 +86,7 @@ set default=0
 # (e il kernel, se non gli va bene, prova la scheda Bochs di QEMU).
 insmod all_video
 set gfxpayload=1024x600x32,1024x768x32,auto
-menuentry "VIBRION OS 0.3  |  Sayap" {
+menuentry "VIBRION OS 0.4  |  Sayap" {
     multiboot /boot/myos.bin
     module /boot/disk.img disk.img
     boot

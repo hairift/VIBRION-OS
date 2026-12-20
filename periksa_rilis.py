@@ -63,8 +63,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--alfa", action="store_true", help="Tampilkan pekerjaan terbuka sebagai batasan prarilis")
     opsi = parser.parse_args()
-    for nama in ("VIBRION-OS-i686.iso", "VIBRION-konsol-x86_64.iso"):
-        periksa_iso(nama)
+    periksa_iso("VIBRION-OS-i686.iso")
     periksa_dokumen()
     if git("remote", "get-url", "--push", "origin") != "https://github.com/hairift/VIBRION-OS.git":
         masalah.append("Tujuan Git berbeda dari repositori VIBRION OS.")

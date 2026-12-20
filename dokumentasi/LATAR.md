@@ -8,8 +8,14 @@ Foto hutan berkabut di Oregon karya [Cristofer Maximilian](https://unsplash.com/
 
 ## Tipografi
 
-Antarmuka memakai [Lato](../huruf/LISENSI-lato.txt) dan terminal memakai [Liberation Mono](../huruf/LISENSI-liberation.txt). Tabel piksel dalam `aksara.h` dihasilkan dari font di Debian. Kompilasi biasa memakai tabel yang sudah tersedia. Untuk membuatnya kembali, pasang `fonts-lato`, `fonts-liberation` dan `python3-pil` kemudian jalankan `python3 huruf/buat.py`. Periksa kembali lebar teks setelah mengganti font.
+Antarmuka menggunakan [Cantarell](../huruf/LISENSI-cantarell.txt) ukuran 15 piksel. Huruf biasa dan tebal mempunyai tabel lebar terpisah. Terminal memakai [DejaVu Sans Mono](../huruf/LISENSI-dejavu-core.txt) ukuran 13 piksel pada sel 8 kali 14 piksel. Kompilasi biasa menggunakan tabel di `aksara.h`. Untuk membuat ulang tabel di Debian, pasang `fonts-cantarell`, `fonts-dejavu-core` dan `python3-pil`, lalu jalankan `python3 huruf/buat.py`.
+
+## Desktop dan ikon
+
+Susunan judul jendela dan hierarki teks mengacu pada [panduan GNOME](https://developer.gnome.org/hig/). Desktop tetap digambar oleh VIBRION menggunakan perender sendiri. Bilah gelap menjaga kontras dengan langit. Dok menampilkan aplikasi favorit dan jendela aktif.
+
+Ikon yang tercantum di [daftar sumber](../icons/SUMBER.txt) berasal dari [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) edisi 20260801-1. Berkas SVG disertakan bersama [atribusi](../icons/PAPIRUS.txt) dan [lisensi GPL versi 3](../icons/GPL-3.txt).
 
 ## Penyesuaian
 
-Pada i686, masukkan berkas JPEG RGB nonprogresif yang boleh dibagikan ke direktori `wallpapers`. Gunakan nama pendek tanpa spasi dan ekstensi `.jpg`. Setelah membangun ISO, buka Pengaturan dan pilih Latar. Versi 64-bit menyertakan Kabut saat kompilasi.
+Pada i686, masukkan berkas JPEG RGB nonprogresif yang boleh dibagikan ke direktori `wallpapers`. Gunakan nama pendek tanpa spasi dan ekstensi `.jpg`. Setelah membangun ISO, buka Pengaturan dan pilih Latar.

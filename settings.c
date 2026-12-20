@@ -47,7 +47,7 @@ int main_win = 0;
 
 #define ICONS        "/system/icons/apps/settings/"
 #define TRIAL_TICKS  1500            // 15 seconds, at 100 ticks per second
-#define GREY         0xFF365953
+#define GREY         0xFF515057
 #define LINE         0xFFCCDCD7
 
 enum { PAGE_GRID, PAGE_SCREEN, PAGE_KEYBOARD, PAGE_APPEARANCE, PAGE_DOCK, PAGE_ABOUT };
@@ -83,7 +83,7 @@ static const entry_t system_items[] = {
 };
 
 static void group(const char* title, int y, const entry_t* e, int n, int slot) {
-    gui_text_bold(ANCHOR_TL, 24, y, title, 0xFF075B59);
+    gui_text_bold(ANCHOR_TL, 24, y, title, 0xFF174B95);
     gui_panel(ANCHOR_FILL_H, 24, y + 24, 24, 1, LINE);
     for (int i = 0; i < n; i++) {
         char path[96];
@@ -98,7 +98,7 @@ static void page_grid(void) {
     group("Perangkat", 24, hardware, 2, 0);
     group("Personalisasi dan sistem", 196, system_items, 3, 2);
     gui_panel(ANCHOR_FILL_H, 24, 366, 24, 1, LINE);
-    gui_text(ANCHOR_BL, 24, 24, "VIBRION OS   /   0.3-alfa", GREY);
+    gui_text(ANCHOR_BL, 24, 24, "VIBRION OS   /   0.4-alfa", GREY);
     gui_text(ANCHOR_BR, 24, 24, live ? "Sesi langsung" : "Sistem terpasang", GREY);
 }
 
@@ -443,7 +443,7 @@ static void cmd_credits(void) {
     if (credits_win == -1) return;
     gui_set_context(credits_win);
     gui_textarea_set(0,
-        "VIBRION OS 0.3-alfa\n\n"
+        "VIBRION OS 0.4-alfa\n\n"
         "Kode sistem asal oleh Alberto Sanfelice (thornmind.it).\n\n"
         "SplitMix32 oleh Andrea Simonetti.\n\n"
         "Tiny C Compiler karya Fabrice Bellard.\n"
@@ -470,7 +470,7 @@ static void row(int y, const char* label, const char* value) {
 static void page_about(void) {
     header("about.svg", "Tentang");
     char v[96], n[16];
-    row(70, "Sistem", "VIBRION OS 0.3-alfa, i686");
+    row(70, "Sistem", "VIBRION OS 0.4-alfa, i686");
     row(92, "Penulis asal", "Alberto Sanfelice");
     row(114, "Komputer", computer);
     sys_info_t s;

@@ -36,6 +36,12 @@ periksa_isi /system/de.edxi de.edxi
 periksa_isi /system/sys_apps/commands/tcc.edxi tcc_out/tcc.edxi
 periksa_isi /boot/myos.bin myos.bin
 periksa_isi /system/icons/vibrion.svg icons/vibrion.svg
+for berkas in icons/*.txt; do
+    periksa_isi "/system/$berkas" "$berkas"
+done
+for berkas in huruf/LISENSI-*.txt; do
+    periksa_isi "/system/media/${berkas##*/}" "$berkas"
+done
 periksa_isi /system/wallpapers/kabut.jpg wallpapers/kabut.jpg
 periksa_isi /system/media/startup.wav media/startup.wav
 for halaman in man/*; do

@@ -21,6 +21,10 @@ ketik() {
     for ((i=0;i<180;i++)); do grep -q "desktop siap" lokal/serial.log && break; sleep 1; done
     if ! grep -q "desktop siap" lokal/serial.log; then echo quit; exit 1; fi
     sleep 2
+    echo 'mouse_move 100 0'
+    echo 'mouse_move 100 0'
+    echo 'mouse_move 100 0'
+    sleep 1
     echo 'screendump lokal/desktop.ppm'
     echo 'sendkey ctrl-spc'
     sleep 2
@@ -30,8 +34,6 @@ ketik() {
     for tombol in u n a m e ret; do echo "sendkey $tombol"; sleep 0.3; done
     sleep 2
     echo 'screendump lokal/terminal.ppm'
-    echo 'mouse_move 100 0'
-    echo 'mouse_move 100 0'
     ketik f a s t f e t c h
     echo 'screendump lokal/fastfetch.ppm'
     for tombol in m a n spc d e s k t o p ret; do echo "sendkey $tombol"; sleep 0.2; done
@@ -80,7 +82,7 @@ ketik() {
         echo 'screendump lokal/pengaturan.ppm'
     fi
     echo quit
-} | qemu-system-x86_64 -machine accel=kvm:tcg -m 512 -smp 2 -boot d -cdrom "$citra" \
+} | qemu-system-i386 -machine accel=kvm:tcg -m 512 -smp 2 -boot d -cdrom "$citra" \
     -vga std -audio none -device AC97 -nic user,model=rtl8139,restrict=on -display none \
     -serial file:lokal/serial.log -monitor stdio >/dev/null
 if grep -E 'APP ERROR|KERNEL PANIC|OOM ERROR' lokal/serial.log; then exit 1; fi

@@ -67,7 +67,7 @@ for f in drivers/video/*.drv; do e2cp "$f" "$IMG:/system/drivers/video/$(basenam
 
 # The system's own icons (the logo, the generic app, the clock...), the
 # wallpapers, the theme, the configuration and the manual
-for f in icons/*.svg; do e2cp "$f" "$IMG:/system/icons/$(basename "$f")"; done
+for f in icons/*.svg icons/*.txt; do e2cp "$f" "$IMG:/system/icons/$(basename "$f")"; done
 for f in icons/clock/*.svg; do e2cp "$f" "$IMG:/system/icons/clock/$(basename "$f")"; done
 for f in wallpapers/*.jpg wallpapers/*.svg; do
     [ -f "$f" ] || continue

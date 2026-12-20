@@ -36,7 +36,7 @@ void cmd_contributors() {
 
     gui_set_context(credits_win);
     gui_textarea_set(0,
-        "VIBRION OS 0.3-alfa\n"
+        "VIBRION OS 0.4-alfa\n"
         "Kode sistem asal oleh Alberto Sanfelice.\n\n"
         "Andrea Simonetti menyumbangkan SplitMix32 dan usulan nama sistem asal.\n\n"
         "Tiny C Compiler karya Fabrice Bellard.\n"
@@ -87,7 +87,7 @@ void main() {
         gui_menu("Bantuan",    help_items,    2);
 
         gui_text_bold(ANCHOR_TC, 0, 20, "VIBRION OS", 0xFF000000);
-        gui_text_bold(ANCHOR_TC, 0, 40, "0.3-alfa", 0xFF000000);
+        gui_text_bold(ANCHOR_TC, 0, 40, "0.4-alfa", 0xFF000000);
 
         if (info_line == 2)
             gui_text_bold(ANCHOR_TC, 0, 80, "Ketik man di terminal", 0xFF000000);

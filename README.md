@@ -3,13 +3,14 @@
 </p>
 <h1 align="center">VIBRION OS</h1>
 <p align="center">
-  <img alt="Versi 0.3 alfa" src="https://img.shields.io/badge/versi-0.3%20alfa-08746B">
+  <img alt="Versi 0.4 alfa" src="https://img.shields.io/badge/versi-0.4%20alfa-08746B">
   <img alt="Arsitektur i686" src="https://img.shields.io/badge/arsitektur-i686-163932">
-  <img alt="Versi eksperimental x86-64" src="https://img.shields.io/badge/x86--64-eksperimental-79501b">
   <img alt="Lisensi GPL versi 2" src="https://img.shields.io/badge/lisensi-GPL%20v2-18715d">
 </p>
 
-**Sayap** adalah prarilis VIBRION OS untuk PC x86 dengan BIOS. Versi i686 menyediakan desktop, pengelola berkas, penyunting teks, aplikasi multimedia, pemasang dan kompilator C. Versi x86-64 menyediakan lingkungan uji untuk kernel 64-bit dengan volume baca saja.
+**Sayap** adalah prarilis VIBRION OS untuk PC x86 dengan BIOS. Versi i686 menyediakan desktop, pengelola berkas, penyunting teks, aplikasi multimedia, pemasang dan kompilator C.
+
+Desktop ini memakai Cantarell, ikon Papirus, bilah atas gelap dan dok berisi enam aplikasi favorit. [Panduan GNOME](https://developer.gnome.org/hig/) menjadi acuan untuk judul jendela dan tipografi.
 
 Lambang V terdiri dari dua sayap terlipat. Siluetnya juga muncul di terminal saat Anda mengetik **`fastfetch`**.
 
@@ -17,14 +18,13 @@ Lambang V terdiri dari dua sayap terlipat. Siluetnya juga muncul di terminal saa
 
 > **Gunakan mesin virtual untuk mencoba versi alfa.** Sesi dari ISO berjalan di RAM. Perubahan hilang saat sistem dimatikan. Jangan sambungkan diska berisi data penting ke pemasang.
 
-## Unduhan prarilis 0.3-alfa
+## Unduhan prarilis 0.4-alfa
 
 | Citra | Kegunaan | Verifikasi |
 | --- | --- | --- |
-| [Desktop i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.3-alfa/VIBRION-OS-i686.iso) | Versi dengan aplikasi desktop, pemasang dan TCC | [SHA-256 i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.3-alfa/VIBRION-OS-i686.iso.sha256) |
-| [Eksperimen x86-64](https://github.com/hairift/VIBRION-OS/releases/download/v0.3-alfa/VIBRION-konsol-x86_64.iso) | Terminal, Berkas dan Catatan dengan volume baca saja | [SHA-256 x86-64](https://github.com/hairift/VIBRION-OS/releases/download/v0.3-alfa/VIBRION-konsol-x86_64.iso.sha256) |
+| [Desktop i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.4-alfa/VIBRION-OS-i686.iso) | Versi dengan aplikasi desktop, pemasang dan TCC | [SHA-256 i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.4-alfa/VIBRION-OS-i686.iso.sha256) |
 
-Unduh ISO beserta berkas SHA-256 ke folder yang sama. Di PowerShell, jalankan `Get-FileHash .\VIBRION-OS-i686.iso` lalu bandingkan hasilnya dengan isi berkas SHA-256. Untuk versi 64-bit, ganti nama ISO dalam perintah.
+Unduh ISO beserta berkas SHA-256 ke folder yang sama. Di PowerShell, jalankan `Get-FileHash .\VIBRION-OS-i686.iso` lalu bandingkan hasilnya dengan isi berkas SHA-256.
 
 ## Menjalankan sistem
 
@@ -32,7 +32,7 @@ Siapkan mesin virtual dengan BIOS lama, VGA standar, dua prosesor virtual dan RA
 
 ```bash
 sha256sum -c VIBRION-OS-i686.iso.sha256
-qemu-system-x86_64 -m 512 -smp 2 -vga std -boot d \
+qemu-system-i386 -m 512 -smp 2 -vga std -boot d \
   -cdrom VIBRION-OS-i686.iso -device AC97 -nic user,model=rtl8139,restrict=on
 ```
 
@@ -51,7 +51,7 @@ qemu-system-x86_64 -m 512 -smp 2 -vga std -boot d \
 
 ## Membangun dari kode sumber
 
-Jalankan dari akar proyek pada Linux x86-64 atau WSL 2. Skrip memakai direktori sementara dan menghasilkan ISO baru beserta sidik SHA-256 di akar proyek. Salin hasil lama ke lokasi lain jika ingin mempertahankannya.
+Jalankan dari akar proyek pada Linux atau WSL 2. Skrip memakai direktori sementara dan menghasilkan ISO baru beserta sidik SHA-256 di akar proyek. Salin hasil lama ke lokasi lain jika ingin mempertahankannya.
 
 ```bash
 sudo apt-get install build-essential gcc-multilib binutils grub-common grub-pc-bin \
@@ -64,7 +64,7 @@ Skrip uji menunggu pemberitahuan desktop dari porta serial lalu mengirim masukan
 
 ## Hasil uji dan batasan
 
-Jalankan `fastfetch` untuk melihat waktu aktif, CPU, memori, kapasitas ext2, resolusi dan sesi saat ini pada i686. Versi 64-bit menampilkan perangkat serta layanan yang tersedia pada kernel tersebut. Implementasi ini ditulis khusus untuk VIBRION.
+Jalankan `fastfetch` untuk melihat waktu aktif, CPU, memori, kapasitas ext2, resolusi dan sesi saat ini pada i686. Implementasi ini ditulis khusus untuk VIBRION.
 
 ![Ringkasan sistem di Terminal](dokumentasi/fastfetch.png)
 
@@ -87,49 +87,19 @@ Gunakan mesin Q35 dengan satu diska virtual kosong yang boleh dihapus dan pengen
 
 Pemasang mengatur partisi dan sistem berkas ext2 secara otomatis. Belum tersedia pengaturan ukuran partisi, pemasangan berdampingan dengan sistem lain atau pemasangan UEFI.
 
+![Persiapan pemasangan](dokumentasi/awal.png)
+
 ![Pemilihan diska pada pemasang](dokumentasi/pilih.png)
 
 ![Konfirmasi target pemasangan](dokumentasi/konfirmasi.png)
-
 
 Jalankan `python3 uji_pasang.py` untuk mencoba pemasang pada diska sementara berkapasitas 256 MiB. Pengujian melepas ISO, membuka terminal dari sistem terpasang, menulis satu berkas lalu menyalakan mesin kembali. Skrip memeriksa isi berkas serta konsistensi ext2 sebelum menghapus diska sementara.
 
 ![Pemasangan ke diska virtual selesai](dokumentasi/selesai.png)
 
-### Desktop eksperimental x86-64
-
-Setelah membuat ISO i686, jalankan perintah berikut dari akar proyek. Skrip mengambil volume ext2 dari ISO desktop agar kedua versi membaca berkas sistem yang sama. Konsol grafis memerlukan VGA standar dengan resolusi 1024 × 768 dan kedalaman warna 32 bit.
-
-```bash
-sudo apt-get install gcc-mingw-w64-x86-64 python3-pefile
-bash x86_64/bangun.sh
-sha256sum -c VIBRION-konsol-x86_64.iso.sha256
-python3 x86_64/uji_meja.py
-qemu-system-x86_64 -m 256 -vga std -cdrom VIBRION-konsol-x86_64.iso -nic none
-```
-
-Ketik `bantuan` di konsol. Perintah `versi`, `memori`, `waktu`, `ls /` dan `cat /system/profile` dijalankan oleh kernel 64-bit. Perintah `jalankan uname`, `jalankan echo halo`, `jalankan man help`, `jalankan cat /system/profile` dan `jalankan grep desktop /system/profile` memakai program EDXI i686 dari volume tersebut. Keluaran `uname` menunjukkan versi program lama. Gunakan `versi` untuk melihat arsitektur kernel aktif.
-
-Klik dok atau gunakan pintasan berikut. Geser bilah judul untuk memindahkan jendela. Tombol kuning menyembunyikannya.
-
-| Tombol | Fungsi |
-| --- | --- |
-| F1 | Kembali ke Terminal |
-| F2 | Jelajahi volume ext2. Tekan panah atas atau bawah untuk memilih, Enter untuk membuka dan Backspace untuk kembali |
-| F3 | Tulis draf sementara hingga 1.600 karakter. Draf hilang saat mesin dimatikan |
-| F4 | Tampilkan latar desktop |
-
-![Penjelajah berkas x86-64](dokumentasi/folder64.png)
-
-![Pembaca manual x86-64](dokumentasi/manual64.png)
-
-Ketik `jalankan salam.exe` untuk mencoba program konsol Windows x64 yang dikemas bersama kernel. Program ini menggunakan tiga fungsi dari KERNEL32. Pemasang aplikasi Windows dan berkas EXE lain belum didukung.
-
-![Terminal x86-64 menjalankan program i686 dan contoh Windows](dokumentasi/arsitektur.png)
-
 ### Batasan versi alfa
 
-Desktop lengkap dan pemasang masih memakai kernel i686. Versi x86-64 menampilkan satu jendela aktif dan mengakses volume dalam mode baca saja. Kesetaraan aplikasi, lokalisasi menyeluruh dan pengujian penggunaan harian masih terbuka. Penaut juga melaporkan segmen pengandar yang dapat dibaca, ditulis dan dieksekusi sekaligus. Belum ada jaminan keamanan atau keandalan untuk data penting.
+Lokalisasi menyeluruh dan pengujian penggunaan harian masih terbuka. Penaut juga melaporkan segmen pengandar yang dapat dibaca, ditulis dan dieksekusi sekaligus. Belum ada jaminan keamanan atau keandalan untuk data penting.
 
 - [Panduan aplikasi dan latihan terminal](dokumentasi/APLIKASI.md)
 - [Prosedur uji dan cara membaca hasilnya](dokumentasi/PENGUJIAN.md)

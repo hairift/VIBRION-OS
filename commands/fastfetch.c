@@ -33,7 +33,7 @@ int main(void) {
     char tema[128] = {0};
     theme_get(tema);
     char *nama = strrchr(tema, '/');
-    label(0,"VIBRION OS"); printf("   Sayap 0.3-alfa\n");
+    label(0,"VIBRION OS"); printf("   Sayap 0.4-alfa\n");
     label(1,"Kernel    "); printf("i686 / 32 bit\n");
     label(2,"Aktif     "); printf("%d jam %d menit %d detik\n",detik/3600,detik/60%60,detik%60);
     label(3,"CPU       "); printf("%d aktif dari %d terdeteksi\n",sistem.cpus_online,sistem.cpus_found);

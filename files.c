@@ -739,7 +739,7 @@ static void draw_grid(void) {
         int tw = get_prop_string_width(it->shown);
         int tx = x + (CELL_W - tw) / 2, ty = y + ICON + 16;
         if (it->sel) {
-            fill_round(tx - 6, ty - 2, tw + 12, 20, 5, 0xFF08746B, 255);
+            fill_round(tx - 6, ty - 2, tw + 12, 20, 5, 0xFF205CB7, 255);
             draw_prop_string(it->shown, tx, ty, 0xFFFFFFFF);
         } else {
             draw_prop_string(it->shown, tx, ty, is_cut(i) ? 0xFF8A8F96 : 0xFF101418);
@@ -757,7 +757,7 @@ static void draw_grid(void) {
         for (int py = y0; py <= y1; py++)
             for (int px = x0; px <= x1; px++) {
                 int edge = py == y0 || py == y1 || px == x0 || px == x1;
-                blend_pixel(2 + px, 2 + py, edge ? 0xFF08746B : 0xFF53D5AD, edge ? 200 : 70);
+                blend_pixel(2 + px, 2 + py, edge ? 0xFF205CB7 : 0xFF53D5AD, edge ? 200 : 70);
             }
     }
     gfx_clip_reset();

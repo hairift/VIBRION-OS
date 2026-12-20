@@ -340,8 +340,8 @@ void cmd_install(void) {
 }
 
 void main() {
-    gui_set_window_size(500, 330);
-    gui_set_window_min_size(500, 330);
+    gui_set_window_size(584, 392);
+    gui_set_window_min_size(584, 392);
     find_disks();
 
     while (1) {
@@ -350,35 +350,34 @@ void main() {
 
         gui_set_context(main_win);
         gui_clear();
-        const char* tahapan[] = {"Persiapan", "Diska tujuan", "Penyalinan", "Selesai", "Terhenti"};
-        gui_text_bold(ANCHOR_TL, 16, 10, "VIBRION OS   /   Pemasangan", 0xFF075B59);
-        gui_text(ANCHOR_TR, 24, 10, tahapan[page], 0xFF365953);
-        for (int i = 0; i < 4; ++i) {
-            uint32_t warna = page == PAGE_ERROR ? 0xFFAA392B : i <= page ? 0xFF08746B : 0xFFD8E5E1;
-            gui_panel(ANCHOR_TL, 16 + i * 115, 33, 111, 3, warna);
-        }
-        gui_panel(ANCHOR_FILL_H, 16, 249, 24, 1, 0xFFD8E5E1);
+        // Tunjukkan tahap aktif tanpa mengaburkan pilihan diska.
+        const char* tahap[] = {"Persiapan", "Pilih diska", "Menyalin berkas", "Selesai", "Terhenti"};
+        gui_panel(ANCHOR_FILL_H, 1, 0, 1, 52, 0xFFFFFFFF);
+        gui_imageview(0, ANCHOR_TL, 22, 10, 32, 32, "/system/icons/vibrion.svg");
+        gui_text_bold(ANCHOR_TL, 66, 18, "VIBRION OS", 0xFF252429);
+        gui_text(ANCHOR_TR, 26, 18, tahap[page], 0xFF515057);
+        gui_panel(ANCHOR_FILL_H, 1, 52, 1, 1, 0xFFDEDDE1);
+        gui_panel(ANCHOR_FILL_H, 1, 290, 1, 1, 0xFFDEDDE1);
 
         if (page == PAGE_WELCOME) {
-            gui_text_bold(ANCHOR_TL, 16, 60, "Siapkan diska kosong", 0xFF102E32);
-            gui_text(ANCHOR_TL, 16, 88, "Sistem akan membuat satu partisi ext2, menyalin berkas,", 0xFF365953);
-            gui_text(ANCHOR_TL, 16, 110, "dan memasang GRUB untuk memulai tanpa CD.", 0xFF365953);
-            gui_panel(ANCHOR_TL, 16, 154, 4, 54, 0xFFC34230);
-            gui_text_bold(ANCHOR_TL, 32, 158, "Semua data pada diska tujuan akan dihapus.", 0xFFA62D20);
-            gui_text(ANCHOR_TL, 32, 182, "Cadangkan berkas penting sebelum melanjutkan.", 0xFF365953);
-            gui_action_button(ANCHOR_BR, 16, 12, 100, 25, BUTTON_DEFAULT, 0xFF000000, "Lanjut", cmd_next);
-            gui_action_button(ANCHOR_BR, 126, 12, 100, 25, 0xFFE8E8E8, 0xFF000000, "Batal", cmd_quit);
+            gui_imageview(1, ANCHOR_TC, 0, 68, 66, 66, "/system/icons/apps/install/default.svg");
+            gui_text_bold(ANCHOR_TC, 0, 146, "Pasang VIBRION OS pada diska kosong", 0xFF252429);
+            gui_text(ANCHOR_TC, 0, 176, "Pemasang membuat satu partisi ext2 dan memasang GRUB", 0xFF515057);
+            gui_text(ANCHOR_TC, 0, 197, "agar komputer dapat menyala tanpa CD.", 0xFF515057);
+            gui_text_bold(ANCHOR_TC, 0, 243, "Semua data pada diska tujuan akan dihapus.", 0xFFA62D20);
+            gui_action_button(ANCHOR_BR, 24, 16, 114, 34, BUTTON_DEFAULT, 0xFF000000, "Lanjut", cmd_next);
+            gui_action_button(ANCHOR_BR, 148, 16, 110, 34, 0xFFE8E8E8, 0xFF000000, "Batal", cmd_quit);
         } else if (page == PAGE_DISK) {
-            gui_text(ANCHOR_TL, 16, 44, "Pilih diska tujuan pemasangan.", 0xFF000000);
+            gui_text_bold(ANCHOR_TL, 26, 69, "Pilih diska tujuan pemasangan.", 0xFF000000);
             if (cand_count == 0) {
-                gui_text(ANCHOR_TL, 16, 72, "Tidak ada diska tujuan selain diska sistem.", 0xFFB02020);
+                gui_text(ANCHOR_TL, 26, 108, "Tidak ada diska tujuan selain diska sistem.", 0xFFB02020);
             } else {
                 int sebelumnya = chosen;
-                gui_listbox(ANCHOR_TL, 16, 66, 456, 70, 0, cand_items, cand_count, &chosen);
+                gui_listbox(ANCHOR_TL, 26, 97, 524, 70, 0, cand_items, cand_count, &chosen);
                 // Persetujuan hanya berlaku untuk diska yang dipilih.
                 if (chosen != sebelumnya) agree = 0;
-                int d = cand[chosen < 0 ? 0 : chosen], y = 146, any = 0;
-                for (int q = 0; q < di.part_count && y < 210; q++) {
+                int d = cand[chosen < 0 ? 0 : chosen], y = 177, any = 0;
+                for (int q = 0; q < di.part_count && y < 235; q++) {
                     if (di.p[q].disk != d) continue;
                     char line[96], sz[24], n[12];
                     strcpy(line, "Partisi ");
@@ -388,19 +387,19 @@ void main() {
                     strcat(line, ", ");
                     size_text(di.p[q].sectors, sz); strcat(line, sz);
                     strcat(line, " - akan dihapus");
-                    gui_text(ANCHOR_TL, 16, y, line, 0xFF4A5566);
+                    gui_text(ANCHOR_TL, 26, y, line, 0xFF4A5566);
                     y += 18;
                     any = 1;
                 }
-                if (!any) gui_text(ANCHOR_TL, 16, y, "Diska belum memiliki partisi.", 0xFF4A5566);
-                gui_checkbox(ANCHOR_TL, 16, 224, "Hapus seluruh isi diska ini", &agree);
+                if (!any) gui_text(ANCHOR_TL, 26, y, "Diska belum memiliki partisi.", 0xFF4A5566);
+                gui_checkbox(ANCHOR_TL, 26, 253, "Hapus seluruh isi diska ini", &agree);
             }
             gui_enabled(agree && cand_count > 0);
-            gui_action_button(ANCHOR_BR, 16, 12, 100, 25, 0xFFAD3529, 0xFFFFFFFF, "Pasang", cmd_install);
+            gui_action_button(ANCHOR_BR, 24, 16, 114, 34, 0xFFAD3529, 0xFFFFFFFF, "Pasang", cmd_install);
             gui_enabled(1);
-            gui_action_button(ANCHOR_BR, 126, 12, 100, 25, 0xFFE8E8E8, 0xFF000000, "Kembali", cmd_back);
+            gui_action_button(ANCHOR_BR, 148, 16, 110, 34, 0xFFE8E8E8, 0xFF000000, "Kembali", cmd_back);
         } else if (page == PAGE_WORK) {
-            gui_text(ANCHOR_TL, 16, 52, status, 0xFF000000);
+            gui_text(ANCHOR_TL, 26, 126, status, 0xFF000000);
             // The rainbow bar: formatting is the first quarter, the copy
             // (measured in KB) the rest
             int p = 0;
@@ -412,19 +411,19 @@ void main() {
             char pct[8];
             itoa(p, pct, 10);
             strcat(pct, "%");
-            gui_progress(16, 84, 456, 26, p, 100, pct);
-            gui_text(ANCHOR_TL, 16, 124, "Jangan matikan komputer.", 0xFF4A5566);
+            gui_progress(26, 163, 524, 26, p, 100, pct);
+            gui_text(ANCHOR_TL, 26, 214, "Jangan matikan komputer.", 0xFF4A5566);
         } else if (page == PAGE_DONE) {
-            gui_progress(16, 52, 456, 26, 1, 1, "100%");
-            gui_text_bold(ANCHOR_TL, 16, 96, "Pemasangan selesai", 0xFF1C7A2C);
-            gui_text(ANCHOR_TL, 16, 120, "Lepaskan media instalasi dan mulai ulang komputer.", 0xFF000000);
-            gui_text(ANCHOR_TL, 16, 138, "Komputer akan memakai sistem pada diska.", 0xFF000000);
-            gui_action_button(ANCHOR_BR, 16, 12, 100, 25, BUTTON_DEFAULT, 0xFF000000, "Mulai ulang", cmd_restart);
-            gui_action_button(ANCHOR_BR, 126, 12, 100, 25, 0xFFE8E8E8, 0xFF000000, "Tutup", cmd_quit);
+            gui_progress(26, 82, 524, 24, 1, 1, "100%");
+            gui_text_bold(ANCHOR_TC, 0, 130, "Pemasangan selesai", 0xFF1C7A2C);
+            gui_text(ANCHOR_TC, 0, 167, "Lepaskan media instalasi dan mulai ulang komputer.", 0xFF000000);
+            gui_text(ANCHOR_TC, 0, 192, "Komputer akan memakai sistem pada diska.", 0xFF000000);
+            gui_action_button(ANCHOR_BR, 24, 16, 114, 34, BUTTON_DEFAULT, 0xFF000000, "Mulai ulang", cmd_restart);
+            gui_action_button(ANCHOR_BR, 148, 16, 110, 34, 0xFFE8E8E8, 0xFF000000, "Tutup", cmd_quit);
         } else {
-            gui_text_bold(ANCHOR_TL, 16, 52, "Pemasangan terhenti.", 0xFFB02020);
-            gui_text(ANCHOR_TL, 16, 76, error_text, 0xFF000000);
-            gui_action_button(ANCHOR_BR, 16, 12, 100, 25, BUTTON_DEFAULT, 0xFF000000, "Tutup", cmd_quit);
+            gui_text_bold(ANCHOR_TL, 26, 112, "Pemasangan terhenti.", 0xFFB02020);
+            gui_text(ANCHOR_TL, 26, 144, error_text, 0xFF000000);
+            gui_action_button(ANCHOR_BR, 24, 16, 114, 34, BUTTON_DEFAULT, 0xFF000000, "Tutup", cmd_quit);
         }
 
         // While working, do not sleep: the next piece comes at once

@@ -28,7 +28,8 @@ def rekam(vm, nama, ruang):
     if not foto.is_file():
         raise RuntimeError("Tidak ada gambar untuk " + nama)
     shutil.copyfile(foto, hasil / foto.name)
-    if "APP ERROR" in (ruang / "serial.log").read_text(errors="replace"):
+    log = (ruang / "serial.log").read_text(errors="replace")
+    if any(t in log for t in ("APP ERROR", "KERNEL PANIC", "OOM ERROR")):
         raise RuntimeError("Galat saat menguji " + nama)
     print("Tangkapan", nama, flush=True)
 
@@ -48,7 +49,7 @@ def periksa_suara(jalur):
 def uji(ruang):
     hasil.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(akar / "VIBRION-OS-i686.iso", ruang / "sistem.iso")
-    opsi = ["qemu-system-x86_64", "-machine", "accel=kvm:tcg", "-m", "512",
+    opsi = ["qemu-system-i386", "-machine", "accel=kvm:tcg", "-m", "512",
             "-smp", "2", "-cdrom", "sistem.iso", "-boot", "d", "-vga", "std",
             "-audiodev", "none,id=rekam,out.frequency=48000",
             "-device", "AC97,audiodev=rekam", "-nic", "user,model=rtl8139,restrict=on",

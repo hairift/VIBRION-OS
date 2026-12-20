@@ -1542,7 +1542,7 @@ static void gs_render_el(int win) {
     int dd = gs_dd_aperta(g);                  // la tendina aperta, -1 nessuna
     if (dd >= 0) is_clicking = 0;              // il mouse e' suo: niente si preme
 
-    draw_rect(0, 0, canvas_w, canvas_h, 0xFFF5F8F6);
+    draw_rect(0, 0, canvas_w, canvas_h, 0xFFF6F5F4);
 
     for (int e = 0; e < g->count; e++) {
         gui_el_t* el = &g->el[e];
@@ -1579,15 +1579,15 @@ static void gs_render_el(int win) {
             int ditekan = di_atas && is_clicking;
             int utama = el->c1 == BUTTON_DEFAULT;
             int netral = el->c1 == 0xFFE8E8E8;
-            uint32_t isi = utama ? 0xFF08746B : netral ? 0xFFFFFFFF : el->c1;
-            uint32_t teks = utama ? 0xFFFFFFFF : el->c2 == 0xFF000000 ? 0xFF102E32 : el->c2;
-            uint32_t garis = utama ? 0xFF075B59 : 0xFFC5D4D0;
+            uint32_t isi = utama ? 0xFF205CB7 : netral ? 0xFFFFFFFF : el->c1;
+            uint32_t teks = utama ? 0xFFFFFFFF : el->c2 == 0xFF000000 ? 0xFF252429 : el->c2;
+            uint32_t garis = utama ? 0xFF174B95 : 0xFFCECDD1;
             if (di_atas) {
-                garis = 0xFF08746B;
-                if (utama) isi = 0xFF06675F;
-                if (netral) isi = 0xFFE7F4F0;
+                garis = 0xFF205CB7;
+                if (utama) isi = 0xFF194E9D;
+                if (netral) isi = 0xFFE6EDFA;
             }
-            if (ditekan) isi = utama ? 0xFF054D49 : gfx_derive_pressed(isi);
+            if (ditekan) isi = utama ? 0xFF153F83 : gfx_derive_pressed(isi);
             bingkai(ex, ey, el->w, el->h, 6, isi, garis);
             int lebar = get_prop_string_width_bold(el->text);
             int y = ey + (el->h - 16) / 2 + ditekan;
@@ -1600,7 +1600,7 @@ static void gs_render_el(int win) {
             gs_draw_text(g, e, app_x, app_y, canvas_w);
         }
         else if (el->type == 4) { // 4 = Campo di testo a riga singola
-            bingkai(ex, ey, el->w, el->h, 5, el->c1, focused ? 0xFF08746B : 0xFFB7CCC5);
+            bingkai(ex, ey, el->w, el->h, 5, el->c1, focused ? 0xFF205CB7 : 0xFFBDBCC1);
 
             // 1. La larghezza del testo fino al cursore
             int cursor_offset = 0;
@@ -1633,7 +1633,7 @@ static void gs_render_el(int win) {
             }
         }
         else if (el->type == 6) { // 6 = AREA DI TESTO MULTILINEA
-            bingkai(ex, ey, el->w, el->h, 3, el->c1, focused ? 0xFF08746B : 0xFFB7CCC5);
+            bingkai(ex, ey, el->w, el->h, 3, el->c1, focused ? 0xFF205CB7 : 0xFFBDBCC1);
             int ti = el->c2 & 0xFF;
             if (ti < TA_MAX && g->ta[ti].buf) {
                 gs_ta_t* ta = &g->ta[ti];
@@ -1767,7 +1767,7 @@ static void gs_render_el(int win) {
             if (el->text[0] && el->h >= 18) {
                 int tw = get_prop_string_width_bold(el->text);
                 draw_prop_string_bold(el->text, ex + (el->w - tw) / 2,
-                                      ey + (el->h - 16) / 2, 0xFF102E32);
+                                      ey + (el->h - 16) / 2, 0xFF252429);
             }
         }
         else if (el->type == 9 || el->type == 10) { // 9 CASELLA, 10 SCELTA (radio)
@@ -1775,7 +1775,7 @@ static void gs_render_el(int win) {
             int pr = (is_clicking && mouse_x >= ex && mouse_x <= ex + el->w &&
                       mouse_y >= ey && mouse_y <= ey + el->h);
             int by = ey + (el->h - 16) / 2;
-            uint32_t aksen = pr ? 0xFF054D49 : 0xFF08746B;
+            uint32_t aksen = pr ? 0xFF153F83 : 0xFF205CB7;
             if (el->type == 9) {
                 bingkai(ex, by, 16, 16, 3, el->c1 ? aksen : 0xFFFFFFFF, el->c1 || pr ? aksen : 0xFF75948D);
                 if (el->c1) {
@@ -1786,7 +1786,7 @@ static void gs_render_el(int win) {
                 fill_circle_aa(ex+8, by+8, 7, el->c1 || pr ? aksen : 0xFF75948D);
                 fill_circle_aa(ex+8, by+8, el->c1 ? 3 : 6, 0xFFFFFFFF);
             }
-            draw_prop_string(el->text, ex + 22, ey + (el->h - 16) / 2, 0xFF102E32);
+            draw_prop_string(el->text, ex + 22, ey + (el->h - 16) / 2, 0xFF252429);
         }
         else if (el->type == 11) { // 11 = MENU A TENDINA: qui solo il pulsante
             // Il testo e' l'elenco delle voci separate da '\n'; c1 la scelta
@@ -1801,13 +1801,13 @@ static void gs_render_el(int win) {
             t[k] = '\0';
             int pr = (e == dd) || (is_clicking && mouse_x >= ex && mouse_x <= ex + el->w &&
                                    mouse_y >= ey && mouse_y <= ey + el->h);
-            bingkai(ex, ey, el->w, el->h, 5, pr ? 0xFFE1F3EB : 0xFFFFFFFF, 0xFFB7CCC5);
-            draw_prop_string_clipped(t, ex + 8, ey + (el->h-16)/2, 0xFF102E32, ex+4, ey, el->w-24, el->h);
+            bingkai(ex, ey, el->w, el->h, 5, pr ? 0xFFE1F3EB : 0xFFFFFFFF, 0xFFBDBCC1);
+            draw_prop_string_clipped(t, ex + 8, ey + (el->h-16)/2, 0xFF252429, ex+4, ey, el->w-24, el->h);
             for (int i=0; i<4; ++i)
-                draw_rect(ex+el->w-17+i, ey+el->h/2-1+i, 7-2*i, 1, 0xFF075B59);
+                draw_rect(ex+el->w-17+i, ey+el->h/2-1+i, 7-2*i, 1, 0xFF174B95);
         }
         else if (el->type == 12) { // 12 = ELENCO CON SELEZIONE
-            bingkai(ex, ey, el->w, el->h, 3, 0xFFFFFFFF, focused ? 0xFF08746B : 0xFFCBDAD6);
+            bingkai(ex, ey, el->w, el->h, 3, 0xFFFFFFFF, focused ? 0xFF205CB7 : 0xFFD6D5D9);
             gs_lb_t* lb = gs_lb(win, (int)el->c2);
             if (lb) {
                 int vis = lb_visible(el);
@@ -1830,12 +1830,12 @@ static void gs_render_el(int win) {
                     int ry = top + r * LB_ROW;
                     int rh = LB_ROW;
                     if (ry + rh > bot) rh = bot - ry;
-                    uint32_t ink = 0xFF102E32;
+                    uint32_t ink = 0xFF252429;
                     if (item == lb->sel) {
-                        draw_rect(ex+2, ry, iw, rh, focused ? 0xFF08746B : 0xFFCDEAE2);
+                        draw_rect(ex+2, ry, iw, rh, focused ? 0xFF205CB7 : 0xFFD1E4FF);
                         if (focused) ink = 0xFFFFFFFF;
                     } else {
-                        draw_rect(ex+2, ry, iw, rh, (item % 2) ? 0xFFF5F8F6 : 0xFFFFFFFF);
+                        draw_rect(ex+2, ry, iw, rh, (item % 2) ? 0xFFF6F5F4 : 0xFFFFFFFF);
                     }
                     if (item < lb->n && *p) {
                         char t[128];

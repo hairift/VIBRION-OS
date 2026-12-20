@@ -1561,7 +1561,7 @@ static int rentang_teks(const char *teks, int kuat) {
     int lebar = 0;
     while (*teks) {
         unsigned char kode = *teks++;
-        lebar += (kode == ' ' ? 4 : lebar_aksara[kode] + 1) + kuat;
+        lebar += kuat ? lebar_tebal[kode] : lebar_aksara[kode];
     }
     return lebar;
 }
@@ -1571,16 +1571,16 @@ static void gambar_teks(const char *teks, int x, int y, uint32_t warna, int kuat
     while (*teks && x < kanan) {
         unsigned char kode = *teks++;
         const unsigned char *bentuk = kuat ? tebal[kode] : aksara[kode];
-        int lebar = kode == ' ' ? 4 : lebar_aksara[kode] + 1;
+        int lebar = kuat ? lebar_tebal[kode] : lebar_aksara[kode];
         for (int b = 0; b < 16; ++b) {
             if (y+b < atas || y+b >= bawah) continue;
-            for (int a = 0; a < 8 && a < lebar+kuat; ++a) {
-                int nilai = bentuk[8*b+a];
+            for (int a = 0; a < 16 && a <= lebar; ++a) {
+                int nilai = bentuk[16*b+a];
                 if (nilai && x+a >= kiri && x+a < kanan)
                     blend_pixel(x+a, y+b, warna, nilai);
             }
         }
-        x += lebar+kuat;
+        x += lebar;
     }
 }
 

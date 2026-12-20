@@ -48,7 +48,7 @@ int main_win = 0;
 #define CIFRE        0xFFFFFFFF
 #define SEGNO_OP     0xFF87EACA
 #define TASTO_GRIGIO 0xFFD6E9E3
-#define TESTO        0xFF102E32
+#define TESTO        0xFF252429
 // Le cifre usano il colore del tema (BUTTON_DEFAULT)
 
 #define MAX_CIFRE    12           // cifre significative mostrate

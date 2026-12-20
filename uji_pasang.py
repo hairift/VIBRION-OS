@@ -26,7 +26,7 @@ def foto(vm, nama):
     shutil.copyfile(ruang / (nama + ".ppm"), hasil / (nama + ".ppm"))
 
 
-def klik(vm, x, y):
+def gerak(vm, x, y):
     global posisi
     dx, dy = x - posisi[0], y - posisi[1]
     while dx or dy:
@@ -35,6 +35,10 @@ def klik(vm, x, y):
         dx -= a
         dy -= b
     posisi = x, y
+
+
+def klik(vm, x, y):
+    gerak(vm, x, y)
     kirim(vm, "mouse_button 1")
     kirim(vm, "mouse_button 0", 1)
 
@@ -44,7 +48,7 @@ def mesin(nama, cd=False):
     global posisi
     posisi = 512, 384
     log = ruang / (nama + ".log")
-    opsi = ["qemu-system-x86_64", "-machine", "q35,accel=kvm:tcg", "-m", "512",
+    opsi = ["qemu-system-i386", "-machine", "q35,accel=kvm:tcg", "-m", "512",
             "-smp", "2", "-vga", "std", "-display", "none", "-monitor", "stdio",
             "-serial", "file:" + str(log), "-nic", "none", "-no-reboot",
             "-drive", "file=kosong.img,format=raw,if=ide,index=0"]
@@ -65,7 +69,7 @@ def mesin(nama, cd=False):
             print(nama, "desktop siap", flush=True)
             time.sleep(2)
             yield vm
-            if "APP ERROR" in log.read_text(errors="replace"):
+            if any(t in log.read_text(errors="replace") for t in ("APP ERROR", "KERNEL PANIC", "OOM ERROR")):
                 raise RuntimeError("Galat aplikasi")
         finally:
             if log.exists():
@@ -92,11 +96,12 @@ def uji():
     with mesin("pasang", True) as vm:
         ketik(vm, "ctrl-spc tab i n s t ret")
         time.sleep(2)
+        gerak(vm, 862, 566)
         foto(vm, "awal")
-        klik(vm, 690, 508)
+        klik(vm, 718, 528)
         foto(vm, "pilih")
-        klik(vm, 290, 468)
-        klik(vm, 690, 508)
+        klik(vm, 257, 469)
+        klik(vm, 718, 528)
         foto(vm, "konfirmasi")
         ketik(vm, "ret")
         if "unlocked as an installation target" in (ruang / "pasang.log").read_text(errors="replace"):
@@ -105,7 +110,7 @@ def uji():
             berubah = any(sumber.read(512))
         if berubah:
             raise RuntimeError("MBR berubah meskipun pemasangan dibatalkan")
-        klik(vm, 690, 508)
+        klik(vm, 718, 528)
         ketik(vm, "h")
         for _ in range(15):
             time.sleep(1)
@@ -125,6 +130,7 @@ def uji():
             foto(vm, "batas")
             raise RuntimeError("Belum ada konfirmasi dari pemasang")
         time.sleep(2)
+        gerak(vm, 862, 566)
         foto(vm, "selesai")
     with diska.open("rb") as data:
         data.seek(510)
