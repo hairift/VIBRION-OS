@@ -97,7 +97,7 @@ static int dlg_righe(const char* t, int w, char out[][128]) {
 
 // Messaggio e domanda: il testo e i pulsanti (uno o due). Il primo e' quello
 // scelto con Invio; Esc risponde 0.
-static int dlg_avviso(const char* titolo, const char* testo, const char* si, const char* no) {
+static int dlg_avviso(const char* titolo, const char* testo, const char* si, const char* no, int hapus) {
     static char righe[DLG_RIGHE][128];
     int W = 380;
     int n = dlg_righe(testo ? testo : "", W - 8 - 2 * DLG_MARGINE, righe);
@@ -115,12 +115,14 @@ static int dlg_avviso(const char* titolo, const char* testo, const char* si, con
         gui_clear();
         for (int i = 0; i < n; i++)
             gui_text(ANCHOR_TL, DLG_MARGINE, 14 + i * DLG_RIGA, righe[i], 0xFF000000);
-        gui_action_button(ANCHOR_BR, DLG_MARGINE, 12, 90, 25, BUTTON_DEFAULT, 0xFF000000, si, dlg_si);
+        gui_action_button(ANCHOR_BR, DLG_MARGINE, 12, 90, 25,
+                          hapus ? 0xFFAD3529 : BUTTON_DEFAULT, 0xFFFFFFFF, si, dlg_si);
         if (no)
             gui_action_button(ANCHOR_BR, DLG_MARGINE + 100, 12, 90, 25, 0xFFE8E8E8, 0xFF000000, no, dlg_no);
         char c;
         while ((c = get_key())) {
-            if (c == '\n') dlg_risposta = 1;
+            if (c == '\n') dlg_risposta = !hapus;
+            if (hapus && (c == 'h' || c == 'H')) dlg_risposta = 1;
             if (c == 27)   dlg_risposta = 0;
         }
         if (dlg_risposta < 0) gui_yield();
@@ -132,11 +134,15 @@ static int dlg_avviso(const char* titolo, const char* testo, const char* si, con
 }
 
 int gui_message(const char* title, const char* text) {
-    return dlg_avviso(title, text, "OK", 0);
+    return dlg_avviso(title, text, "OK", 0, 0);
 }
 
 int gui_ask(const char* title, const char* text) {
-    return dlg_avviso(title, text, "Ya", "Tidak");      // "Si'" con l'accento, in UTF-8
+    return dlg_avviso(title, text, "Ya", "Tidak", 0);
+}
+
+int konfirmasi_hapus_diska(const char *pesan) {
+    return dlg_avviso("Hapus isi diska?", pesan, "Hapus (H)", "Batal", 1);
 }
 
 // ============================================================================

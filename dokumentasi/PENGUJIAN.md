@@ -23,7 +23,7 @@ Skrip membaca pesan kesiapan desktop dari porta serial. Jika aplikasi berhenti a
 
 | Berkas dalam `lokal/` | Hasil yang diharapkan |
 | --- | --- |
-| `desktop.ppm` | Latar Carina, bilah atas dan dok terlihat |
+| `desktop.ppm` | Latar Kabut, bilah atas dan dok terlihat |
 | `menu.ppm` | Ctrl+Spasi membuka tab Aplikasi |
 | `terminal.ppm` | Terminal terbuka dan `uname` menampilkan versi i686 |
 | `manual.ppm` | Halaman `man desktop` berbahasa Indonesia |
@@ -43,68 +43,57 @@ Skrip membaca pesan kesiapan desktop dari porta serial. Jika aplikasi berhenti a
 - Perintah `cp`, `mv` dan `ln` memeriksa panjang gabungan nama serta direktori tujuan. Perintah `cp` juga memeriksa hasil penulisan.
 - Saat dua CPU aktif, desktop pernah berhenti saat membaca ukuran jendela. Penangan galat halaman kini mencoba mengaitkan kembali pemetaan permukaan yang sudah dimiliki proses saat entri belum hadir. Permintaan tanpa pemetaan sah tetap ditolak. Uji berulang diperlukan karena masalah ini tidak selalu muncul.
 
-## Catatan pengujian 0.2-alfa
+## Pengujian Sayap 0.3-alfa
 
-ISO i686 dengan SHA-256 `916e619c293c7d79a58c3fcaede58057d3a8cb58a5984289c4c93896a7777851` melewati dua putaran singkat dan satu putaran lanjutan di QEMU tanpa galat aplikasi yang tercatat. Galat memori sebelumnya tidak muncul lagi dalam tiga sesi ini. Pembuatan ulang ISO dapat menghasilkan sidik berbeda karena waktu pembuatan dan metadata sistem berkas.
+### Desktop i686
 
-Penyalinan ke nama yang sama ditolak. Penyalinan ke nama berbeda menghasilkan isi yang sama dengan sumber. Permintaan membaca berkas yang tidak ada menghasilkan pesan galat.
+Skrip `uji_teks.py` mengenali bentuk karakter dari tabel Liberation Mono yang digunakan oleh terminal. Pemeriksa membaca sel 8 kali 14 piksel pada posisi jendela bawaan. Ia mencari nama rilis dan informasi memori di `fastfetch`, pesan sukses TCC, hasil salinan dan keluaran perintah statistik. Sebagian huruf berwarna dapat luput dari pembaca. Hasil Kalkulator dan ikon Pengaturan dibandingkan dengan bagian gambar acuan.
 
-![Hasil uji salin dan baca berkas](berkas.png)
+![Perlindungan salinan ke nama sama, tautan keras dan tautan simbolis](berkas.png)
 
-Pada pembuatan berikutnya, ISO i686 dengan SHA-256 `cf614bbcf49976be86031f67d8e0986cfc8fb044cddab29b67fbcf2b63b0ab42` lulus uji terminal dan program C. Kalkulator menampilkan 13 untuk 6 + 7. Pengaturan menampilkan lima pilihan. Judul jendela kedua aplikasi mengikuti nama di menu.
+![Penggunaan RAM dan ext2](statistik.png)
 
-![Kalkulator setelah penjumlahan](kalkulator.png)
+![Pemakaian prosesor](proses.png)
 
-![Panel utama Pengaturan](pengaturan.png)
+![Hasil penjumlahan 6 dan 7](kalkulator.png)
 
-## Uji aplikasi dan suara
+![Lima pilihan Pengaturan](pengaturan.png)
 
-ISO i686 dengan SHA-256 `1a0233dfaa181cad06408d0440f52f34fe380554e4c7eed56cd03973a65d59f3` lulus pengujian ulang terminal, kompilasi C, kalkulator dan pemasangan. Skrip `uji_aplikasi.py` juga merekam 14 jendela. Tangkapan layar memastikan jendela terbuka. Setiap fungsi di dalamnya masih perlu diuji tersendiri.
+### Pemasang
 
-Pada jaringan virtual terbatas, RTL8139 mendapat jawaban ARP dan balasan ping dari gerbang 10.0.2.2. Uji ini tidak membutuhkan akses internet.
+Uji menggunakan mesin virtual Q35 dengan dua prosesor, RAM 512 MiB, VGA standar dan diska kosong 256 MiB. Pada konfirmasi pertama, skrip menekan Enter lalu memastikan akses tulis masih terkunci dan sektor MBR masih kosong. Pada konfirmasi kedua, skrip menekan H. Pemasang menulis tabel partisi, volume ext2 serta pemuat awal. Setelah verifikasi, skrip menyalakan mesin tanpa ISO, menulis berkas, lalu memulai ulang untuk membaca berkas tersebut. Pemeriksaan terpisah dilakukan melalui `debugfs` dan `e2fsck -fn`.
 
-![Hasil ARP dan ping di Terminal](app-terminal.png)
+![Tinjau target sebelum menghapus isi diska](konfirmasi.png)
 
-Pemutar membuka `/system/media/startup.wav`. QEMU merekam keluaran AC97 ke `lokal/aplikasi/suara.wav`. Seluruh 384.000 bita sampel PCM berurutan cocok dengan sumber. Skrip menggunakan perintah monitor `wavcapture` dan `stopcapture`. Versi QEMU yang dipakai menandai kedua perintah sebagai usang.
+![Berkas bukti setelah boot tanpa CD](baca.png)
 
-## Pemasangan dan mulai ulang
+### Perangkat virtual
 
-Mesin Q35 menggunakan RAM 512 MiB, dua CPU, VGA standar dan diska virtual kosong 256 MiB. Pemasang meminta persetujuan sebelum menulis. Setelah penyalinan dan pemeriksaan tabel partisi, mesin dinyalakan tanpa CD. Perintah `echo vibrion > bukti` dijalankan dari terminal pada diska. Setelah mesin dinyalakan lagi, `cat bukti` menghasilkan `vibrion`. Pemeriksaan terpisah dengan `debugfs` mengonfirmasi isi berkas dan `e2fsck -fn` lulus kelima tahap.
+Skrip `uji_aplikasi.py` mengirim ARP dan ping ke gerbang virtual 10.0.2.2. Akses jaringan luar dibatasi. Pengujian audio merekam AC97 melalui perintah monitor QEMU `wavcapture` dan `stopcapture`. Seluruh 384.000 bita sampel PCM dari `startup.wav` harus muncul secara berurutan dalam rekaman. Tangkapan jendela lain membantu meninjau peluncuran aplikasi. Setiap alur penyuntingan, pemutaran dan penyimpanan masih perlu diuji tersendiri.
 
-![Persetujuan penghapusan diska virtual](konfirmasi.png)
+![Uji jaringan lokal](app-terminal.png)
 
-![Berkas setelah mulai ulang dari diska](baca.png)
+### Kernel 64-bit
 
-## Konsol x86-64
+Skrip pembangunan memeriksa mode panjang prosesor, tampilan grafis, jam, volume ext2 dan pembacaan 384.044 bita berkas WAV hingga blok tak langsung ganda. Pengujian mencakup lima program EDXI i686, contoh konsol Windows x64 dan pemulihan dua pengecualian CPU. Pesan `uname` berasal dari aplikasi i686. Gunakan `versi` untuk melihat arsitektur kernel.
 
-ISO dengan SHA-256 `05c86bcc84edc113ad025a45b1d84642a08938b99837c0c1015d5e00e7424b3a` berhasil membaca direktori akar dan manual dari ext2. Lima program EDXI i686 menghasilkan kode keluar nol. Pengujian mencakup `cat` untuk profil, `grep` untuk kata desktop dan `man help`. Setelah `jalankan ujipulih` menghasilkan dua pengecualian CPU, konsol masih berhasil menjalankan `uname` dan `echo halo`. Jam tetap berjalan.
+![Terminal 64-bit dan program contoh](arsitektur.png)
 
-Pengujian yang sama lulus pada ISO grafis dengan SHA-256 `c50b00ee030edd1a85cc95def1bdaf08e2037b32d6edc1444168a4955f0fadb7`. Tangkapan layar QEMU berukuran 1024 × 768 memperlihatkan perintah, keluaran dan kursor sesudah pemulihan.
+Skrip `x86_64/uji_meja.py` mengirim gerakan tetikus dan klik dok, lalu membuka manual di Berkas. Skrip memeriksa isi draf sesudah berganti jendela, perpindahan kursor saat jendela diseret, dan respons terminal setelah F1.
 
-![Konsol grafis x86-64 setelah uji pemulihan](arsitektur.png)
+## Hasil prarilis Sayap 0.3-alfa
 
-## Pengujian desktop 64-bit
+Ketujuh pemeriksaan tampilan i686 lulus. Pada diska virtual kosong, Enter membatalkan konfirmasi pertama. Setelah konfirmasi dengan H, sistem berhasil dipasang dan dijalankan tanpa CD. Berkas uji masih terbaca setelah mulai ulang dan pemeriksaan ext2 dengan `e2fsck` lulus.
 
-ISO dengan SHA-256 `4e99b066d59b050a52806f3c65546cbee7b9d079ba57c9574d8d101c1befc6f1` membaca 384.044 bita dari `/system/media/startup.wav` hingga blok tak langsung ganda. Program `salam.exe` menghasilkan pesan yang sama dan kode keluar nol di Windows dan VIBRION. Uji berikutnya menjalankan kembali program i686 `echo` lalu membaca jam kernel.
+Di x86-64, uji navigasi, pratinjau, draf, seret jendela dan terminal lulus. Program contoh `salam.exe` mencetak pesan yang sama dan keluar dengan kode 0 di Windows dan VIBRION OS. Hasil ini hanya berlaku untuk program contoh tersebut.
 
-Skrip `uji_meja.py` mengirim gerakan tetikus dan klik dok, lalu menelusuri direktori hingga `/system/man/ai`. Pemeriksa membedakan warna huruf manual dari pesan galat berkas biner. Skrip juga mengetik draf dua baris, menyembunyikan jendela, membandingkan layar setelah draf dibuka kembali, menyeret jendela dan memeriksa posisi baru kursor teks. Terakhir, F1 membuka terminal untuk menjalankan `versi`. Hasil tangkapan tersimpan di `lokal/meja64`.
+Sidik SHA-256 berikut berlaku untuk ISO yang diunggah ke prarilis ini. Hasil kompilasi ulang dapat berbeda.
 
-## Perlindungan salinan pada i686
+```text
+7cd6152e969e01833342e4bc3ed42aa53e519b68e876a1895d529371d0e053be  VIBRION-konsol-x86_64.iso
+f8ba1c68102fa12a111dab82fb4aedb0becce8671d5141a9941c5baad8171449  VIBRION-OS-i686.iso
+```
 
-Pada ISO `fd64415890ca342825159b4e3cd2d21986c225ba086e3074953923d0860839ea`, TCC berhasil mengompilasi dan menjalankan program C. Perintah `cp` menolak tujuan yang sama dengan sumber dalam tiga percobaan. Percobaan pertama menggunakan nama identik, kedua melalui tautan keras dan ketiga melalui tautan simbolis. Salinan ke `b.c` masih memuat kode C semula. Uji pemasangan pada diska virtual kosong juga lulus, termasuk pembacaan berkas setelah mulai ulang dan lima tahap pemeriksaan ext2.
+## Batas pengujian
 
-## Pengujian setelah pelokalan perintah
-
-Versi i686 `54cae95918092e455272b229a3c89109f2c626f0aac20d95c5467477ab547a66` menjalankan uji terminal, TCC dan perlindungan salinan. Skrip `uji_teks.py` mencocokkan pola huruf dari `gfx.c` dengan piksel hijau di jendela terminal bawaan pada layar 1024 × 768. Pemeriksa mengenali pesan sukses program C, tiga penolakan penyalinan, isi kode yang disalin, statistik memori dan ringkasan proses. Warna teks lain serta bentuk huruf yang sama persis membutuhkan pemeriksaan visual.
-
-![Memori, sistem berkas dan waktu aktif](statistik.png)
-
-![Pemakaian dua prosesor virtual](proses.png)
-
-Versi x86-64 `0c3e0ed2990847d4b1b70f342d764e7d10c13679cfe22f84d2b5027126542b7b` lulus pengujian ulang lima program i686, contoh Windows, pemulihan pengecualian, pembacaan WAV dan interaksi desktop.
-
-Pengujian ulang ISO i686 `54cae95918092e455272b229a3c89109f2c626f0aac20d95c5467477ab547a66` mencakup pemasangan, dua kali boot dari diska virtual, pembacaan berkas, lima tahap pemeriksaan ext2, 14 jendela serta kecocokan sampel audio AC97. Tangkapan Pengaturan yang sebelumnya menduplikasi gambar Kalkulator sudah diganti. Pemeriksa membandingkan area hasil Kalkulator dan ikon perangkat di Pengaturan dengan gambar acuan pada tema dan resolusi bawaan.
-
-## Pengujian yang masih diperlukan
-
-Uji pemulihan saat kehabisan ruang, perubahan tautan selama penyalinan, perubahan resolusi berulang, layanan Ollama dan koneksi jaringan eksternal. Uji pada perangkat fisik belum dilakukan.
+Pengujian dilakukan pada QEMU. Perangkat fisik, pemulihan setelah listrik terputus, perubahan tautan selama penyalinan, akses internet, Ollama dan pemakaian harian belum diverifikasi. Penaut masih melaporkan segmen pengandar yang memiliki izin baca, tulis dan eksekusi sekaligus.

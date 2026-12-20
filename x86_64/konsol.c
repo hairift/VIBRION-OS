@@ -10,7 +10,7 @@ static void bersihkan(void) {
     for (unsigned i = 0; i < 2000; ++i) layar[i] = i < 80 ? 0x1f20 : 0x0720;
     posisi = 2;
     warna = 0x1f00;
-    cetak("VIBRION OS     x86-64     Konsol pengembangan");
+    cetak("Terminal    /    Sayap x86-64");
     posisi = 160;
     warna = 0x0700;
 }
@@ -55,9 +55,39 @@ static void perintah(char *baris, uint32_t memori) {
     if (*argumen) *argumen++ = 0;
     while (*argumen == ' ') ++argumen;
     if (sama(baris, "bantuan"))
-        cetak("versi  memori  waktu  ls [jalur]  cat jalur  bersih  mulaiulang\n"
+        cetak("fastfetch  versi  memori  waktu  ls [jalur]  cat jalur  bersih  mulaiulang\n"
               "Program i686: jalankan uname, echo, cat, grep atau man NAMA\n"
               "periksa jalur    Contoh Windows x64: jalankan salam.exe\n");
+    else if (sama(baris, "fastfetch")) {
+        static const char *sayap[] = {
+    "                     .:##",
+    "                 .:#####/",
+    "\\::..           /#####/  ",
+    " \\::::::..    /#####/    ",
+    "  \\:::::::\\  /####/      ",
+    "    \\::::::\\/###/        ",
+    "      \\::::###/          ",
+    "       \\:###/            ",
+    "        \\##/             ",
+    "         \\/              "
+        };
+        static const char *isi[] = {
+            "VIBRION OS    Sayap 0.3-alfa", "Kernel      x86-64",
+            "Waktu aktif ", "RAM atas    ", "Volume      ext2 baca saja",
+            "Sesi        ", "CPU aktif   1", "Masukan     PS/2",
+            "Program     EDXI i686 dan contoh PE32+", "Tema        Pesisir"
+        };
+        for (unsigned i = 0; i < 10; ++i) {
+            warna = 0x0b00;
+            cetak(sayap[i]);
+            warna = 0x0700;
+            cetak("   "); cetak(isi[i]);
+            if (i == 2) { angka(detik_aktif()); cetak(" detik"); }
+            if (i == 3) { angka(memori); cetak(" KiB"); }
+            if (i == 5) cetak(layar == salinan ? "Sayap 1024 x 768" : "VGA teks");
+            karakter('\n');
+        }
+    }
     else if (sama(baris, "jalankan")) jalankan(argumen);
     else if (sama(baris, "versi")) cetak("VIBRION OS x86-64 / kernel eksperimental\n");
     else if (sama(baris, "memori")) {

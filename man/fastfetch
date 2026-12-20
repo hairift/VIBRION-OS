@@ -1,0 +1,14 @@
+NAMA
+    fastfetch - lihat ringkasan VIBRION OS
+
+PENGGUNAAN
+    fastfetch
+
+KETERANGAN
+    Menampilkan lambang Sayap, versi, waktu aktif, prosesor, memori,
+    volume ext2, layar, sesi, tema dan jumlah proses pada i686.
+    Angka RAM menghitung halaman untuk aplikasi. Volume sesi ISO
+    berada di RAM. Warna hanya aktif pada terminal.
+
+LIHAT JUGA
+    meminfo, fsinfo, ps, top, uname

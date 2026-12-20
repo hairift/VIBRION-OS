@@ -57,6 +57,7 @@ for f in commands/*.edxi; do e2cp "$f" "$IMG:/system/sys_apps/commands/$(basenam
 e2cp de.edxi "$IMG:/system/de.edxi"
 e2cp profile "$IMG:/system/profile"
 e2mkdir "$IMG:/system/media"
+for f in huruf/LISENSI-*.txt; do e2cp "$f" "$IMG:/system/media/$(basename "$f")"; done
 e2cp media/startup.wav "$IMG:/system/media/startup.wav"
 
 # The drivers: audio and network, and the video cards'
@@ -69,6 +70,7 @@ for f in drivers/video/*.drv; do e2cp "$f" "$IMG:/system/drivers/video/$(basenam
 for f in icons/*.svg; do e2cp "$f" "$IMG:/system/icons/$(basename "$f")"; done
 for f in icons/clock/*.svg; do e2cp "$f" "$IMG:/system/icons/clock/$(basename "$f")"; done
 for f in wallpapers/*.jpg wallpapers/*.svg; do
+    [ -f "$f" ] || continue
     case "$f" in *.src.svg) continue;; esac       # a drawing's source, not a wallpaper
     e2cp "$f" "$IMG:/system/wallpapers/$(basename "$f")"
 done

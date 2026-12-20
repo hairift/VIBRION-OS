@@ -73,6 +73,16 @@ Panel kanan kedua simulasi memperlihatkan masukan dan keputusan jaringan saraf.
 
 ![Simulasi ekosistem Meadow](app-meadow.png)
 
+## Memeriksa layar dan membuka berkas
+
+Ketik `fastfetch` di Terminal untuk melihat logo Sayap dan ringkasan sistem. Di desktop i686, jalankan `layar` untuk memeriksa pengandar dan resolusi. Tanda bintang menunjukkan resolusi aktif.
+
+![Resolusi aktif dan pilihan pengandar VGA](app-layar.png)
+
+Untuk membuka latar bawaan di Gambar, ketik `buka /system/wallpapers/kabut.jpg`. Perintah yang sama dapat membuka teks di Catatan, misalnya `buka catatan.txt` jika berkas itu ada di direktori aktif.
+
+![Latar Kabut dibuka dari Terminal](app-foto.png)
+
 ## Pemasang
 
 Program Pasang menulis tabel partisi dan sistem berkas. Untuk menguji, jalankan `python3 uji_pasang.py` dari akar proyek. Skrip menyiapkan satu diska virtual kosong dan menghapus citra sementara setelah uji. Jangan gunakan diska fisik atau citra yang menyimpan data penting.

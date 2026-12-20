@@ -44,11 +44,11 @@ int main_win = 0;
 // ==========================================
 // ASPETTO
 // ==========================================
-#define VETRO        0xFF20404F   // tinta del display
-#define CIFRE        0xFFE6F7FF   // colore delle cifre sul display
-#define SEGNO_OP     0xFF9FD4E8   // operazione in sospeso, in piccolo
-#define TASTO_GRIGIO 0xFFC9CCD2   // tutto cio' che non e' una cifra
-#define TESTO        0xFF000000
+#define VETRO        0xFF103F40
+#define CIFRE        0xFFFFFFFF
+#define SEGNO_OP     0xFF87EACA
+#define TASTO_GRIGIO 0xFFD6E9E3
+#define TESTO        0xFF102E32
 // Le cifre usano il colore del tema (BUTTON_DEFAULT)
 
 #define MAX_CIFRE    12           // cifre significative mostrate
@@ -312,7 +312,7 @@ static void handle_key(char k) {
 #define GRID_W  (4 * BW + 3 * GAP)          // 184: il display e' largo uguale
 
 // Due scorciatoie per leggere meglio la griglia qui sotto
-#define CIFRA(c, r, lab, cb)  gui_action_button(ANCHOR_TL, COL(c), ROW(r), BW, BH, BUTTON_DEFAULT, TESTO, lab, cb)
+#define CIFRA(c, r, lab, cb)  gui_action_button(ANCHOR_TL, COL(c), ROW(r), BW, BH, 0xFFFFFFFF, TESTO, lab, cb)
 #define ALTRO(c, r, lab, cb)  gui_action_button(ANCHOR_TL, COL(c), ROW(r), BW, BH, TASTO_GRIGIO,   TESTO, lab, cb)
 
 void main() {
@@ -352,9 +352,9 @@ void main() {
         CIFRA(0, 3, "1",   k1);    CIFRA(1, 3, "2",   k2);     CIFRA(2, 3, "3", k3);    ALTRO(3, 3, "+", k_add);
 
         // Lo zero occupa due colonne, come sulle calcolatrici vere
-        gui_action_button(ANCHOR_TL, COL(0), ROW(4), BW * 2 + GAP, BH, BUTTON_DEFAULT, TESTO, "0", k0);
+        gui_action_button(ANCHOR_TL, COL(0), ROW(4), BW * 2 + GAP, BH, 0xFFFFFFFF, TESTO, "0", k0);
         ALTRO(2, 4, ".", k_dot);
-        ALTRO(3, 4, "=", k_eq);
+        gui_action_button(ANCHOR_TL, COL(3), ROW(4), BW, BH, BUTTON_DEFAULT, TESTO, "=", k_eq);
 
         gui_yield();
     }

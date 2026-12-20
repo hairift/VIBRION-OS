@@ -30,6 +30,10 @@ ketik() {
     for tombol in u n a m e ret; do echo "sendkey $tombol"; sleep 0.3; done
     sleep 2
     echo 'screendump lokal/terminal.ppm'
+    echo 'mouse_move 100 0'
+    echo 'mouse_move 100 0'
+    ketik f a s t f e t c h
+    echo 'screendump lokal/fastfetch.ppm'
     for tombol in m a n spc d e s k t o p ret; do echo "sendkey $tombol"; sleep 0.2; done
     sleep 2
     echo 'screendump lokal/manual.ppm'
@@ -80,7 +84,7 @@ ketik() {
     -vga std -audio none -device AC97 -nic user,model=rtl8139,restrict=on -display none \
     -serial file:lokal/serial.log -monitor stdio >/dev/null
 if grep -E 'APP ERROR|KERNEL PANIC|OOM ERROR' lokal/serial.log; then exit 1; fi
-for nama in desktop menu terminal manual; do
+for nama in desktop menu terminal manual fastfetch; do
     test -s "lokal/$nama.ppm" && test "lokal/$nama.ppm" -nt "$patokan" || exit 1
 done
 if [[ ${1:-} == --tcc ]]; then

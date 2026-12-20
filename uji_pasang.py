@@ -99,6 +99,14 @@ def uji():
         klik(vm, 690, 508)
         foto(vm, "konfirmasi")
         ketik(vm, "ret")
+        if "unlocked as an installation target" in (ruang / "pasang.log").read_text(errors="replace"):
+            raise RuntimeError("Enter seharusnya membatalkan penghapusan")
+        with diska.open("rb") as sumber:
+            berubah = any(sumber.read(512))
+        if berubah:
+            raise RuntimeError("MBR berubah meskipun pemasangan dibatalkan")
+        klik(vm, 690, 508)
+        ketik(vm, "h")
         for _ in range(15):
             time.sleep(1)
             if "unlocked as an installation target" in (ruang / "pasang.log").read_text(errors="replace"):

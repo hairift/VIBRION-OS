@@ -1,8 +1,19 @@
 // Keluaran konsol pada penyangga bingkai RGB Multiboot.
 #include "perangkat.h"
 
-typedef struct { uint8_t lebar, baris[16]; } prop_char_t;
-#include "huruf.h"
+#include "../aksara.h"
+
+static uint32_t campur(uint32_t dasar, uint32_t tinta, unsigned tingkat) {
+    if (!tingkat) return dasar;
+    if (tingkat > 224) return tinta;
+    uint32_t warna = 0;
+    for (int i = 0; i < 24; i += 8) {
+        unsigned a = (dasar >> i) & 255, b = (tinta >> i) & 255;
+        warna |= ((a*(255-tingkat)+b*tingkat)/255) << i;
+    }
+    return warna;
+}
+
 extern const uint32_t latar[];
 extern uint64_t tabel_pdpt[];
 static uint64_t halaman[512] __attribute__((aligned(4096)));
@@ -18,15 +29,13 @@ static uint16_t sebelumnya[2000];
 static void sel(unsigned i, uint16_t nilai, int kursor) {
     unsigned x = kiri + 36 + i % 80 * 10;
     unsigned y = atas + (i < 80 ? 15 : 43 + (i / 80 - 1) * 21);
-    const prop_char_t *huruf = &font_prop[nilai & 255];
-    uint32_t tinta = (nilai >> 8) == 11 ? 0x67e9ff : 0xeff6ff;
+    const unsigned char *huruf = tetap[nilai & 255];
+    uint32_t tinta = (nilai >> 8) == 11 ? 0x62dfb7 : 0xeff6ff;
     for (int b = 0; b < 21; b++) {
         for (int a = 0; a < 10; a++) {
-            int kolom = a - (10 - huruf->lebar) / 2;
-            int isi = b >= 2 && b < 18 && kolom >= 0 && kolom < 8 &&
-                      (huruf->baris[b-2] & (128 >> kolom));
-            uint32_t dasar = i < 80 ? 0x1e3048 : 0x0b1525;
-            piksel[(y+b)*1024+x+a] = kursor && b >= 18 ? 0x54dfff : isi ? tinta : dasar;
+            int isi = b >= 3 && b < 17 && a >= 1 && a < 9 ? huruf[(b-3)*8+a-1] : 0;
+            uint32_t dasar = i < 80 ? 0x22413f : 0x102325;
+            piksel[(y+b)*1024+x+a] = kursor && b >= 18 ? 0x62dfb7 : campur(dasar,tinta,isi);
         }
     }
 }
@@ -68,11 +77,13 @@ static void kotak(int x, int y, int w, int h, int r, uint32_t warna) {
 
 static void tulisan(int x, int y, const char *teks, uint32_t warna, int batas) {
     while (*teks && x+8 < batas) {
-        const prop_char_t *huruf = &font_prop[(uint8_t)*teks++];
+        uint8_t kode = *teks++;
         for (int b = 0; b < 16; ++b)
-            for (int a = 0; a < 8; ++a)
-                if (huruf->baris[b] & (128 >> a)) piksel[(y+b)*1024+x+a] = warna;
-        x += huruf->lebar ? huruf->lebar + 2 : 5;
+            for (int a = 0; a < 8; ++a) {
+                uint32_t *titik = piksel+(y+b)*1024+x+a;
+                *titik = campur(*titik,warna,aksara[kode][8*b+a]);
+            }
+        x += lebar_aksara[kode]+1;
     }
 }
 
@@ -123,7 +134,7 @@ static void paragraf(const char *s, int sunting) {
         int y = atas+98+(baris-gulir)*20;
         if (baris >= gulir && baris < gulir+20) {
             int x = kiri+36+kolom*10;
-            if (!*s && sunting) kotak(x, y, 2, 16, 0, 0x1672ca);
+            if (!*s && sunting) kotak(x, y, 2, 16, 0, 0x08746b);
             if (*s >= 32) {
                 char huruf[] = {*s, 0};
                 tulisan(x, y, huruf, 0x14253a, x+10);
@@ -142,43 +153,43 @@ static void panel(void) {
         paragraf(catatan,1);
         return;
     }
-    tulisan(kiri+36,atas+57,"<  Kembali",0x1266ac,kiri+135);
+    tulisan(kiri+36,atas+57,"<  Kembali",0x08746b,kiri+135);
     tulisan(kiri+155,atas+57,pratinjau ? isi[pilihan].nama : jalur,0x163460,kiri+830);
     if (pratinjau == 2)
         tulisan(kiri+36,atas+108,"Berkas biner atau ukuran belum didukung.",0x334765,kiri+830);
     else if (pratinjau) paragraf(cuplikan,0);
     else for (int i = 0; i < jumlah && i < 13; i++) {
         int y = atas+92+i*32;
-        if (i == pilihan) kotak(kiri+24,y,824,31,7,0xd8eafa);
+        if (i == pilihan) kotak(kiri+24,y,824,31,7,0xd2ede4);
         if (isi[i].folder) {
-            kotak(kiri+40,y+7,10,6,2,0x277ac6);
-            kotak(kiri+40,y+10,22,14,3,0x469dec);
+            kotak(kiri+40,y+7,10,6,2,0x075b59);
+            kotak(kiri+40,y+10,22,14,3,0x319e91);
         } else kotak(kiri+43,y+6,15,19,2,0x8da2ba);
         tulisan(kiri+80,y+7,isi[i].nama,0x132b42,kiri+810);
     }
     tulisan(kiri+36,atas+533,pratinjau ? "Pratinjau hingga 8 KiB    /    Panah untuk menggulir" :
             "Enter untuk membuka    /    Backspace untuk kembali",0x546882,kiri+590);
-    if (mulai && !pratinjau) tulisan(kiri+603,atas+533,"Sebelumnya",0x1266ac,kiri+711);
-    if (jumlah > 13 && !pratinjau) tulisan(kiri+735,atas+533,"Berikutnya",0x1266ac,kiri+848);
+    if (mulai && !pratinjau) tulisan(kiri+603,atas+533,"Sebelumnya",0x08746b,kiri+711);
+    if (jumlah > 13 && !pratinjau) tulisan(kiri+735,atas+533,"Berikutnya",0x08746b,kiri+848);
 }
 
 static void gambar(void) {
     for (int i = 0; i < 1024*768; i++) piksel[i] = latar[i];
-    kotak(0,0,1024,32,0,0x0d1c31);
-    tulisan(24,8,"VIBRION OS",0x87eaff,163);
-    tulisan(166,8,judul[aktif],0xffffff,340);
-    tulisan(824,8,"x86-64     /     0.2 alfa",0xd6e9fa,1010);
-    kotak(232,695,560,59,20,0x132338);
+    kotak(0,0,1024,32,0,0xf4faf7);
+    tulisan(24,8,"VIBRION OS",0x075b59,163);
+    tulisan(166,8,judul[aktif],0x193b36,340);
+    tulisan(824,8,"x86-64     /     0.3 alfa",0x315854,1010);
+    kotak(232,695,560,59,20,0xf4faf7);
     for (int i = 0; i < 4; i++) {
         int x = 241+i*136;
-        if (i == aktif) kotak(x,703,134,43,13,0x2c4d69);
-        tulisan(x+16,716,dok[i],i == aktif ? 0x8ff3ff : 0xe0eafa,x+133);
+        if (i == aktif) kotak(x,703,134,43,13,0x075b59);
+        tulisan(x+16,716,dok[i],i == aktif ? 0xffffff : 0x173c37,x+133);
     }
     if (aktif == MEJA) return;
     kotak(kiri,atas,872,570,14,0x98aabe);
-    kotak(kiri+1,atas+1,870,568,13,aktif == TERMINAL ? 0x0b1525 : 0xf6f9fc);
-    kotak(kiri+1,atas+1,870,42,13,0x1e3048);
-    kotak(kiri+1,atas+22,870,21,0,0x1e3048);
+    kotak(kiri+1,atas+1,870,568,13,aktif == TERMINAL ? 0x102325 : 0xf6f9fc);
+    kotak(kiri+1,atas+1,870,42,13,0x22413f);
+    kotak(kiri+1,atas+22,870,21,0,0x22413f);
     kotak(kiri+18,atas+16,13,13,6,0xffbf57);
     if (aktif != TERMINAL) {
         tulisan(kiri+48,atas+14,judul[aktif],0xffffff,kiri+800);

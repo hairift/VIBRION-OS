@@ -333,6 +333,7 @@ int gui_listbox(int anchor, int x, int y, int w, int h, int idx, const char** it
 int gui_message(const char* title, const char* text);
 // Una domanda Si'/No: 1 si', 0 no (o finestra chiusa, o Esc).
 int gui_ask(const char* title, const char* text);
+int konfirmasi_hapus_diska(const char *pesan);
 // A line to write: prompt above a field holding text at first; OK or
 // Enter gives 1 and the answer in text (UTF-8), Cancel or Esc 0
 int gui_input(const char* title, const char* prompt, char* text, int max);

@@ -17,7 +17,8 @@ def kirim(vm, perintah, jeda=0.18):
 
 def ketik(vm, kata):
     for huruf in kata:
-        kirim(vm, "sendkey " + ("spc" if huruf == " " else huruf) + " 60")
+        tombol = {" ": "spc", "/": "slash", ".": "dot"}.get(huruf, huruf)
+        kirim(vm, "sendkey " + tombol + " 60")
     kirim(vm, "sendkey ret", 1.8)
 
 
@@ -83,6 +84,13 @@ def uji(ruang):
                     kirim(vm, "stopcapture 0")
                     shutil.copyfile(ruang / "suara.wav", hasil / "suara.wav")
                 rekam(vm, nama, ruang)
+                if nama == "terminal":
+                    ketik(vm, "clear")
+                    ketik(vm, "layar")
+                    rekam(vm, "layar", ruang)
+                    ketik(vm, "buka /system/wallpapers/kabut.jpg")
+                    time.sleep(2)
+                    rekam(vm, "foto", ruang)
         finally:
             if log.exists():
                 shutil.copyfile(log, hasil / "serial.log")

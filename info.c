@@ -36,11 +36,11 @@ void cmd_contributors() {
 
     gui_set_context(credits_win);
     gui_textarea_set(0,
-        "VIBRION OS 0.2-alfa\n"
-        "Turunan Third-Millennium OS karya Alberto Sanfelice (thornmind.it).\n\n"
+        "VIBRION OS 0.3-alfa\n"
+        "Kode sistem asal oleh Alberto Sanfelice.\n\n"
         "Andrea Simonetti menyumbangkan SplitMix32 dan usulan nama sistem asal.\n\n"
         "Tiny C Compiler karya Fabrice Bellard.\n"
-        "Foto Carina oleh NASA, ESA, CSA dan STScI.");
+        "Foto Kabut oleh Cristofer Maximilian.");
     gui_set_context(main_win);
 }
 
@@ -58,7 +58,7 @@ menu_item_t credits_items[] = {
 
 menu_item_t help_items[] = {
     { "Panduan", cmd_user_guide },
-    { "Situs asal",    cmd_website    }
+    { "Repositori",    cmd_website    }
 };
 
 void main() {
@@ -87,12 +87,12 @@ void main() {
         gui_menu("Bantuan",    help_items,    2);
 
         gui_text_bold(ANCHOR_TC, 0, 20, "VIBRION OS", 0xFF000000);
-        gui_text_bold(ANCHOR_TC, 0, 40, "0.2-alfa", 0xFF000000);
+        gui_text_bold(ANCHOR_TC, 0, 40, "0.3-alfa", 0xFF000000);
 
         if (info_line == 2)
             gui_text_bold(ANCHOR_TC, 0, 80, "Ketik man di terminal", 0xFF000000);
         else if (info_line == 3)
-            gui_text_bold(ANCHOR_TC, 0, 80, "thornmind.it", 0xFF000000);
+            gui_text_bold(ANCHOR_TC, 0, 80, "github.com/hairift/VIBRION-OS", 0xFF000000);
         else
             gui_text_bold(ANCHOR_TC, 0, 80, "Basis oleh Alberto Sanfelice", 0xFF000000);
 

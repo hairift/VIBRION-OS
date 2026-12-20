@@ -47,8 +47,8 @@ int main_win = 0;
 
 #define ICONS        "/system/icons/apps/settings/"
 #define TRIAL_TICKS  1500            // 15 seconds, at 100 ticks per second
-#define GREY         0xFF4A5566
-#define LINE         0xFFC8CDD4
+#define GREY         0xFF365953
+#define LINE         0xFFCCDCD7
 
 enum { PAGE_GRID, PAGE_SCREEN, PAGE_KEYBOARD, PAGE_APPEARANCE, PAGE_DOCK, PAGE_ABOUT };
 static int page = PAGE_GRID;
@@ -83,21 +83,23 @@ static const entry_t system_items[] = {
 };
 
 static void group(const char* title, int y, const entry_t* e, int n, int slot) {
-    gui_text_bold(ANCHOR_TL, 24, y, title, GREY);
-    gui_panel(ANCHOR_FILL_H, 24, y + 20, 24, 1, LINE);
+    gui_text_bold(ANCHOR_TL, 24, y, title, 0xFF075B59);
+    gui_panel(ANCHOR_FILL_H, 24, y + 24, 24, 1, LINE);
     for (int i = 0; i < n; i++) {
         char path[96];
         strcpy(path, ICONS);
         strcat(path, e[i].icon);
-        if (gui_icon(slot + i, ANCHOR_TL, 24 + i * 132, y + 32, 120, 110, path, e[i].label))
+        if (gui_icon(slot + i, ANCHOR_TL, 24 + i * 181, y + 36, 154, 110, path, e[i].label))
             page = e[i].page;
     }
 }
 
 static void page_grid(void) {
-    group("Perangkat", 16, hardware, 2, 0);
-    group("Sistem", 176, system_items, 3, 2);
-    gui_text(ANCHOR_BL, 24, 14, "Klik ikon untuk mengatur perangkat atau sistem.", GREY);
+    group("Perangkat", 24, hardware, 2, 0);
+    group("Personalisasi dan sistem", 196, system_items, 3, 2);
+    gui_panel(ANCHOR_FILL_H, 24, 366, 24, 1, LINE);
+    gui_text(ANCHOR_BL, 24, 24, "VIBRION OS   /   0.3-alfa", GREY);
+    gui_text(ANCHOR_BR, 24, 24, live ? "Sesi langsung" : "Sistem terpasang", GREY);
 }
 
 // ---------------------------------------------------------------- Screen
@@ -441,11 +443,11 @@ static void cmd_credits(void) {
     if (credits_win == -1) return;
     gui_set_context(credits_win);
     gui_textarea_set(0,
-        "VIBRION OS 0.2-alfa\n"
-        "Turunan Third-Millennium OS karya Alberto Sanfelice (thornmind.it).\n\n"
-        "Andrea Simonetti menyumbangkan SplitMix32 dan usulan nama sistem asal.\n\n"
+        "VIBRION OS 0.3-alfa\n\n"
+        "Kode sistem asal oleh Alberto Sanfelice (thornmind.it).\n\n"
+        "SplitMix32 oleh Andrea Simonetti.\n\n"
         "Tiny C Compiler karya Fabrice Bellard.\n"
-        "Foto Carina oleh NASA, ESA, CSA dan STScI.");
+        "Sumber aset tercantum dalam dokumentasi.");
     gui_set_context(main_win);
 }
 static void cmd_credits_close(void) { gui_close_window(credits_win); credits_win = -1; }
@@ -468,7 +470,7 @@ static void row(int y, const char* label, const char* value) {
 static void page_about(void) {
     header("about.svg", "Tentang");
     char v[96], n[16];
-    row(70, "Sistem", "VIBRION OS 0.2-alfa, i686");
+    row(70, "Sistem", "VIBRION OS 0.3-alfa, i686");
     row(92, "Penulis asal", "Alberto Sanfelice");
     row(114, "Komputer", computer);
     sys_info_t s;

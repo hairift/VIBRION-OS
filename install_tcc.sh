@@ -34,6 +34,7 @@ mkd /system/src/libc/antem_libc
 mkd /system/src/libc/antem_libc/sys
 for f in antem_libc/*.c antem_libc/*.h; do e2cp "$f" "$IMG:/system/src/libc/antem_libc/$(basename "$f")"; done
 for f in antem_libc/sys/*.h; do e2cp "$f" "$IMG:/system/src/libc/antem_libc/sys/$(basename "$f")"; done
+e2cp aksara.h "$IMG:/system/src/libc/aksara.h"
 e2cp gfx.c "$IMG:/system/src/libc/gfx.c"
 e2cp gfx.h "$IMG:/system/src/libc/gfx.h"
 test -s src_system/libc_build.sh

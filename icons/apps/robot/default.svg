@@ -1,4 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<rect x="2" y="2" width="96" height="96" rx="23" fill="#15476d"/>
-<rect x="18" y="30" width="64" height="44" rx="15" fill="#80f4ff"/><circle cx="36" cy="51" r="7" fill="#102338"/><circle cx="64" cy="51" r="7" fill="#102338"/><rect x="47" y="18" width="6" height="16" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+  <linearGradient id="lapis" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#6BEDDB"/>
+  <stop offset="1" stop-color="#1EA5A2"/>
+  </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#lapis)"/>
+  <path fill="none" stroke="#15373D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M32 20 V13"/>
+  <circle fill="#FFF4B6" cx="32" cy="12" r="4"/>
+  <rect fill="#075B59" x="8" y="28" width="48" height="13" rx="5"/>
+  <rect fill="#FFFFFF" x="13" y="19" width="38" height="31" rx="10"/>
+  <rect fill="#15373D" x="17" y="24" width="30" height="17" rx="7"/>
+  <circle fill="#53D5AD" cx="25" cy="32" r="3"/>
+  <circle fill="#53D5AD" cx="39" cy="32" r="3"/>
+  <rect fill="#075B59" x="27" y="44" width="10" height="3" rx="1"/>
 </svg>

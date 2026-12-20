@@ -1,28 +1,15 @@
-# Galeri rujukan pahlawan super
+# Identitas visual Sayap
 
-Tautan ini mengarah ke situs pihak ketiga. Koleksi ini mencakup tokoh dan tim yang disebut dalam rancangan awal, serta beberapa tim tambahan. Izin untuk menyertakan ilustrasi tersebut dalam distribusi publik belum terverifikasi.
+Logo [Sayap](../icons/vibrion.svg) memakai dua bidang terlipat yang membentuk huruf V. Sayap kiri yang lebih pendek dan sayap kanan yang terangkat memberi arah pada siluet, bahkan ketika tampil kecil di dok. Warna hijau laut tua membedakan tepi luar dari bidang mint.
 
-- [Iron Man](https://wallpaperswide.com/iron_man_minimal-wallpapers.html)
-- [Spider-Man](https://wallpaperswide.com/spiderman-wallpapers.html)
-- [Avengers](https://wallpaperswide.com/the_avengers-wallpapers.html)
-- [Fantastic Four](https://wallpaperswide.com/the_fantastic_four_first_steps_superheroes_2-wallpapers.html)
-- [Inhumans](https://wall.alphacoders.com/big.php?i=854667)
-- [Illuminati](https://www.wallpaperflare.com/marvel-illuminati-group-portrait-with-yellow-car-and-captain-britain-shield-wallpaper-jhjce)
-- [Black Bolt](https://wall.alphacoders.com/big.php?i=539425)
-- [Guardians of the Galaxy](https://wallpaperswide.com/guardians_of_the_galaxy_3-wallpapers.html)
-- [Thunderbolts Marvel](https://wallpaperswide.com/marvels_thunderbolts_2024_superhero_movie-wallpapers.html)
-- [X-Men](https://wallpaperswide.com/x_men_days_of_future_past_mystique-wallpapers.html)
-- [Defenders Marvel](https://wall.alphacoders.com/big.php?i=1149282)
-- [Eternals Marvel](https://wall.alphacoders.com/big.php?i=1204115)
-- [Midnight Suns](https://wall.alphacoders.com/big.php?i=1300402)
-- [Young Avengers](https://wall.alphacoders.com/big.php?i=589507)
-- [New Mutants](https://wall.alphacoders.com/big.php?i=1209666)
-- [X-Force](https://wall.alphacoders.com/big.php?i=478141)
-- [Agents of S.H.I.E.L.D.](https://wall.alphacoders.com/big.php?i=600095)
-- [Sinister Six](https://wall.alphacoders.com/big.php?i=867548)
+## Latar Kabut
 
-## Menambah latar pribadi
+Foto hutan berkabut di Oregon karya [Cristofer Maximilian](https://unsplash.com/photos/foggy-icy-green-pine-trees-scenery-BO14MMJLMIk) digunakan berdasarkan [Lisensi Unsplash](https://unsplash.com/license). Berkas JPEG disimpan dalam format berurutan agar dapat dibaca pengurai gambar sistem. Ruang terang di atas pepohonan menjaga kontras bilah menu.
 
-Simpan gambar yang boleh Anda gunakan sebagai JPEG RGB biasa di folder `wallpapers`. Gunakan nama singkat tanpa spasi dengan akhiran `.jpg`. Bangun ulang ISO, lalu buka pengaturan tampilan dan pilih gambar. Periksa ruang kosong pada citra ext2 sebelum menambah banyak gambar. Hindari memasukkan berkas untuk penggunaan pribadi ke komit publik.
+## Tipografi
 
-Latar bawaan [Tebing Kosmis di Nebula Carina](https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/) berasal dari NASA, ESA, CSA, dan STScI. Foto Webb tersebut dikonversi ke JPEG agar bisa dibaca oleh dekoder sistem.
+Antarmuka memakai [Lato](../huruf/LISENSI-lato.txt) dan terminal memakai [Liberation Mono](../huruf/LISENSI-liberation.txt). Tabel piksel dalam `aksara.h` dihasilkan dari font di Debian. Kompilasi biasa memakai tabel yang sudah tersedia. Untuk membuatnya kembali, pasang `fonts-lato`, `fonts-liberation` dan `python3-pil` kemudian jalankan `python3 huruf/buat.py`. Periksa kembali lebar teks setelah mengganti font.
+
+## Penyesuaian
+
+Pada i686, masukkan berkas JPEG RGB nonprogresif yang boleh dibagikan ke direktori `wallpapers`. Gunakan nama pendek tanpa spasi dan ekstensi `.jpg`. Setelah membangun ISO, buka Pengaturan dan pilih Latar. Versi 64-bit menyertakan Kabut saat kompilasi.

@@ -1545,108 +1545,54 @@ void draw_string(const char *str, int x, int y, uint32_t color, int scale) {
     }
 }
 
-// Calcola la larghezza totale (Ora il font è nativamente perfetto, niente scaling)
-int get_prop_string_width(const char* str) {
-    int width = 0;
-    while (*str != '\0') {
-        unsigned char uc = (unsigned char)*str;
-        if (FONT_HAS(uc)) {
-            if (uc == ' ') width += 5; // Spazio largo 5px
-            else width += font_prop[uc].width + 1; // 1px di respiro naturale
-        } else width += 8; 
-        str++;
+// Font Sayap memakai cakupan 8 bit per piksel agar tepi huruf halus.
+#include "aksara.h"
+
+void gambar_mono(const char *teks, int x, int y, uint32_t warna) {
+    while (*teks) {
+        const unsigned char *bentuk = tetap[(uint8_t)*teks++];
+        for (int i = 0; i < 112; i++)
+            if (bentuk[i]) blend_pixel(x+i%8, y+i/8, warna, bentuk[i]);
+        x += 8;
     }
-    return width;
 }
 
-// Stampa la stringa in Alta Risoluzione (16px di altezza)
-void draw_prop_string(const char *str, int x, int y, uint32_t color) {
-    int cursor_x = x;
-    
-    while (*str != '\0') {
-        unsigned char uc = (unsigned char)*str;
-        
-        if (!FONT_HAS(uc)) {
-            draw_char(*str, cursor_x, y, color, 1);
-            cursor_x += 8;
-        } 
-        else if (uc == ' ') {
-            cursor_x += 5; // Spazio vuoto
-        }
-        else {
-            uint8_t width = font_prop[uc].width;
-            if (width > 0) {
-                // IL CICLO ORA LEGGE 16 RIGHE DI ALTEZZA
-                for (int row = 0; row < 16; row++) {
-                    uint8_t glyph_row = font_prop[uc].glyph[row];
-                    if (glyph_row == 0) continue;
-                    
-                    for (int col = 0; col < width; col++) {
-                        
-                        if (glyph_row & (1 << (7 - col))) {
-                            draw_pixel(cursor_x + col, y + row, color);
-                        }
-                    }
-                }
+static int rentang_teks(const char *teks, int kuat) {
+    int lebar = 0;
+    while (*teks) {
+        unsigned char kode = *teks++;
+        lebar += (kode == ' ' ? 4 : lebar_aksara[kode] + 1) + kuat;
+    }
+    return lebar;
+}
+
+static void gambar_teks(const char *teks, int x, int y, uint32_t warna, int kuat,
+                        int kiri, int atas, int kanan, int bawah) {
+    while (*teks && x < kanan) {
+        unsigned char kode = *teks++;
+        const unsigned char *bentuk = kuat ? tebal[kode] : aksara[kode];
+        int lebar = kode == ' ' ? 4 : lebar_aksara[kode] + 1;
+        for (int b = 0; b < 16; ++b) {
+            if (y+b < atas || y+b >= bawah) continue;
+            for (int a = 0; a < 8 && a < lebar+kuat; ++a) {
+                int nilai = bentuk[8*b+a];
+                if (nilai && x+a >= kiri && x+a < kanan)
+                    blend_pixel(x+a, y+b, warna, nilai);
             }
-            cursor_x += width + 1; // Avanziamo per la prossima lettera
         }
-        str++;
+        x += lebar+kuat;
     }
 }
 
-
-// Calcola la larghezza della stringa in modalità GRASSETTO
-int get_prop_string_width_bold(const char* str) {
-    int width = 0;
-    while (*str != '\0') {
-        unsigned char uc = (unsigned char)*str;
-        if (FONT_HAS(uc)) {
-            if (uc == ' ') width += 6; // Spazio più largo (6px)
-            else width += font_prop[uc].width + 2; // +1 di respiro, +1 di ingombro grassetto
-        } else width += 9; 
-        str++;
-    }
-    return width;
+int get_prop_string_width(const char *s) { return rentang_teks(s,0); }
+int get_prop_string_width_bold(const char *s) { return rentang_teks(s,1); }
+void draw_prop_string(const char *s,int x,int y,uint32_t warna) {
+    gambar_teks(s,x,y,warna,0,-65536,-65536,65536,65536);
+}
+void draw_prop_string_bold(const char *s,int x,int y,uint32_t warna) {
+    gambar_teks(s,x,y,warna,1,-65536,-65536,65536,65536);
 }
 
-// Stampa la stringa in Alta Risoluzione GRASSETTO (Synthetic Bold)
-void draw_prop_string_bold(const char *str, int x, int y, uint32_t color) {
-    int cursor_x = x;
-    
-    while (*str != '\0') {
-        unsigned char uc = (unsigned char)*str;
-        
-        if (!FONT_HAS(uc)) {
-            draw_char(*str, cursor_x, y, color, 1);
-            draw_char(*str, cursor_x + 1, y, color, 1); // Sovrascrittura per grassetto finto
-            cursor_x += 9;
-        } 
-        else if (uc == ' ') {
-            cursor_x += 6; // Spazio vuoto allargato
-        }
-        else {
-            uint8_t width = font_prop[uc].width;
-            if (width > 0) {
-                for (int row = 0; row < 16; row++) {
-                    uint8_t glyph_row = font_prop[uc].glyph[row];
-                    if (glyph_row == 0) continue;
-                    
-                    for (int col = 0; col < width; col++) {
-                        if (glyph_row & (1 << (7 - col))) {
-                            draw_pixel(cursor_x + col, y + row, color);
-                            draw_pixel(cursor_x + col + 1, y + row, color); // BOLD
-                        }
-                    }
-                }
-            }
-            cursor_x += width + 2; // Avanziamo tenendo conto dell'ispessimento
-        }
-        str++;
-    }
-}
-
-// ----------------------------------------------------------------------------
 // Ombra morbida del testo.
 // Costruisce prima una maschera (prendendo il massimo, non sommando), poi
 // miscela UNA sola volta per pixel: cosi' l'opacita' non si accumula sui
@@ -1716,50 +1662,10 @@ void draw_prop_string_bold_shadow(const char *str, int x, int y, int dy, uint32_
 }
 
 // Stampa la stringa tagliandola perfettamente dentro un rettangolo (Clipping) - realizzata per le textbox
-void draw_prop_string_clipped(const char *str, int x, int y, uint32_t color, int cx, int cy, int cw, int ch) {
-    int cursor_x = x;
-    int c_end_x = cx + cw;
-    int c_end_y = cy + ch;
-    
-    while (*str != '\0') {
-        unsigned char uc = (unsigned char)*str;
-        
-        if (!FONT_HAS(uc)) {
-            cursor_x += 8; // Ignoriamo i caratteri speciali estesi nel clipping per ora
-        } 
-        else if (uc == ' ') {
-            cursor_x += 5; // Spazio vuoto
-        }
-        else {
-            uint8_t width = font_prop[uc].width;
-            if (width > 0) {
-                for (int row = 0; row < 16; row++) {
-                    uint8_t glyph_row = font_prop[uc].glyph[row];
-                    if (glyph_row == 0) continue;
-                    
-                    for (int col = 0; col < width; col++) {
-                        if (glyph_row & (1 << (7 - col))) {
-                            int px = cursor_x + col;
-                            int py = y + row;
-                            
-                            // ==========================================
-                            // LA MAGIA DEL CLIPPING PIXEL-PERFECT
-                            // ==========================================
-                            if (px >= cx && px < c_end_x && py >= cy && py < c_end_y) {
-                                draw_pixel(px, py, color);
-                            }
-                        }
-                    }
-                }
-            }
-            cursor_x += width + 1; // Avanziamo
-        }
-        str++;
-    }
+void draw_prop_string_clipped(const char *s,int x,int y,uint32_t warna,int cx,int cy,int cw,int ch) {
+    gambar_teks(s,x,y,warna,0,cx,cy,cx+cw,cy+ch);
 }
 
-
-// ==============================================================================
 // ASSET GRAFICI UI PERSONALIZZATI (Risoluzione 16x16 Pixel-Perfect)
 // ==============================================================================
 

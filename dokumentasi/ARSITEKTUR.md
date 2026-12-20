@@ -18,7 +18,7 @@ Untuk perintah terminal, buat berkas C di `commands` dan manual di `man` dengan 
 
 GRUB menyiapkan layar RGB 1024 × 768. Modul `grafis.c` memetakan memori video mulai dari alamat virtual 2 GiB dengan akses khusus kernel. Setiap baris mengikuti jarak antarbaris yang diberikan GRUB. Konsol menyimpan 80 kolom dan 25 baris di RAM. Saat menunggu masukan, konsol menggambar ulang sel yang berubah dan posisi kursor lama serta baru.
 
-Skrip kompilasi mengambil tabel huruf dari `gfx.c` dan mengemas piksel latar Carina dalam berkas kernel. Pustaka Pillow digunakan untuk membangun dan menguji citra. Pengandar PS/2 menerima gerakan serta tombol kiri melalui IRQ 12. Dok memilih satu tampilan aktif. Terminal, Berkas dan Catatan berjalan di dalam kernel. Aplikasi grafis EDXI masih membutuhkan layanan jendela tersendiri.
+Skrip kompilasi mengambil tabel huruf dari `aksara.h` dan mengemas piksel latar Kabut dalam berkas kernel. Pustaka Pillow digunakan untuk membangun dan menguji citra. Pengandar PS/2 menerima gerakan serta tombol kiri melalui IRQ 12. Dok memilih satu tampilan aktif. Terminal, Berkas dan Catatan berjalan di dalam kernel. Aplikasi grafis EDXI masih membutuhkan layanan jendela tersendiri.
 
 ## Batas portabilitas
 

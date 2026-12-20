@@ -904,7 +904,7 @@ int load_bootscreen_logo() {
         int x0, y0, x1, y1;
         if (!svg_square(text, sq, probe, top) || !svg_box(sq, probe, &x0, &y0, &x1, &y1)) goto done;
         kfree(sq);
-        int want = fb_height * 30 / 100;
+        int want = fb_height * 16 / 100;
         int n = probe * want / (y1 - y0 + 1);
         if (n < 64) n = 64;
         if (n > 2048) n = 2048;

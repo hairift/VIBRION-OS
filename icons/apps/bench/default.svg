@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<rect x="2" y="2" width="96" height="96" rx="23" fill="#1a668a"/>
-<path d="M22 72 V51 H35 V72 Z M43 72 V37 H56 V72 Z M64 72 V23 H77 V72 Z" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+  <linearGradient id="lapis" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#325668"/>
+  <stop offset="1" stop-color="#162F3A"/>
+  </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#lapis)"/>
+  <rect fill="#53D5AD" x="13" y="36" width="9" height="13" rx="2"/>
+  <rect fill="#F5FCFF" x="27" y="26" width="9" height="23" rx="2"/>
+  <rect fill="#FFBE48" x="41" y="14" width="9" height="35" rx="2"/>
 </svg>

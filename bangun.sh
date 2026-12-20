@@ -6,7 +6,7 @@ asal=$PWD
 ruang=$(mktemp -d)
 trap 'rm -rf "$ruang"' EXIT
 cp -r *.c *.h *.S *.ld *.sh makefile header*.bin sea.json profile \
-    am-tcc antem_libc commands config src_system drivers icons man media wallpapers "$ruang/"
+    am-tcc antem_libc commands config src_system drivers icons man media huruf wallpapers "$ruang/"
 cd "$ruang"
 chmod +x *.sh
 mkdir alat
@@ -36,7 +36,7 @@ periksa_isi /system/de.edxi de.edxi
 periksa_isi /system/sys_apps/commands/tcc.edxi tcc_out/tcc.edxi
 periksa_isi /boot/myos.bin myos.bin
 periksa_isi /system/icons/vibrion.svg icons/vibrion.svg
-periksa_isi /system/wallpapers/carina.jpg wallpapers/carina.jpg
+periksa_isi /system/wallpapers/kabut.jpg wallpapers/kabut.jpg
 periksa_isi /system/media/startup.wav media/startup.wav
 for halaman in man/*; do
     grep -qx NAMA "$halaman"

@@ -1499,6 +1499,25 @@ static void gs_draw_text(gs_win_t* g, int e, int ox, int oy, int canvas_w) {
     else      draw_prop_string(s, x, y, el->c1);
 }
 
+// Panel polos dengan kontur tipis. Sudut tetap berada di dalam area interaksi.
+static void bingkai(int x, int y, int w, int h, int radius, uint32_t isi, uint32_t garis) {
+    if (w < 3 || h < 3) return;
+    if (2 * radius > h) radius = h / 2;
+    if (2 * radius > w) radius = w / 2;
+    for (int i = 0; i < h; ++i) {
+        int jarak = i < h - 1 - i ? i : h - 1 - i;
+        int tepi = 0;
+        if (jarak < radius) {
+            int dy = radius - jarak;
+            while ((radius-tepi)*(radius-tepi) + dy*dy > radius*radius) ++tepi;
+        }
+        int lebar = w - 2*tepi;
+        if (lebar <= 0) continue;
+        draw_rect(x+tepi, y+i, lebar, 1, garis);
+        if (jarak && lebar > 2) draw_rect(x+tepi+1, y+i, lebar-2, 1, isi);
+    }
+}
+
 static void gs_render_el(int win) {
     gs_win_t* g = &gs_win[win];
     int canvas_w = g->w - 2;
@@ -1523,13 +1542,7 @@ static void gs_render_el(int win) {
     int dd = gs_dd_aperta(g);                  // la tendina aperta, -1 nessuna
     if (dd >= 0) is_clicking = 0;              // il mouse e' suo: niente si preme
 
-    // A. SFONDO CENTRALE PINSTRIPE (righe da 2 pixel)
-    draw_rect(0, 0, canvas_w, canvas_h, 0xFFFFFFFF);
-    for (int ly = 2; ly < canvas_h; ly += 4) {
-        int h = 2;
-        if (ly + h > canvas_h) h = canvas_h - ly;
-        draw_rect(0, ly, canvas_w, h, 0xFFE8E8E8);
-    }
+    draw_rect(0, 0, canvas_w, canvas_h, 0xFFF5F8F6);
 
     for (int e = 0; e < g->count; e++) {
         gui_el_t* el = &g->el[e];
@@ -1557,77 +1570,37 @@ static void gs_render_el(int win) {
             focused = 0;
         }
 
-        if (el->type == 1) { // 1 = Pannello Satinato Dinamico
-            uint32_t p_br = (el->c1 >> 16) & 0xFF;
-            uint32_t p_bg = (el->c1 >> 8) & 0xFF;
-            uint32_t p_bb = el->c1 & 0xFF;
-            int p_sx = ex; if (p_sx < 0) p_sx = 0;
-            int p_sy = ey; if (p_sy < 0) p_sy = 0;
-            int p_ex = ex + el->w; if (p_ex > canvas_w) p_ex = canvas_w;
-            int p_ey = ey + el->h; if (p_ey > canvas_h) p_ey = canvas_h;
-            for (int py = p_sy; py < p_ey; py++) {
-                uint32_t* row_ptr = &backbuffer[py * fb_width];
-                for (int px = p_sx; px < p_ex; px++) {
-                    uint32_t rel_x = px - ex;
-                    uint32_t rel_y = py - ey;
-                    uint32_t n = rel_x + (rel_y * 57325);
-                    n = (n << 13) ^ n;
-                    uint32_t nn = (n * (n * n * 15731 + 789221) + 1376312589);
-                    int shift = ((nn % 7) - 3) * 6;     // escursione di +/- 18
-                    int mod_r = p_br + shift, mod_g = p_bg + shift, mod_b = p_bb + shift;
-                    if (mod_r < 0) mod_r = 0; else if (mod_r > 255) mod_r = 255;
-                    if (mod_g < 0) mod_g = 0; else if (mod_g > 255) mod_g = 255;
-                    if (mod_b < 0) mod_b = 0; else if (mod_b > 255) mod_b = 255;
-                    row_ptr[px] = 0xFF000000 | (mod_r << 16) | (mod_g << 8) | mod_b;
-                }
-            }
+        if (el->type == 1) {
+            draw_rect(ex, ey, el->w, el->h, el->c1);
         }
-        else if (el->type == 2) { // 2 = Bottone 3D
-            int is_pressed = (is_clicking && mouse_x >= ex && mouse_x <= ex + el->w &&
-                              mouse_y >= ey && mouse_y <= ey + el->h);
-            uint32_t light  = 0xFFFFFFFF;
-            uint32_t shadow = 0xFF575757;
-
-            // BUTTON_DEFAULT (0) = colore del tema. Qualunque altro valore e'
-            // una scelta dell'app: velo, bordo e stato premuto si ricavano da li'.
-            uint32_t body, veil, rim, body_pressed;
-            if (el->c1 == BUTTON_DEFAULT) {
-                body         = active_theme.button_body;
-                body_pressed = active_theme.button_body_pressed;
-                veil         = active_theme.button_veil;
-                rim          = active_theme.button_rim;
-            } else {
-                body         = el->c1;
-                body_pressed = gfx_derive_pressed(body);
-                veil         = gfx_derive_veil(body);
-                rim          = gfx_derive_rim(body);
+        else if (el->type == 2) {
+            int di_atas = !spento && mouse_x >= ex && mouse_x < ex + el->w &&
+                          mouse_y >= ey && mouse_y < ey + el->h;
+            int ditekan = di_atas && is_clicking;
+            int utama = el->c1 == BUTTON_DEFAULT;
+            int netral = el->c1 == 0xFFE8E8E8;
+            uint32_t isi = utama ? 0xFF08746B : netral ? 0xFFFFFFFF : el->c1;
+            uint32_t teks = utama ? 0xFFFFFFFF : el->c2 == 0xFF000000 ? 0xFF102E32 : el->c2;
+            uint32_t garis = utama ? 0xFF075B59 : 0xFFC5D4D0;
+            if (di_atas) {
+                garis = 0xFF08746B;
+                if (utama) isi = 0xFF06675F;
+                if (netral) isi = 0xFFE7F4F0;
             }
-            uint32_t btn_bg = body;
-            if (is_pressed) {
-                // draw_button() rialza il corpo di 4/3 quando il light non e'
-                // bianco: pre-scuriamo di 3/4 per ottenere il colore voluto.
-                btn_bg = 0xFF000000
-                    | ((((body_pressed >> 16) & 0xFF) * 3 / 4) << 16)
-                    | ((((body_pressed >>  8) & 0xFF) * 3 / 4) <<  8)
-                    |  ((  body_pressed        & 0xFF) * 3 / 4);
-                light = 0xFFC0C0C0;
-            }
-            gfx_style_aqua(veil, rim);
-            draw_button(ex, ey, el->w, el->h, btn_bg, light, shadow);
-            draw_button_rays(ex, ey, el->w, el->h, RAYS_AUTO, is_pressed ? 55 : 70, active_theme.button_rays);
-            gfx_style_reset();
-
-            int text_width_px = get_prop_string_width_bold(el->text);
-            int text_x = ex + (el->w / 2) - (text_width_px / 2);
-            int text_y = ey + (el->h / 2) - 10;   // alzato di 2px
-            draw_prop_string_bold_shadow(el->text, text_x, text_y, 3, 0xFF000000, 24);
-            draw_prop_string_bold(el->text, text_x, text_y, el->c2);
+            if (ditekan) isi = utama ? 0xFF054D49 : gfx_derive_pressed(isi);
+            bingkai(ex, ey, el->w, el->h, 6, isi, garis);
+            int lebar = get_prop_string_width_bold(el->text);
+            int y = ey + (el->h - 16) / 2 + ditekan;
+            if (lebar <= el->w - 4)
+                draw_prop_string_bold(el->text, ex + (el->w - lebar) / 2, y, teks);
+            else
+                draw_prop_string_clipped(el->text, ex+3, y, teks, ex+2, ey, el->w-4, el->h);
         }
         else if ((el->type & 0xFF) == 3) { // 3 = free text (0x0400 = bold); never over a control
             gs_draw_text(g, e, app_x, app_y, canvas_w);
         }
         else if (el->type == 4) { // 4 = Campo di testo a riga singola
-            draw_textfield(ex, ey, el->w, el->h, el->c1);
+            bingkai(ex, ey, el->w, el->h, 5, el->c1, focused ? 0xFF08746B : 0xFFB7CCC5);
 
             // 1. La larghezza del testo fino al cursore
             int cursor_offset = 0;
@@ -1660,7 +1633,7 @@ static void gs_render_el(int win) {
             }
         }
         else if (el->type == 6) { // 6 = AREA DI TESTO MULTILINEA
-            draw_textfield(ex, ey, el->w, el->h, el->c1);
+            bingkai(ex, ey, el->w, el->h, 3, el->c1, focused ? 0xFF08746B : 0xFFB7CCC5);
             int ti = el->c2 & 0xFF;
             if (ti < TA_MAX && g->ta[ti].buf) {
                 gs_ta_t* ta = &g->ta[ti];
@@ -1769,7 +1742,7 @@ static void gs_render_el(int win) {
             }
         }
         else if (el->type == 7) { // 7 = DISPLAY DI VETRO
-            draw_glass_display(ex, ey, el->w, el->h, el->c1);
+            bingkai(ex, ey, el->w, el->h, 8, el->c1, el->c1);
             // Cifre ingrandite se il display e' abbastanza alto, allineate a
             // destra come su ogni calcolatrice, centrate in verticale
             int sc = (el->h >= 48) ? 2 : 1;
@@ -1781,15 +1754,20 @@ static void gs_render_el(int win) {
             int tx = ex + el->w - 12 - tw;
             if (tx < ex + 8) tx = ex + 8;
             int ty = ey + (el->h - 16 * sc) / 2;
-            draw_prop_string_bold_scaled(el->text, tx + 1, ty + 1, 0xFF000000, sc, 90);  // ombra
             draw_prop_string_bold_scaled(el->text, tx, ty, el->c2, sc, 255);
         }
-        else if (el->type == 8) { // 8 = BARRA DI AVANZAMENTO ARCOBALENO
-            draw_rainbow_progress(ex, ey, el->w, el->h, el->c1, el->c2);
+        else if (el->type == 8) {
+            uint32_t nilai = el->c1, batas = el->c2;
+            if (nilai > batas) nilai = batas;
+            // Skala turun terlebih dahulu agar perkalian tetap muat di i686.
+            while (batas > 65535u) { nilai >>= 1; batas >>= 1; }
+            int lebar = batas ? nilai * el->w / batas : 0;
+            bingkai(ex, ey, el->w, el->h, 6, 0xFFE0EAE7, 0xFFD4E2DE);
+            if (lebar > 2) bingkai(ex, ey, lebar, el->h, 6, 0xFF83DBC1, 0xFF65C7AC);
             if (el->text[0] && el->h >= 18) {
                 int tw = get_prop_string_width_bold(el->text);
-                draw_prop_string_bold_halo(el->text, ex + (el->w - tw) / 2,
-                                           ey + (el->h - 16) / 2, 0xFF101418);
+                draw_prop_string_bold(el->text, ex + (el->w - tw) / 2,
+                                      ey + (el->h - 16) / 2, 0xFF102E32);
             }
         }
         else if (el->type == 9 || el->type == 10) { // 9 CASELLA, 10 SCELTA (radio)
@@ -1797,9 +1775,18 @@ static void gs_render_el(int win) {
             int pr = (is_clicking && mouse_x >= ex && mouse_x <= ex + el->w &&
                       mouse_y >= ey && mouse_y <= ey + el->h);
             int by = ey + (el->h - 16) / 2;
-            if (el->type == 9) draw_checkbox(ex, by, 16, el->c1 != 0, pr);
-            else               draw_radio(ex, by, 16, el->c1 != 0, pr);
-            draw_prop_string(el->text, ex + 22, ey + (el->h - 16) / 2, 0xFF000000);
+            uint32_t aksen = pr ? 0xFF054D49 : 0xFF08746B;
+            if (el->type == 9) {
+                bingkai(ex, by, 16, 16, 3, el->c1 ? aksen : 0xFFFFFFFF, el->c1 || pr ? aksen : 0xFF75948D);
+                if (el->c1) {
+                    for (int i = 0; i < 4; ++i) draw_rect(ex+3+i, by+7+i, 2, 2, 0xFFFFFFFF);
+                    for (int i = 0; i < 7; ++i) draw_rect(ex+6+i, by+10-i, 2, 2, 0xFFFFFFFF);
+                }
+            } else {
+                fill_circle_aa(ex+8, by+8, 7, el->c1 || pr ? aksen : 0xFF75948D);
+                fill_circle_aa(ex+8, by+8, el->c1 ? 3 : 6, 0xFFFFFFFF);
+            }
+            draw_prop_string(el->text, ex + 22, ey + (el->h - 16) / 2, 0xFF102E32);
         }
         else if (el->type == 11) { // 11 = MENU A TENDINA: qui solo il pulsante
             // Il testo e' l'elenco delle voci separate da '\n'; c1 la scelta
@@ -1814,10 +1801,13 @@ static void gs_render_el(int win) {
             t[k] = '\0';
             int pr = (e == dd) || (is_clicking && mouse_x >= ex && mouse_x <= ex + el->w &&
                                    mouse_y >= ey && mouse_y <= ey + el->h);
-            draw_popup_button(ex, ey, el->w, el->h, t, pr);
+            bingkai(ex, ey, el->w, el->h, 5, pr ? 0xFFE1F3EB : 0xFFFFFFFF, 0xFFB7CCC5);
+            draw_prop_string_clipped(t, ex + 8, ey + (el->h-16)/2, 0xFF102E32, ex+4, ey, el->w-24, el->h);
+            for (int i=0; i<4; ++i)
+                draw_rect(ex+el->w-17+i, ey+el->h/2-1+i, 7-2*i, 1, 0xFF075B59);
         }
         else if (el->type == 12) { // 12 = ELENCO CON SELEZIONE
-            draw_textfield(ex, ey, el->w, el->h, 0xFFFFFFFF);
+            bingkai(ex, ey, el->w, el->h, 3, 0xFFFFFFFF, focused ? 0xFF08746B : 0xFFCBDAD6);
             gs_lb_t* lb = gs_lb(win, (int)el->c2);
             if (lb) {
                 int vis = lb_visible(el);
@@ -1840,25 +1830,12 @@ static void gs_render_el(int win) {
                     int ry = top + r * LB_ROW;
                     int rh = LB_ROW;
                     if (ry + rh > bot) rh = bot - ry;
-                    uint32_t ink = 0xFF000000;
+                    uint32_t ink = 0xFF102E32;
                     if (item == lb->sel) {
-                        if (focused) {
-                            // Con il fuoco nel colore dei menu, piu' chiaro in cima
-                            for (int k = 0; k < rh; k++) {
-                                int a = 256 - k * 256 / LB_ROW;
-                                uint32_t c1 = active_theme.menu_hover_lines, c2 = active_theme.menu_hover_bg;
-                                uint32_t c = 0xFF000000
-                                    | (((((c1 >> 16) & 0xFF) * a + ((c2 >> 16) & 0xFF) * (256 - a)) >> 8) << 16)
-                                    | (((((c1 >> 8) & 0xFF) * a + ((c2 >> 8) & 0xFF) * (256 - a)) >> 8) << 8)
-                                    | ((((c1 & 0xFF) * a + (c2 & 0xFF) * (256 - a)) >> 8));
-                                draw_rect(ex + 2, ry + k, iw, 1, c);
-                            }
-                            ink = 0xFFFFFFFF;
-                        } else {
-                            draw_rect(ex + 2, ry, iw, rh, 0xFFD4D4D4);   // senza fuoco: grigio
-                        }
+                        draw_rect(ex+2, ry, iw, rh, focused ? 0xFF08746B : 0xFFCDEAE2);
+                        if (focused) ink = 0xFFFFFFFF;
                     } else {
-                        draw_rect(ex + 2, ry, iw, rh, (item % 2) ? 0xFFEDF3FE : 0xFFFFFFFF);
+                        draw_rect(ex+2, ry, iw, rh, (item % 2) ? 0xFFF5F8F6 : 0xFFFFFFFF);
                     }
                     if (item < lb->n && *p) {
                         char t[128];

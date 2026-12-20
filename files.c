@@ -722,7 +722,7 @@ static void draw_grid(void) {
     gfx_clip_reset();
 
     draw_rect(0, 0, gw, gh, 0xFFFFFFFF);
-    draw_textfield(0, 0, gw, gh, 0xFFFFFFFF);
+    draw_rect(0, 0, gw, 1, 0xFFD7E3DE);
     int vw = gw - 4 - SB_W;
     gfx_clip_set(2, 2, vw, gh - 4);
     for (int i = 0; i < n_items; i++) {
@@ -731,16 +731,15 @@ static void draw_grid(void) {
         item_t* it = &items[i];
         if (!it->shown[0]) make_shown(it);
         int ix = x + (CELL_W - ICON) / 2;
-        if (it->sel) fill_round(ix - 6, y + 4, ICON + 12, ICON + 8, 7, 0xFF8C96A3, 70);
-        else if (i == hover) fill_round(ix - 6, y + 4, ICON + 12, ICON + 8, 7, 0xFF8C96A3, 30);
+        if (it->sel) fill_round(ix - 6, y + 4, ICON + 12, ICON + 8, 7, 0xFF53D5AD, 86);
+        else if (i == hover) fill_round(ix - 6, y + 4, ICON + 12, ICON + 8, 7, 0xFF53D5AD, 36);
         icon_t* ic = it->kind == K_PROGRAM && has_ext(it->target, ".edxi") ? program_icon(it->target) : &kind_icons[it->kind];
         draw_icon(ic, ix, y + 8, is_cut(i));
         if (it->link) draw_badge(ix + ICON - BADGE + 2, y + 8 + ICON - BADGE + 2, is_cut(i));
         int tw = get_prop_string_width(it->shown);
         int tx = x + (CELL_W - tw) / 2, ty = y + ICON + 16;
         if (it->sel) {
-            // the name in a blue pill, as the menus' highlight
-            fill_round(tx - 6, ty - 2, tw + 12, 20, 9, active_theme.menu_hover_bg, 255);
+            fill_round(tx - 6, ty - 2, tw + 12, 20, 5, 0xFF08746B, 255);
             draw_prop_string(it->shown, tx, ty, 0xFFFFFFFF);
         } else {
             draw_prop_string(it->shown, tx, ty, is_cut(i) ? 0xFF8A8F96 : 0xFF101418);
@@ -758,7 +757,7 @@ static void draw_grid(void) {
         for (int py = y0; py <= y1; py++)
             for (int px = x0; px <= x1; px++) {
                 int edge = py == y0 || py == y1 || px == x0 || px == x1;
-                blend_pixel(2 + px, 2 + py, edge ? 0xFF3A78D0 : 0xFF8DB8F0, edge ? 200 : 70);
+                blend_pixel(2 + px, 2 + py, edge ? 0xFF08746B : 0xFF53D5AD, edge ? 200 : 70);
             }
     }
     gfx_clip_reset();

@@ -41,10 +41,12 @@ FINE
 cat > "$T/grub.cfg" <<'FINE'
 set timeout=3
 set timeout_style=menu
+set menu_color_normal=light-gray/black
+set menu_color_highlight=black/light-cyan
 set default=0
 insmod all_video
 set gfxpayload=1024x600x32,1024x768x32,auto
-menuentry "VIBRION OS" {
+menuentry "VIBRION OS 0.3  |  Sayap" {
     multiboot /boot/myos.bin
     boot
 }
@@ -76,13 +78,15 @@ cat > "$D/boot/grub/grub.cfg" <<'FINE'
 # video offre il BIOS della macchina (per l'Eee PC: c'e' 1024 x 600?)
 set timeout=3
 set timeout_style=menu
+set menu_color_normal=light-gray/black
+set menu_color_highlight=black/light-cyan
 set default=0
 # Il video: GRUB lo accende prima di passare al kernel. Prima la misura dello
 # schermo dell'Eee PC (1024 x 600), poi 1024 x 768, se no quello che c'e'
 # (e il kernel, se non gli va bene, prova la scheda Bochs di QEMU).
 insmod all_video
 set gfxpayload=1024x600x32,1024x768x32,auto
-menuentry "VIBRION OS" {
+menuentry "VIBRION OS 0.3  |  Sayap" {
     multiboot /boot/myos.bin
     module /boot/disk.img disk.img
     boot

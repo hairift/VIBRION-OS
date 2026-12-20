@@ -1,11 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<circle cx="128" cy="128" r="123" fill="#07172d"/>
-<circle cx="128" cy="128" r="114" fill="#86efff"/>
-<circle cx="128" cy="128" r="105" fill="#113452"/>
-<path fill="#236388" d="M128 30 L213 79 L213 177 L128 226 L43 177 L43 79 Z"/>
-<path fill="#061b38" d="M128 42 L203 85 L203 171 L128 214 L53 171 L53 85 Z"/>
-<path fill="#fafcff" d="M54 86 L91 86 L128 151 L165 86 L202 86 L128 211 Z"/>
-<path fill="#47dfff" d="M128 151 L165 86 L202 86 L128 211 Z"/>
-<path fill="#69f5ff" d="M128 57 L151 85 L128 124 L105 85 Z"/>
-<path fill="#ffffff" d="M128 57 L151 85 L105 85 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <path fill="#075B59" d="M2 15 L19 20 Q23 21 25 25 L31 34 L41 17 Q43 13 47 12 L62 6 L36 52 Q31 61 26 52 Z"/>
+  <path fill="#53D5AD" d="M2 15 L19 20 Q23 21 25 25 L31 34 L27 41 Z"/>
+  <path fill="#108E7D" d="M31 34 L41 17 Q43 13 47 12 L62 6 L39 29 L27 41 Z"/>
 </svg>

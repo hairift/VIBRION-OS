@@ -1,16 +1,16 @@
-"""Baca teks hijau di terminal dengan bentuk huruf yang dipakai VIBRION."""
+"""Baca teks di terminal dengan bentuk huruf yang dipakai VIBRION."""
 from pathlib import Path
 import re
 import sys
 from PIL import Image
 
 akar = Path(__file__).resolve().parent
-sumber = (akar / "gfx.c").read_text(encoding="utf-8")
-tabel = sumber.split("font8x8_latin9[224][8] = {", 1)[1].split("};", 1)[0]
+sumber = (akar / "aksara.h").read_text(encoding="utf-8")
+tabel = sumber.split("tetap[256][112] = {", 1)[1].split("};", 1)[0]
 huruf = {}
-for nomor, baris in enumerate(re.findall(r"\{([^{}]+)\}", tabel), 32):
-    pola = bytes(int(n, 0) for n in baris.split(",") if n.strip())
-    huruf.setdefault(pola, chr(nomor))
+for nomor, baris in enumerate(re.findall(r"\{([^{}]+)\}", tabel), 0):
+    pola = bytes(int(n) >= 128 for n in baris.split(",") if n.strip())
+    if 32 <= nomor < 127: huruf.setdefault(pola, chr(nomor))
 
 
 def baca(nama):
@@ -23,8 +23,7 @@ def baca(nama):
         for y in range(192, 464, 14):
             teks = ""
             for x in range(202, 794, 8):
-                pola = bytes(sum(128 >> i for i in range(8)
-                                 if piksel[x+i, y+j] == (0, 255, 0)) for j in range(8))
+                pola = bytes(piksel[x+i,y+j][1] >= 135 for j in range(14) for i in range(8))
                 teks += huruf.get(pola, " ")
             baris.append(teks.strip())
         return "\n".join(baris)
@@ -40,6 +39,7 @@ def uji():
                 raise RuntimeError("Isi jendela tidak sesuai tangkapan acuan " + nama)
         print("Lulus pemeriksaan jendela", nama)
     syarat = {
+        "fastfetch": {"Sayap 0.3-alfa": 1, "32 bit": 1, "ext2": 1},
         "tcc": {"\nlulus\n": 1},
         "berkas": {"sumber dan tujuan sama": 3, "\nint main(){return 0;}\n": 2,
                    "berkas tidak ditemukan": 1},

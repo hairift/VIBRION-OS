@@ -63,12 +63,7 @@ static int taskbar_w = 264, taskbar_target_w = 264;   // 220 + 2 * SHELF_PAD
 
 #define TASKBAR_CONTENT_H 26     // altezza dei bottoni e degli altri elementi
 
-// The taskbar is a marble shelf (marble.c, 26-11-2026): its top in
-// perspective (SHELF_DEPTH rows, narrower at the back by SHELF_INSET on
-// each side), then its front face. The things on it stand on the top,
-// SHELF_SINK rows into it, and rise above the shelf. taskbar_y_offset is
-// the gap under the shelf (5: it hangs on the wall; 0: at the bottom, when
-// a maximized window is shown).
+// Dimensi bersama untuk area klik, animasi dan susunan dok.
 #define SHELF_DEPTH 20
 #define SHELF_FACE  6
 #define SHELF_INSET 12
@@ -76,7 +71,7 @@ static int taskbar_w = 264, taskbar_target_w = 264;   // 220 + 2 * SHELF_PAD
 #define SHELF_SHADOW 22     // how far the shelf's shadow reaches beyond its ends
 // Room left free at each end of the shelf, inside it (26-11-2026: the
 // things on it stood near the edges)
-#define SHELF_PAD   22
+#define SHELF_PAD   8
 // What the taskbar takes from the bottom of the screen at the bottom
 // (maximized windows end above it)
 #define TASKBAR_BASE_H (TASKBAR_CONTENT_H - SHELF_SINK + SHELF_DEPTH + SHELF_FACE)
@@ -84,16 +79,9 @@ static int taskbar_w = 264, taskbar_target_w = 264;   // 220 + 2 * SHELF_PAD
 static int shelf_top(void)         { return fb_height - taskbar_y_offset - SHELF_FACE - SHELF_DEPTH; }
 static int taskbar_content_y(void) { return shelf_top() + SHELF_SINK - TASKBAR_CONTENT_H; }
 
-// THE LOGO in place of the Main button (26-11-2026): the system's logo
-// (LOGO_PATH, the stained glass), twice as tall as the Info button, as
-// wide as its shape. It is drawn once, with the image tool every app uses
-// (image_render_file), cropped to what it covers, then copied at every
-// frame. It stands on the shelf, sunk LOGO_SINK pixels into its top (its
-// own shadow is part of the drawing). Without the file, the old Main
-// button is drawn.
+// Ikon peluncur memakai bentuk Sayap yang sama dengan bilah atas.
 #define LOGO_PATH "/system/icons/vibrion.svg"
-// The same logo drawn for small sizes (tools/logo_small.py: fewer, larger
-// tiles, no grain): the full one turns to noise at dock size. Used first.
+// Resolusi kecil dihitung dari vektor sumber.
 #define LOGO_SMALL_PATH "/system/icons/vibrion.svg"
 #define LOGO_SINK 3
 // The icons' height on the dock: dock_icon_size in system.conf (Settings >
@@ -282,21 +270,45 @@ static int clip_meets(int x, int y, int w, int h) {
     return x < gfx_cx1 && x + w > gfx_cx0 && y < gfx_cy1 && y + h > gfx_cy0;
 }
 
-// ============================================================================
-// BARRA IN ALTO (copiata dal kernel: draw_top_panel)
-// ============================================================================
+// Warna bilah dan bingkai dibuat tetap terbaca di atas latar apa pun.
+#define TINTA 0xFF102E32u
+#define AKSEN 0xFF08746Bu
+#define PORSELEN 0xFFF5F8F6u
+#define GARIS 0xFFC4D7D3u
+
+// Bentuk sudut memakai cakupan tepi yang sama di panel, dok dan menu.
+// Batasi perulangan sesuai daerah yang benar-benar perlu diperbarui.
+static void bidang(int x, int y, int w, int h, int r, uint32_t warna, int alfa) {
+    int kiri = x < gfx_cx0 ? gfx_cx0 : x, kanan = x+w > gfx_cx1 ? gfx_cx1 : x+w;
+    int atas = y < gfx_cy0 ? gfx_cy0 : y, bawah = y+h > gfx_cy1 ? gfx_cy1 : y+h;
+    if (w < 1 || h < 1 || kiri >= kanan || atas >= bawah) return;
+    if (r*2 > h) r = h/2;
+    if (r*2 > w) r = w/2;
+    for (int b = atas; b < bawah; b++) {
+        int sudut = b < y+r || b >= y+h-r;
+        if (!sudut && alfa == 255) {
+            draw_rect(kiri,b,kanan-kiri,1,warna);
+            continue;
+        }
+        for (int a = kiri; a < kanan; a++) {
+            int tutup = sudut && (a < x+r || a >= x+w-r)
+                    ? rrect_coverage(a,b,x,y,w,h,r) : 255;
+            if (tutup) blend_pixel(a,b,warna,alfa*tutup/255);
+        }
+    }
+}
 static void draw_top_panel(void) {
     // Panel polos menjaga kontras teks pada latar yang terang maupun gelap.
     int cx0 = gfx_cx0 > 0 ? gfx_cx0 : 0;
     int cx1 = gfx_cx1 < fb_width ? gfx_cx1 : fb_width;
-    draw_rect(0, 0, fb_width, PANEL_BAR_H, active_theme.titlebar_base);
-    draw_rect(0, PANEL_BAR_H - 1, fb_width, 1, 0xFFD7E1EC);
+    bidang(0,0,fb_width,PANEL_BAR_H,0,PORSELEN,240);
+    draw_rect(0, PANEL_BAR_H - 1, fb_width, 1, GARIS);
     // Bayangan di bawah panel
     for (int i = 0; i < PANEL_SHADOW_H; i++) {
         int py = PANEL_BAR_H + i;
         if (py < 0 || py >= fb_height || py < gfx_cy0 || py >= gfx_cy1) continue;
         int f = (PANEL_SHADOW_H - i) * 100 / PANEL_SHADOW_H;
-        int dark = 28 * f / 100 * f / 100;      // % di nero, caduta quadratica
+        int dark = 12 * f / 100 * f / 100;
         uint32_t* row = &backbuffer[py * fb_width];
         for (int px = cx0; px < cx1; px++) {
             uint32_t cp = row[px];
@@ -350,19 +362,14 @@ void marble_contact_shadow(int cx, int y, int w, int strength);
 void marble_light(int cx, int y, int w, uint32_t color);
 // Gambar dok pada lapisan yang sama dengan ikon agar animasi tetap selaras.
 static void gambar_dok(int kiri, int lebar) {
-    int atas = logo_bottom() - logo_h - 7;
-    int tinggi = shelf_top() + SHELF_DEPTH + 1 - atas;
-    int jari = 16;
-    for (int y = 0; y < tinggi; ++y) {
-        int dy = y < jari ? jari - y : y >= tinggi - jari ? y - tinggi + jari + 1 : 0;
-        for (int x = 0; x < lebar; ++x) {
-            int dx = x < jari ? jari - x : x >= lebar - jari ? x - lebar + jari + 1 : 0;
-            int jarak = dx * dx + dy * dy;
-            if (jarak > jari * jari) continue;
-            int tepi = jarak > (jari - 1) * (jari - 1);
-            blend_pixel(kiri + x, atas + y, tepi ? 0xFFE9FAFF : 0xFF102338, tepi ? 135 : 166);
-        }
-    }
+    int atas = logo_bottom() - logo_h - 8;
+    int tinggi = shelf_top() + SHELF_DEPTH + SHELF_FACE - atas;
+    int r = tinggi / 3;
+    bidang(kiri-2, atas+2, lebar+4, tinggi+2, r+2, TINTA, 35);
+    bidang(kiri, atas, lebar, tinggi, r, 0xFFFFFFFF, 215);
+    bidang(kiri+1, atas+1, lebar-2, tinggi-2, r-1, 0xFFE3F1ED, 155);
+    int batas = kiri + SHELF_PAD + 7 + main_w() + 4;
+    draw_rect(batas, atas+tinggi/4, 1, tinggi/2, 0xFFA9C5BF);
 }
 
 // Definite piu' sotto, con le finestre
@@ -389,8 +396,7 @@ static void render_taskbar(int mouse_x, int mouse_y, int is_clicking) {
     uint32_t current_mid_color = is_pressed ? neon_base : beam_white;
     int base_y = shelf_top() + SHELF_SINK;          // where things stand on the marble
     if (logo_ready()) {
-        // The logo, standing on the shelf; a little darker while pressed
-        icon_shadow_draw(logo_px, logo_w, logo_h, start_x, logo_bottom() - logo_h);
+        // Peluncur mengikuti posisi dan ukuran ikon aplikasi.
         icon_draw(logo_px, logo_w, logo_h, start_x, logo_bottom() - logo_h, is_pressed);
     } else {
     marble_contact_shadow(start_x + start_w / 2, base_y, start_w - 16, 55);
@@ -418,12 +424,12 @@ static void render_taskbar(int mouse_x, int mouse_y, int is_clicking) {
         }
     }
 
-    int main_str_w = get_prop_string_width_bold("Main");
+    int main_str_w = get_prop_string_width_bold("Menu");
     int combined_w = 24 + 5 + main_str_w;
     int content_start_x = start_x + (start_w - combined_w) / 2;
     draw_tech_marks(bm_x + 5, bm_y + 4, bm_x + bm_w - 6, bm_y + bm_h - 5, content_start_x + 15, tb_y + 13);
     draw_os_logo(content_start_x, tb_y + 6);
-    draw_prop_string_bold("Main", content_start_x + 29, tb_y + 5, 0xFF000000);
+    draw_prop_string_bold("Menu", content_start_x + 29, tb_y + 5, TINTA);
     }                                               // (the old Main button)
 
     // --- The clock ---
@@ -713,59 +719,12 @@ static void sm_shadow(int x, int y, int w, int h, int r) {
     }
 }
 
-// Frosted glass: milky, denser at the top, with a glossy reflection and a
-// thin dark line on the edge. Rounded corners are computed only where
-// needed: on the straight sides the coverage is simply full.
-// Since 28-11-2026 the panel is opaque: under the milk there is a slab of
-// SM_UNDER, the Sea theme's desktop colour, so it keeps the light blue it
-// had when it was see-through on that desktop (pixel for pixel), whatever
-// lies behind it (windows, a wallpaper)
-#define SM_UNDER 0xFFD1E6F7
-static void sm_glass_panel(int x, int y, int w, int h, int r, int milk) {
-    int gr = (r > 2) ? r - 2 : 1;                    // raggio del riflesso
-    for (int py = y; py < y + h; py++) {
-        if (py < 0 || py >= fb_height) continue;
-        int dy = py - y;
-        int corner_row = (dy < r || dy >= h - r);
-        int a_milk = milk - 25 * dy / h;
-        int in_gloss = (dy >= 2 && dy < 24);
-        int ga = in_gloss ? 70 - 60 * (dy - 2) / 22 : 0;
-
-        for (int px = x; px < x + w; px++) {
-            if (px < 0 || px >= fb_width) continue;
-            int dx = px - x;
-            int corner = corner_row && (dx < r || dx >= w - r);
-
-            int c = corner ? rrect_coverage(px, py, x, y, w, h, r) : 255;
-            if (c <= 0) continue;
-            int in = corner ? rrect_coverage(px, py, x + 1, y + 1, w - 2, h - 2, r - 1)
-                            : ((dx == 0 || dx == w - 1 || dy == 0 || dy == h - 1) ? 0 : 255);
-
-            blend_pixel(px, py, SM_UNDER, c);
-            blend_pixel(px, py, 0xFFF4F7FB, a_milk * c / 255);
-
-            if (in_gloss) {
-                int g;
-                if (dx < gr + 3 || dx >= w - gr - 3) g = rrect_coverage(px, py, x + 2, y + 2, w - 4, 22, gr);
-                else g = 255;
-                if (g > 0) blend_pixel(px, py, 0xFFFFFFFF, ga * g / 255);
-            }
-            if (in < 255) blend_pixel(px, py, 0xFF5A6A80, (255 - in) * c / 255 * 150 / 255);
-        }
-    }
-}
-
-// Pulsante Aqua, disegnato con le stesse chiamate dei pulsanti delle app,
-// compreso lo stato premuto. body = 0 usa i colori del tema, come BUTTON_DEFAULT.
+// Panel menu berwarna solid agar teks tidak dipengaruhi latar desktop.
 // Tombol menu memakai warna aktif yang sama untuk kedua tab.
 static void tombol_menu(int x, int y, int lebar, int tinggi, uint32_t dasar,
                         const char* teks, uint32_t tinta, int ditekan) {
-    uint32_t warna = !dasar ? 0xFF1266B4 : ditekan ? 0xFFC9DEF4 : 0xFFE2EAF4;
-    for (int baris = 0; baris < tinggi; ++baris) {
-        int jarak = baris < tinggi / 2 ? baris : tinggi - 1 - baris;
-        int tepi = jarak == 0 ? 5 : jarak == 1 ? 3 : jarak < 4 ? 1 : 0;
-        draw_rect(x + tepi, y + baris, lebar - 2 * tepi, 1, warna);
-    }
+    uint32_t warna = !dasar ? AKSEN : ditekan ? 0xFFAFDAD1 : 0xFFDFEEE9;
+    bidang(x,y,lebar,tinggi,8,warna,255);
     if (teks) draw_prop_string_bold(teks, x + (lebar - get_prop_string_width_bold(teks)) / 2,
                                     y + tinggi / 2 - 9, dasar ? tinta : 0xFFFFFFFF);
 }
@@ -867,7 +826,7 @@ static void sm_tile_paint(int x, int y, const char* app, const char* name, int h
     char t[32];
     sm_label(name, t);
     draw_prop_string_bold(t, x + (SM_TILE_W - get_prop_string_width_bold(t)) / 2,
-                          py + SM_PILL_H - 8, 0xFF172A43);
+                          py + SM_PILL_H - 8, TINTA);
 }
 
 // Simpan dua keadaan ikon agar gerakan tetikus tidak memicu rasterisasi ulang.
@@ -916,75 +875,28 @@ static void sm_tile(int x, int y, const char* app, const char* name, int hover, 
 }
 
 static void sm_draw_static(int x, int y) {
-    sm_shadow(x, y, SM_W, SM_H, 10);
-    sm_glass_panel(x, y, SM_W, SM_H, 10, 225);
-
-    draw_prop_string_bold("VIBRION", x + 22, y + SM_TAB_Y + SM_TAB_H / 2 - 9, 0xFF132C4B);
+    sm_shadow(x,y,SM_W,SM_H,16);
+    bidang(x,y,SM_W,SM_H,16,PORSELEN,255);
+    draw_prop_string_bold("Vibrion", x + 22, y + SM_TAB_Y + SM_TAB_H / 2 - 9, AKSEN);
+    draw_prop_string("Tab  /  Pindah", x + SM_W-116, y + SM_TAB_Y + SM_TAB_H / 2 - 9, 0xFF42625F);
 
     sm_flat_box(x + SM_LIST_X, y + SM_LIST_Y, SM_LIST_W, SM_LIST_H, 0xFFFFFFFF);
     // the line above the bottom row is drawn with the pages' dots in it (sm_draw_dynamic)
 }
 
-// An arrow of the pages: a small rounded pill of grey glass with fine
-// diagonal stripes (the material of the old Messages icon), a gloss on its
-// top half and a white arrow pointing dir (-1 left, 1 right) with a dark
-// edge. Off (no page that way): a lighter grey, faded. Lighter under the mouse,
-// darker while pressed.
+// Panah halaman menampilkan status aktif, sorot dan tekan.
 static void sm_pg_arrow(int x, int y, int dir, int on, int hover, int pressed) {
-    if (!clip_meets(x - 2, y - 2, SM_PG_W + 4, SM_PG_H + 4)) return;
-    int w = SM_PG_W, h = SM_PG_H, rad = 7;
-    for (int py = y; py < y + h; py++) {
-        if (py < gfx_cy0 || py >= gfx_cy1) continue;
-        int t = (py - y) * 256 / h;                       // 0 at the top, 256 at the bottom
-        for (int px = x; px < x + w; px++) {
-            if (px < gfx_cx0 || px >= gfx_cx1) continue;
-            int cov = rrect_coverage(px, py, x, y, w, h, rad);
-            if (cov <= 0) continue;
-            int in = rrect_coverage(px, py, x + 1, y + 1, w - 2, h - 2, rad - 1);
-            int r, g, b;
-            if (on) {      // grey glass, a little darker than an arrow that is off
-                r = 0xc4 + (0x7c - 0xc4) * t / 256; g = 0xc9 + (0x83 - 0xc9) * t / 256; b = 0xcf + (0x8c - 0xcf) * t / 256;
-            } else {
-                r = 0xe2 + (0xb4 - 0xe2) * t / 256; g = 0xe4 + (0xb8 - 0xe4) * t / 256; b = 0xe7 + (0xbe - 0xe7) * t / 256;
-            }
-            if (((px + py) / 3) & 1) { r += (255 - r) / 7; g += (255 - g) / 7; b += (255 - b) / 7; }   // the stripes
-            if (on && hover && !pressed) { r += (255 - r) / 6; g += (255 - g) / 6; b += (255 - b) / 6; }
-            if (pressed) { r = r * 3 / 4; g = g * 3 / 4; b = b * 3 / 4; }
-            if (py < y + h / 2 + 1) {                                         // the gloss
-                int a = 150 - 110 * (py - y) / (h / 2 + 1);
-                r += (255 - r) * a / 255; g += (255 - g) * a / 255; b += (255 - b) * a / 255;
-            }
-            uint32_t rim = on ? 0xFF4E555D : 0xFF9EA4AB;
-            uint32_t col = 0xFF000000 | (r << 16) | (g << 8) | b;
-            blend_pixel(px, py, rim, cov);
-            if (in > 0) blend_pixel(px, py, col, in * cov / 255);
-        }
-    }
-    // the arrow: a triangle 7 wide and 10 tall in the middle, 4 x 4 samples a pixel
-    int cx = x + w / 2, cy = y + h / 2;
-    for (int pass = 0; pass < 2; pass++) {            // its dark edge a pixel lower, then the white
-        int oy = pass ? 0 : 1;
-        uint32_t ink = pass ? (on ? 0xFFFFFFFF : 0xFFF4F5F6) : (on ? 0xFF2A2F35 : 0xFF7C828A);
-        int alpha = pass ? (on ? 255 : 190) : (on ? 160 : 80);
-        for (int py = cy - 6; py <= cy + 6; py++)
-            for (int px = cx - 5; px <= cx + 5; px++) {
-                int n = 0;
-                for (int sy = 0; sy < 4; sy++)
-                    for (int sx = 0; sx < 4; sx++) {
-                        int fx = (px - cx) * 8 + sx * 2 + 1, fy = (py - cy - oy) * 8 + sy * 2 + 1;   // eighths of a pixel
-                        int ax = dir < 0 ? -fx : fx;                  // the tip towards dir
-                        // tip at +28, base at -28, half height 40 at the base
-                        if (ax <= 28 && ax >= -28 && (fy < 0 ? -fy : fy) * 56 <= (28 - ax) * 40) n++;
-                    }
-                if (n && px >= gfx_cx0 && px < gfx_cx1 && py >= gfx_cy0 && py < gfx_cy1)
-                    blend_pixel(px, py, ink, alpha * n / 16);
-            }
-    }
+    int cx = x + SM_PG_W/2, cy = y + SM_PG_H/2;
+    uint32_t tinta = on ? AKSEN : 0xFF9FB6B0;
+    if (on && hover) bidang(x,y,SM_PG_W,SM_PG_H,6,pressed ? AKSEN : 0xFFD2E8E3,255);
+    if (on && pressed) tinta = 0xFFFFFFFF;
+    for (int i = -4; i <= 4; ++i)
+        draw_rect(cx + dir*(2-(i < 0 ? -i : i))-1,cy+i,2,1,tinta);
 }
 
 // A page's dot: the page shown dark blue, the others grey
 static void sm_pg_dot(int cx, int cy, int on) {
-    uint32_t c = on ? 0xFF1F5F9E : 0xFFB4BAC2;
+    uint32_t c = on ? AKSEN : 0xFFB4C9C4;
     for (int py = cy - 4; py <= cy + 4; py++)
         for (int px = cx - 4; px <= cx + 4; px++) {
             if (px < gfx_cx0 || px >= gfx_cx1 || py < gfx_cy0 || py >= gfx_cy1) continue;
@@ -1015,13 +927,13 @@ static void sm_draw_dynamic(int mouse_x, int mouse_y) {
 
     // --- The search, in both tabs: it filters the tab shown ---
     {
-        draw_textfield(lx + 6, ly + 6, SM_LIST_W - 12, 22, 0xFFFFFFFF);
+        bidang(lx+6, ly+4, SM_LIST_W-12, 26, 7, 0xFFECF3F1, 255);
         int caret_x = lx + 13;
         if (sm_query[0]) {
             draw_prop_string(sm_query, lx + 14, ly + 9, 0xFF101418);
             caret_x = lx + 14 + get_prop_string_width(sm_query) + 1;
         } else {
-            draw_prop_string("Cari aplikasi...", lx + 14, ly + 9, 0xFF9AA2AC);
+            draw_prop_string("Cari aplikasi...", lx + 14, ly + 9, 0xFF526C69);
         }
         if ((frame_ticks / 50) % 2 == 0) draw_rect(caret_x, ly + 10, 1, 14, 0xFF101418);
     }
@@ -1075,7 +987,7 @@ static void sm_draw_dynamic(int mouse_x, int mouse_y) {
         for (int i = 0; i < pages; i++) sm_pg_dot(dx + i * SM_DOT_GAP + SM_DOT_GAP / 2, y + SM_SEP_Y + 1, i == page);
     }
 
-    // --- Shutdown (it was Exit), grey: the first click asks to confirm ---
+    draw_prop_string("Enter  /  Buka       Esc  /  Tutup", x+22, y+SM_EXIT_Y+6, 0xFF42625F);
     int armed = (ticks() < sm_exit_armed_until);
     tombol_menu(x + SM_EXIT_X, y + SM_EXIT_Y, SM_EXIT_W, SM_EXIT_H, SM_TILE_REST,
             armed ? "Ya" : "Matikan", 0xFF101418, down && under == SM_PRESS_EXIT);
@@ -2656,34 +2568,25 @@ static void draw_window_controls(de_win_t* win, int w_idx, int is_top,
     int btn_x, max_x, min_x, btn_y;
     window_btns(win, &btn_x, &max_x, &min_x, &btn_y);
 
-    // Under the mouse the signs turn white (all three, as on Mac OS X)
-    int hover = is_top && mouse_x >= min_x && mouse_x < btn_x + WIN_BTN &&
-                mouse_y >= btn_y && mouse_y < btn_y + WIN_BTN;
-    uint32_t symbol_color = hover ? 0xFFFFFFFF : 0xFF000000;
-    uint32_t glass_light = 0xFFFFFFFF;
-    uint32_t glass_shadow = 0xFF575757;
-    int pressed = is_clicking && de_pressed_win == w_idx;
-
-    // --- CHIUDI ---
-    uint32_t close_bg = is_top ? active_theme.window_close_btn : active_theme.window_bg;
-    uint32_t light = glass_light;
-    if (pressed && de_pressed_btn == 1) { close_bg = darken75(close_bg); light = 0xFFC0C0C0; }
-    draw_button(btn_x, btn_y, WIN_BTN, WIN_BTN, close_bg, light, glass_shadow);
-    draw_sign(btn_x, btn_y, 2, symbol_color, !hover);
-
-    // --- MASSIMIZZA ---
-    uint32_t max_bg = active_theme.window_ctrl_btn;
-    light = glass_light;
-    if (pressed && de_pressed_btn == 2) { max_bg = darken75(max_bg); light = 0xFFC0C0C0; }
-    draw_button(max_x, btn_y, WIN_BTN, WIN_BTN, max_bg, light, glass_shadow);
-    draw_sign(max_x, btn_y, win->is_maximized ? 3 : 1, symbol_color, !hover);
-
-    // --- MINIMIZZA ---
-    uint32_t min_bg = active_theme.window_ctrl_btn;
-    light = glass_light;
-    if (pressed && de_pressed_btn == 3) { min_bg = darken75(min_bg); light = 0xFFC0C0C0; }
-    draw_button(min_x, btn_y, WIN_BTN, WIN_BTN, min_bg, light, glass_shadow);
-    draw_sign(min_x, btn_y, 0, symbol_color, !hover);
+    // Setiap kendali mempertahankan area klik semula.
+    int letak[] = {btn_x, max_x, min_x};
+    int bentuk[] = {2, win->is_maximized ? 3 : 1, 0};
+    for (int i=0; i<3; ++i) {
+        int x = letak[i];
+        int sorot = is_top && mouse_x >= x && mouse_x < x+WIN_BTN &&
+                    mouse_y >= btn_y && mouse_y < btn_y+WIN_BTN;
+        uint32_t isi = i ? 0xFFD8E8E4 : 0xFFFFDCD6;
+        uint32_t tinta = i ? 0xFF225D59 : 0xFF973D33;
+        if (!is_top) { isi = 0xFFE3EBE9; tinta = 0xFF607270; }
+        if (sorot) {
+            isi = i ? AKSEN : 0xFFC24737;
+            if (is_clicking && de_pressed_win == w_idx && de_pressed_btn == i+1)
+                isi = darken75(isi);
+            tinta = 0xFFFFFFFF;
+        }
+        bidang(x,btn_y,WIN_BTN,WIN_BTN,WIN_BTN/2,isi,255);
+        draw_sign(x,btn_y,bentuk[i],tinta,0);
+    }
 }
 
 // ----------------------------------------------------------------------------
@@ -3212,48 +3115,12 @@ static int dock_icon_at(int mx, int my) {
     return i < n ? i : -1;
 }
 
-// An open app (minimized too) has a small black dot on the shelf's front
-// face, under its icon: a round core and a soft halo fading to nothing.
-// The face is only SHELF_FACE rows tall, so the halo is an ellipse, wider
-// than tall, that ends inside it (the dot is on the marble, not in the air)
-#define DOT_CORE    1.25                // the core's radius, in pixels
-#define DOT_HALO_X  6.0                 // the halo's half width
-#define DOT_HALO_Y  2.7                 // and half height
-static void dock_dot(int cx2) {         // cx2: twice the centre's x (half pixels)
-    int y0 = shelf_top() + SHELF_DEPTH, y1 = y0 + SHELF_FACE;
-    // centred on a pixel (a dot between two pixels looks like a square)
-    double cx = (cx2 >> 1) + 0.5, cy = y0 + 0.5 + SHELF_FACE / 2;   // below the lit top row
-    for (int y = y0 + 1; y < y1; y++) {
-        for (int x = (int)(cx - DOT_HALO_X) - 1; x <= (int)(cx + DOT_HALO_X) + 1; x++) {
-            double dx = x + 0.5 - cx, dy = y + 0.5 - cy;
-            double e = dx * dx / (DOT_HALO_X * DOT_HALO_X) + dy * dy / (DOT_HALO_Y * DOT_HALO_Y);
-            int a = 0;
-            if (e < 1) { double t = 1 - e; a = (int)(115 * t * t); }   // the halo
-            // the core: how much of the pixel it covers, 4 x 4 samples
-            int in = 0;
-            for (int sy = 0; sy < 4; sy++)
-                for (int sx = 0; sx < 4; sx++) {
-                    double px = x + (sx + 0.5) / 4 - cx, py = y + (sy + 0.5) / 4 - cy;
-                    if (px * px + py * py <= DOT_CORE * DOT_CORE) in++;
-                }
-            if (in) {
-                int core = 245 * in / 16;
-                a = core + (255 - core) * a / 255;     // the core over its halo
-            }
-            if (a > 0) blend_pixel(x, y, 0xFF000000u, a);
-        }
-    }
+// Garis lebar membedakan jendela aktif dari aplikasi yang masih berjalan.
+static void penanda_dok(int tengah, int aktif) {
+    int lebar = aktif ? 16 : 5;
+    bidang(tengah-lebar/2,logo_bottom()+3,lebar,4,2,aktif ? AKSEN : 0xFF4A6A68,255);
 }
 
-// Two or more copies of an app: a round glass badge at the bottom right of
-// its icon, with how many: light grey glass (the windows' buttons' glass),
-// black digits. The number is centred on the pixels it really covers
-// (bold_ink_box: a digit fills only part of the font's 16-row cell), and the
-// circle is 17 or 18 pixels across, whichever leaves the same room on both
-// sides (no half pixel). Two digits make it a pill.
-#define BADGE_GLASS 0xFFDADDE2
-#define BADGE_LIGHT 0xFFFFFFFF
-#define BADGE_DARK  0xFF83878E
 
 // The pixels a bold string really covers, relative to where it is drawn
 // (the same steps as draw_prop_string_bold)
@@ -3295,11 +3162,11 @@ static void dock_badge(int icon_r, int icon_bottom, int count) {
     if (inkw + 8 > bw) bw = inkw + 8;                  // two digits: a pill
     if ((bw - 1 - (x0 + x1)) % 2) bw++;                // the same room left and right
     int bx = icon_r - bw + 4, by = icon_bottom - d + 2;
-    draw_button(bx, by, bw, d, BADGE_GLASS, BADGE_LIGHT, BADGE_DARK);
+    bidang(bx,by,bw,d,d/2,AKSEN,255);
     // pixel centres: the badge's (2 bx + bw - 1) / 2, the ink's (x0 + x1) / 2
     int tx = (2 * bx + bw - 1 - (x0 + x1)) / 2;
     int ty = (2 * by + d - 1 - (y0 + y1)) / 2;
-    draw_prop_string_bold(t, tx, ty, 0xFF000000);
+    draw_prop_string_bold(t, tx, ty, 0xFFFFFFFF);
 }
 
 // The icon whose cloud is open (right button) is outlined with white
@@ -3339,8 +3206,8 @@ static void de_taskbar_apps(int tb_y, int start_x, int start_w, int info_x) {
         int box_x = tb_start_x + i * slot + APP_GAP / 2;
         int bw = logo_ready() ? logo_w : slot - APP_GAP;
         if (!clip_meets(box_x - 8, tb_y - 40, bw + 16, fb_height - tb_y + 40)) continue;
-        // The app in front: a pool of light under its icon
-        if (act >= 0 && item_has(&items[i], act)) marble_light(box_x + bw / 2, base_y, bw - 6, active_theme.primary_color);
+        if (dock_hover == i)
+            bidang(box_x-4,logo_bottom()-logo_h-4,bw+8,logo_h+6,10,0xFFFFFFFF,180);
         // Its name: the window's title, or the pinned app's name when closed
         const char* title = w_id >= 0 ? WHD(&de_wins[w_id])->title : pin_label(items[i].pin);
         const uint32_t* ipx;
@@ -3349,8 +3216,7 @@ static void de_taskbar_apps(int tb_y, int start_x, int start_w, int info_x) {
         if (dock_icon_named(w_id >= 0 ? de_wins[w_id].app : pins[items[i].pin].name, &ipx, &iw, &ih)) {
             int ix = box_x + (logo_w - iw) / 2;
             icon_r = ix + iw;
-            icon_shadow_draw(ipx, iw, ih, ix, logo_bottom() - ih);
-            icon_draw(ipx, iw, ih, ix, logo_bottom() - ih, 0);
+            icon_draw(ipx,iw,ih,ix,logo_bottom()-ih-(dock_hover == i ? 2 : 0),0);
         } else {
             // Without the icon file: the name, as before, cut to the box
             char t[32];
@@ -3367,7 +3233,7 @@ static void de_taskbar_apps(int tb_y, int start_x, int start_w, int info_x) {
             marble_contact_shadow(box_x + bw / 2, base_y, px, 45);
             draw_prop_string_bold(t, box_x + (bw - px) / 2, tb_y + 3, 0xFF000000);
         }
-        if (w_id >= 0) dock_dot(2 * box_x + bw);   // it is open: the dot on the front face
+        if (w_id >= 0) penanda_dok(box_x+bw/2,act >= 0 && item_has(&items[i],act));
         if (items[i].count >= 2) dock_badge(icon_r, logo_bottom(), items[i].count);
         if (i == dock_menu) dock_outline(box_x, bw);  // its cloud is open: easy to follow
     }
@@ -4158,39 +4024,24 @@ static void render_windows(void) {
         if (!clip_meets(w->x - SH_REACH, w->y - 4, ow + 2 * SH_REACH, oh + SH_REACH + 4)) continue;
 
         if (!w->is_maximized) draw_window_shadow(w->x, w->y, ow, oh);
-        draw_window(w->x, w->y, ow, oh, is_top);
-
-        // Vassoio, badge e titolo esistono solo a finestra normale: da
-        // massimizzata la barra del titolo scorre sotto il pannello.
+        // Isi aplikasi menutup bagian tengah bingkai pada langkah berikutnya.
+        uint32_t garis = is_top ? 0xFFA7BFBA : GARIS;
+        draw_rect(w->x,w->y+WIN_TITLE_H,1,oh-WIN_TITLE_H,garis);
+        draw_rect(w->x+ow-1,w->y+WIN_TITLE_H,1,oh-WIN_TITLE_H,garis);
+        draw_rect(w->x,w->y+oh-1,ow,1,garis);
         if (!w->is_maximized) {
             char title[64];
             int t = 0;
             while (t < 63 && h->title[t]) { title[t] = h->title[t]; t++; }
             title[t] = '\0';
-            int text_width_px = get_prop_string_width_bold(title);
-            uint32_t dec_color = active_theme.titlebar_base;
-            uint32_t border_color = 0xFFFFFFFF;
-            int badge_x = w->x + 8;
-            // From the bar's inner top to 3 px above its separator
-            int badge_y = w->y + 3;
-            int badge_w = text_width_px + 8;
-            int badge_h = WIN_TITLE_BAR - 6;
-            draw_rect(badge_x + 2, badge_y, badge_w - 4, badge_h, border_color);
-            draw_rect(badge_x, badge_y + 2, badge_w, badge_h - 4, border_color);
-            draw_rect(badge_x + 2, badge_y + 1, badge_w - 4, badge_h - 2, dec_color);
-            draw_rect(badge_x + 1, badge_y + 2, badge_w - 2, badge_h - 4, dec_color);
-            draw_pixel(badge_x + 1, badge_y + 1, border_color);
-            draw_pixel(badge_x + badge_w - 2, badge_y + 1, border_color);
-            draw_pixel(badge_x + 1, badge_y + badge_h - 2, border_color);
-            draw_pixel(badge_x + badge_w - 2, badge_y + badge_h - 2, border_color);
-            draw_prop_string_bold(title, badge_x + 4, badge_y + (badge_h - 16) / 2, 0xFF000000);
-
-            // Angolo di ridimensionamento
-            int res_x = w->x + ow - 16, res_y = w->y + oh - 16;
-            draw_rect(res_x + 14, res_y, 2, 12, 0xFF000000);
-            draw_rect(res_x, res_y + 14, 12, 2, 0xFF000000);
-            draw_rect(res_x + 12, res_y, 2, 10, 0xFF808080);
-            draw_rect(res_x, res_y + 12, 10, 2, 0xFF808080);
+            bidang(w->x,w->y,ow,WIN_TITLE_H,10,garis,255);
+            bidang(w->x+1,w->y+1,ow-2,WIN_TITLE_H-2,9,PORSELEN,255);
+            draw_rect(w->x,w->y+12,ow,WIN_TITLE_H-12,garis);
+            draw_rect(w->x+1,w->y+12,ow-2,WIN_TITLE_H-13,PORSELEN);
+            int ruang = ow - 32 - 3*WIN_BTN_STEP;
+            while (t && get_prop_string_width_bold(title) > ruang) title[--t] = 0;
+            draw_prop_string_bold(title,w->x+14,w->y+(WIN_TITLE_BAR-16)/2,
+                                  is_top ? TINTA : 0xFF566E6A);
         }
 
         // I pixel dell'app, tagliati dallo schermo
@@ -4231,7 +4082,7 @@ static void render_windows(void) {
 static surface_header_t* menu_hd(int w) { return WHD(&de_wins[w]); }
 
 static int menu_title_box(surface_header_t* h, int idx, int* out_w) {
-    int x = 8;
+    int x = 42;
     for (int i = 0; i < idx; i++)
         x += get_prop_string_width_bold(h->menu_titles[i]) + MENU_PAD * 2;
     if (out_w) *out_w = get_prop_string_width_bold(h->menu_titles[idx]) + MENU_PAD * 2;
@@ -4284,30 +4135,47 @@ static int menu_item_at(int mx, int my) {
 static void draw_panel_menus(int mouse_x, int mouse_y) {
     int f = de_active();
 
-    // Nessuna finestra selezionata: la barra e' del sistema
-    if (f < 0 || menu_count_of(f) <= 0) {
-        draw_prop_string_bold_shadow("VIBRION OS", 12, 4, 2, 0xFF000000, 34);
-        draw_prop_string_bold("VIBRION OS", 12, 4, 0xFF000000);
-        return;
+    if (!clip_meets(0,0,fb_width,PANEL_BAR_H)) return;
+    if (logo_ready()) {
+        int sisi = 18;
+        for (int y=0; y<sisi; ++y)
+            for (int x=0; x<sisi; ++x) {
+                uint32_t p = logo_px[(y*logo_h/sisi)*logo_w + x*logo_w/sisi];
+                if (p >> 24) blend_pixel(13+x,(PANEL_BAR_H-sisi)/2+y,p | 0xFF000000,p >> 24);
+            }
     }
-
-    surface_header_t* h = menu_hd(f);
-    for (int i = 0; i < menu_count_of(f); i++) {
-        int bw, bx = menu_title_box(h, i, &bw);
-        int open = (de_menu_win == f && de_menu_idx == i);
-        int hot  = (mouse_x >= bx && mouse_x < bx + bw && mouse_y < PANEL_BAR_H);
-
-        if (open || hot) {
-            uint32_t hl = open ? 0xFF1E5FA8 : 0xFFFFFFFF;
-            int a = open ? 255 : 90;
-            for (int py = 1; py < PANEL_BAR_H - 1; py++)
-                for (int px = bx; px < bx + bw; px++)
-                    blend_pixel(px, py, hl, a);
+    int batas = 128, tengah = (PANEL_BAR_H-16)/2;
+    if (f < 0 || menu_count_of(f) <= 0) {
+        draw_prop_string_bold("Vibrion OS",40,tengah,TINTA);
+    } else {
+        surface_header_t* h = menu_hd(f);
+        for (int i=0; i<menu_count_of(f); i++) {
+            int bw, bx = menu_title_box(h,i,&bw);
+            int buka = de_menu_win == f && de_menu_idx == i;
+            int sorot = mouse_x >= bx && mouse_x < bx+bw && mouse_y < PANEL_BAR_H;
+            if (buka || sorot)
+                bidang(bx,2,bw,PANEL_BAR_H-4,6,buka ? AKSEN : 0xFFD8EBE5,255);
+            draw_prop_string_bold(h->menu_titles[i],bx+MENU_PAD,tengah,buka ? 0xFFFFFFFF : TINTA);
+            batas = bx+bw+12;
         }
-
-        uint32_t tc = open ? 0xFFFFFFFF : 0xFF000000;
-        if (!open) draw_prop_string_bold_shadow(h->menu_titles[i], bx + MENU_PAD, 4, 2, 0xFF000000, 30);
-        draw_prop_string_bold(h->menu_titles[i], bx + MENU_PAD, 4, tc);
+    }
+    // Sisakan tempat bagi kendali jendela yang dimaksimalkan.
+    int kanan = fb_width - 16;
+    if (f >= 0 && de_wins[f].is_maximized) kanan -= 3*WIN_BTN_STEP+8;
+    if (kanan-batas >= 56) {
+        char jam[] = "00:00";
+        jam[0] += ora.hour/10; jam[1] += ora.hour%10;
+        jam[3] += ora.minute/10; jam[4] += ora.minute%10;
+        draw_prop_string_bold(jam,kanan-get_prop_string_width_bold(jam),tengah,TINTA);
+    }
+    if (kanan-batas >= 154 && ora.month >= 1 && ora.month <= 12) {
+        static const char* bulan[] = {"Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"};
+        char tanggal[12];
+        int n = put_uint(tanggal,0,ora.day);
+        tanggal[n++] = ' ';
+        strcpy(tanggal+n,bulan[ora.month-1]);
+        draw_prop_string(tanggal,kanan-68-get_prop_string_width(tanggal),tengah,TINTA);
+        draw_rect(kanan-57,tengah+2,1,12,0xFFA3BDB9);
     }
 }
 
@@ -4328,19 +4196,15 @@ static void draw_panel_dropdown(int mouse_x, int mouse_y) {
     int dh = n * MENU_ITEM_H + 6;
 
     draw_window_shadow(dx, dy, dw, dh);
-    draw_rect(dx, dy, dw, dh, 0xFFF2F2F2);
-    draw_rect(dx, dy, dw, 1, 0xFF000000);
-    draw_rect(dx, dy + dh - 1, dw, 1, 0xFF000000);
-    draw_rect(dx, dy, 1, dh, 0xFF000000);
-    draw_rect(dx + dw - 1, dy, 1, dh, 0xFF000000);
+    bidang(dx,dy,dw,dh,8,GARIS,255);
+    bidang(dx+1,dy+1,dw-2,dh-2,7,PORSELEN,255);
 
     for (int i = 0; i < n; i++) {
         int iy = dy + 3 + i * MENU_ITEM_H;
         int hot = (mouse_x > dx && mouse_x < dx + dw - 1 &&
                    mouse_y >= iy && mouse_y < iy + MENU_ITEM_H);
-        // Stesso azzurro chiaro del corpo dei bottoni
-        if (hot) draw_rect(dx + 1, iy, dw - 2, MENU_ITEM_H, active_theme.button_body);
-        draw_prop_string_bold(h->menu_items[de_menu_idx][i], dx + 14, iy + 2, 0xFF000000);
+        if (hot) bidang(dx+3,iy,dw-6,MENU_ITEM_H,5,AKSEN,255);
+        draw_prop_string(h->menu_items[de_menu_idx][i],dx+14,iy+2,hot ? 0xFFFFFFFF : TINTA);
     }
 }
 
@@ -4615,6 +4479,7 @@ static void damage_particles(void) {
 // A new second: the clock in the taskbar and the robot's eyes
 static void damage_second(void) {
     damage((fb_width - taskbar_w) / 2 - SHELF_SHADOW, taskbar_panel_top(), taskbar_w + 2 * SHELF_SHADOW, taskbar_panel_h());
+    if (!ora.second) damage(fb_width-256,0,256,PANEL_BAR_H);
     for (int r = 0; r < robot_n; r++) {              // their eyes change colour
         int mx, my;
         if (robot_pos(r, &mx, &my)) damage(mx - 2, my - 2, MASCOT_W + 4, MASCOT_H + 4);

@@ -1,13 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="globe" cx="38%" cy="32%" r="75%">
-      <stop offset="0" stop-color="#bfe4ff"/>
-      <stop offset="0.6" stop-color="#3b8be0"/>
-      <stop offset="1" stop-color="#174a8f"/>
-    </radialGradient>
+  <linearGradient id="lapis" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#5DABF8"/>
+  <stop offset="1" stop-color="#2860B6"/>
+  </linearGradient>
   </defs>
-  <circle cx="64" cy="64" r="52" fill="url(#globe)" stroke="#123b73" stroke-width="2"/>
-  <ellipse cx="64" cy="64" rx="22" ry="52" fill="none" stroke="#dff1ff" stroke-width="3"/>
-  <path d="M12 64 h104 M20 38 h88 M20 90 h88 M64 12 v104" fill="none" stroke="#dff1ff" stroke-width="3"/>
-  <ellipse cx="50" cy="36" rx="24" ry="12" fill="#fff" opacity="0.35"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#lapis)"/>
+  <path fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M10 25 Q32 6 54 25 M17 33 Q32 20 47 33 M24 41 Q32 34 40 41"/>
+  <circle fill="#FFFFFF" cx="32" cy="48" r="4"/>
 </svg>

@@ -1,6 +1,6 @@
 # Penerbitan VIBRION OS
 
-Repositori tujuan adalah [hairift/VIBRION-OS](https://github.com/hairift/VIBRION-OS). [Prarilis 0.2-alfa](https://github.com/hairift/VIBRION-OS/releases/tag/v0.2-alfa) ditujukan untuk pengujian di mesin virtual. Pekerjaan terbuka untuk rilis stabil tercatat dalam [rencana](../RENCANA.md).
+Repositori tujuan adalah [hairift/VIBRION-OS](https://github.com/hairift/VIBRION-OS). [Prarilis 0.3-alfa](https://github.com/hairift/VIBRION-OS/releases/tag/v0.3-alfa) ditujukan untuk pengujian di mesin virtual. Pekerjaan terbuka untuk rilis stabil tercatat dalam [rencana](../RENCANA.md).
 
 ## Deskripsi repositori
 

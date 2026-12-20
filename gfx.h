@@ -71,6 +71,7 @@ extern prop_char_t font_prop[256];
 #define FONT_HAS(uc) ((uc) < 128 || font_prop[(unsigned char)(uc)].width > 0)
 
 // --- Primitive ---
+void gambar_mono(const char *teks, int x, int y, uint32_t warna);
 void draw_pixel(int x, int y, uint32_t color);
 void draw_rect(int x, int y, int w, int h, uint32_t color);
 void swap_buffers(void);

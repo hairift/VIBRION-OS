@@ -7,7 +7,7 @@
 
 int main(int jumlah_argumen, char** argumen) {
     (void)jumlah_argumen; (void)argumen;
-    print("VIBRION OS 0.2-alfa i686");
+    print("VIBRION OS 0.3-alfa i686");
     print("Sistem asal oleh Alberto Sanfelice");
     return 0;
 }

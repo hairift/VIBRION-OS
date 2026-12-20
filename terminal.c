@@ -71,15 +71,15 @@
 #define CHAR_W      8
 #define MARGIN      10
 #define SB_W        20            // scrollbar
-#define GREEN       0xFF00FF00
-#define BLACK       0xFF000000
+#define GREEN       0xFFD8EBE7
+#define BLACK       0xFF102325
 
 // The colours: 0 is the terminal's own green, 1-8 the ANSI colours 30-37,
 // 9-16 their bright versions (90-97, or 30-37 after "1")
 static const uint32_t palette[17] = {
     GREEN,
-    0xFF4D4D4D, 0xFFCD3131, 0xFF0DBC79, 0xFFE5E510, 0xFF2472C8, 0xFFBC3FBC, 0xFF11A8CD, 0xFFE5E5E5,
-    0xFF808080, 0xFFF14C4C, 0xFF23D18B, 0xFFF5F543, 0xFF3B8EEA, 0xFFD670D6, 0xFF29B8DB, 0xFFFFFFFF,
+    0xFF4D4D4D, 0xFFCD3131, 0xFF0DBC79, 0xFFE5E510, 0xFF74CDE4, 0xFFBC3FBC, 0xFF11A8CD, 0xFFE5E5E5,
+    0xFF808080, 0xFFF14C4C, 0xFF62DFB7, 0xFFF5F543, 0xFF78C5EF, 0xFFD670D6, 0xFF29B8DB, 0xFFFFFFFF,
 };
 
 static int surf, de;
@@ -231,7 +231,7 @@ static void draw_piece(const char* t, const unsigned char* tc, int a, int b, int
         int m = 0, x = MARGIN + (j - a) * CHAR_W;
         while (j < b && tc[j] == k) run[m++] = t[j++];
         run[m] = '\0';
-        draw_string(run, x, y, palette[k <= 16 ? k : 0], 1);
+        gambar_mono(run, x, y, palette[k <= 16 ? k : 0]);
     }
 }
 
@@ -296,7 +296,7 @@ static void draw(void) {
     if (console) { swap_buffers(); return; }
 
     int sb_x = canvas_w - SB_W - 2, sb_h = canvas_h - 4;
-    draw_scroll_track(sb_x, 2, SB_W, sb_h, 0);
+    draw_rect(sb_x, 2, SB_W, sb_h, BLACK);
     sb_max = max_scroll;
     if (max_scroll > 0) {
         int th = sb_h * visible / total;
@@ -304,7 +304,7 @@ static void draw(void) {
         sb_th = th;
         int ty = 2 + (sb_h - th) * (max_scroll - scroll) / max_scroll;
         sb_ty = ty;
-        draw_glass_scroll_thumb(sb_x, ty, SB_W, th, 1, 0);
+        draw_rect(sb_x + 7, ty, 6, th, sb_held ? 0xFF78DBBE : 0xFF52706C);
     }
 
     surface_header_t* h = SURF_HD(surf_at);

@@ -1,26 +1,28 @@
 <p align="center">
-  <img src="icons/vibrion.svg" width="126" alt="Lambang inti energi VIBRION">
+  <img src="icons/vibrion.svg" width="126" alt="Lambang Sayap VIBRION">
 </p>
 <h1 align="center">VIBRION OS</h1>
 <p align="center">
-  <img alt="Versi 0.2 alfa" src="https://img.shields.io/badge/versi-0.2%20alfa-116399">
-  <img alt="Arsitektur i686" src="https://img.shields.io/badge/arsitektur-i686-173249">
+  <img alt="Versi 0.3 alfa" src="https://img.shields.io/badge/versi-0.3%20alfa-08746B">
+  <img alt="Arsitektur i686" src="https://img.shields.io/badge/arsitektur-i686-163932">
   <img alt="Versi eksperimental x86-64" src="https://img.shields.io/badge/x86--64-eksperimental-79501b">
   <img alt="Lisensi GPL versi 2" src="https://img.shields.io/badge/lisensi-GPL%20v2-18715d">
 </p>
 
-VIBRION OS adalah sistem operasi eksperimental berbasis C dan Assembly untuk PC x86. Proyek ini dikembangkan dari [III-Millennium OS](https://github.com/511break-AS/III-Millennium-OS) karya Alberto Sanfelice. Versi ini memperkenalkan identitas visual baru, pencarian aplikasi lewat papan ketik dan manual berbahasa Indonesia.
+**Sayap** adalah prarilis VIBRION OS untuk PC x86 dengan BIOS. Versi i686 menyediakan desktop, pengelola berkas, penyunting teks, aplikasi multimedia, pemasang dan kompilator C. Versi x86-64 menyediakan lingkungan uji untuk kernel 64-bit dengan volume baca saja.
 
-![Desktop VIBRION dengan latar Nebula Carina](dokumentasi/desktop.png)
+Lambang V terdiri dari dua sayap terlipat. Siluetnya juga muncul di terminal saat Anda mengetik **`fastfetch`**.
+
+![Desktop Sayap dengan latar hutan berkabut](dokumentasi/desktop.png)
 
 > **Gunakan mesin virtual untuk mencoba versi alfa.** Sesi dari ISO berjalan di RAM. Perubahan hilang saat sistem dimatikan. Jangan sambungkan diska berisi data penting ke pemasang.
 
-## Unduhan prarilis 0.2-alfa
+## Unduhan prarilis 0.3-alfa
 
 | Citra | Kegunaan | Verifikasi |
 | --- | --- | --- |
-| [Desktop i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.2-alfa/VIBRION-OS-i686.iso) | Versi dengan aplikasi desktop, pemasang dan TCC | [SHA-256 i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.2-alfa/VIBRION-OS-i686.iso.sha256) |
-| [Eksperimen x86-64](https://github.com/hairift/VIBRION-OS/releases/download/v0.2-alfa/VIBRION-konsol-x86_64.iso) | Terminal, Berkas dan Catatan dengan volume baca saja | [SHA-256 x86-64](https://github.com/hairift/VIBRION-OS/releases/download/v0.2-alfa/VIBRION-konsol-x86_64.iso.sha256) |
+| [Desktop i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.3-alfa/VIBRION-OS-i686.iso) | Versi dengan aplikasi desktop, pemasang dan TCC | [SHA-256 i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.3-alfa/VIBRION-OS-i686.iso.sha256) |
+| [Eksperimen x86-64](https://github.com/hairift/VIBRION-OS/releases/download/v0.3-alfa/VIBRION-konsol-x86_64.iso) | Terminal, Berkas dan Catatan dengan volume baca saja | [SHA-256 x86-64](https://github.com/hairift/VIBRION-OS/releases/download/v0.3-alfa/VIBRION-konsol-x86_64.iso.sha256) |
 
 Unduh ISO beserta berkas SHA-256 ke folder yang sama. Di PowerShell, jalankan `Get-FileHash .\VIBRION-OS-i686.iso` lalu bandingkan hasilnya dengan isi berkas SHA-256. Untuk versi 64-bit, ganti nama ISO dalam perintah.
 
@@ -62,7 +64,16 @@ Skrip uji menunggu pemberitahuan desktop dari porta serial lalu mengirim masukan
 
 ## Hasil uji dan batasan
 
-![Pemeriksaan versi dari terminal](dokumentasi/terminal.png)
+Jalankan `fastfetch` untuk melihat waktu aktif, CPU, memori, kapasitas ext2, resolusi dan sesi saat ini pada i686. Versi 64-bit menampilkan perangkat serta layanan yang tersedia pada kernel tersebut. Implementasi ini ditulis khusus untuk VIBRION.
+
+![Ringkasan sistem di Terminal](dokumentasi/fastfetch.png)
+
+| Perintah i686 | Kegunaan |
+| --- | --- |
+| `layar` | Menampilkan pengandar video serta resolusi tersedia |
+| `buka /system/wallpapers/kabut.jpg` | Membuka latar di penampil Gambar |
+| `buka /system/config/system.conf` | Membuka konfigurasi di Catatan |
+| `man fastfetch` | Membaca penjelasan ringkasan sistem |
 
 ![Manual perintah desktop](dokumentasi/manual.png)
 
@@ -71,6 +82,15 @@ Uji lanjutan dengan `bash uji.sh --tcc` membuat berkas C di diska RAM, mengompil
 ![Kompilasi dan eksekusi program C dalam mesin virtual](dokumentasi/tcc.png)
 
 ### Pemasangan di diska virtual
+
+Gunakan mesin Q35 dengan satu diska virtual kosong yang boleh dihapus dan pengendali SATA AHCI. Boot dari ISO i686. Buka menu Sistem, pilih Pasang, lalu periksa model dan kapasitas diska. Beri tanda persetujuan hanya jika diskanya benar. Pilih Pasang untuk melihat pertanyaan terakhir. Enter dan Esc membatalkan. Klik **Hapus (H)** atau tekan H untuk menghapus seluruh isi diska dan memasang sistem. Setelah selesai, lepaskan ISO sebelum memulai ulang.
+
+Pemasang mengatur partisi dan sistem berkas ext2 secara otomatis. Belum tersedia pengaturan ukuran partisi, pemasangan berdampingan dengan sistem lain atau pemasangan UEFI.
+
+![Pemilihan diska pada pemasang](dokumentasi/pilih.png)
+
+![Konfirmasi target pemasangan](dokumentasi/konfirmasi.png)
+
 
 Jalankan `python3 uji_pasang.py` untuk mencoba pemasang pada diska sementara berkapasitas 256 MiB. Pengujian melepas ISO, membuka terminal dari sistem terpasang, menulis satu berkas lalu menyalakan mesin kembali. Skrip memeriksa isi berkas serta konsistensi ext2 sebelum menghapus diska sementara.
 
@@ -114,10 +134,10 @@ Desktop lengkap dan pemasang masih memakai kernel i686. Versi x86-64 menampilkan
 - [Panduan aplikasi dan latihan terminal](dokumentasi/APLIKASI.md)
 - [Prosedur uji dan cara membaca hasilnya](dokumentasi/PENGUJIAN.md)
 - [Arsitektur dan panduan pengembangan](dokumentasi/ARSITEKTUR.md)
-- [Sumber latar dan galeri rujukan](dokumentasi/LATAR.md)
+- [Identitas visual dan lisensi aset](dokumentasi/LATAR.md)
 - [Rencana serta status pekerjaan](RENCANA.md)
 - [Pemeriksaan dan penerbitan](dokumentasi/PENERBITAN.md)
 
 ## Lisensi dan penghargaan
 
-Kode sistem mempertahankan [GNU GPL versi 2](LICENSE.TXT). Tiny C Compiler karya Fabrice Bellard memiliki [ketentuan tersendiri](am-tcc/COPYING). Teks lisensi asli dan pemberitahuan hak cipta dipertahankan. Terima kasih kepada Alberto Sanfelice, Andrea Simonetti dan para kontributor proyek asal. Latar Carina berasal dari NASA, ESA, CSA dan STScI.
+Kode sistem mempertahankan [GNU GPL versi 2](LICENSE.TXT). Tiny C Compiler karya Fabrice Bellard memiliki [ketentuan tersendiri](am-tcc/COPYING). Teks lisensi asli dan pemberitahuan hak cipta dipertahankan. Terima kasih kepada Alberto Sanfelice, Andrea Simonetti dan para kontributor proyek asal. Foto hutan berkabut karya Cristofer Maximilian. [Kredit aset dan tipografi](dokumentasi/LATAR.md).

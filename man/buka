@@ -1,0 +1,13 @@
+NAMA
+    buka - buka gambar atau teks dari terminal desktop
+
+PENGGUNAAN
+    buka /system/wallpapers/kabut.jpg
+    buka catatan.txt
+
+KETERANGAN
+    Membuka gambar .jpg, .jpeg, .bmp dan .svg di Gambar. Berkas .txt,
+    .c, .h, .md dan .conf dibuka di Catatan. Gunakan ekstensi huruf kecil.
+
+LIHAT JUGA
+    ls, cat, desktop
