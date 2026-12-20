@@ -43,7 +43,7 @@ Jalankan dari akar proyek pada Linux x86-64 atau WSL 2. Skrip memakai direktori 
 
 ```bash
 sudo apt-get install build-essential gcc-multilib binutils grub-common grub-pc-bin \
-  xorriso e2tools e2fsprogs mtools qemu-system-x86
+  xorriso e2tools e2fsprogs mtools qemu-system-x86 python3 python3-pil
 bash bangun.sh
 bash uji.sh
 ```
@@ -68,12 +68,12 @@ Jalankan `python3 uji_pasang.py` untuk mencoba pemasang pada diska sementara ber
 
 ### Konsol x86-64
 
-Setelah membuat ISO i686, jalankan perintah berikut dari akar proyek. Skrip mengambil volume ext2 dari ISO desktop agar kedua versi membaca berkas sistem yang sama.
+Setelah membuat ISO i686, jalankan perintah berikut dari akar proyek. Skrip mengambil volume ext2 dari ISO desktop agar kedua versi membaca berkas sistem yang sama. Konsol grafis memerlukan VGA standar dengan resolusi 1024 × 768 dan kedalaman warna 32 bit.
 
 ```bash
 bash x86_64/bangun.sh
 sha256sum -c VIBRION-konsol-x86_64.iso.sha256
-qemu-system-x86_64 -m 256 -cdrom VIBRION-konsol-x86_64.iso -nic none
+qemu-system-x86_64 -m 256 -vga std -cdrom VIBRION-konsol-x86_64.iso -nic none
 ```
 
 Ketik `bantuan` di konsol. Perintah `versi`, `memori`, `waktu`, `ls /` dan `cat /system/profile` dijalankan oleh kernel 64-bit. Perintah `jalankan uname`, `jalankan echo halo`, `jalankan man help`, `jalankan cat /system/profile` dan `jalankan grep desktop /system/profile` memakai program EDXI i686 dari volume tersebut. Keluaran `uname` menunjukkan versi program lama. Gunakan `versi` untuk melihat arsitektur kernel aktif.

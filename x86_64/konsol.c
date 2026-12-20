@@ -1,7 +1,8 @@
 // Konsol VGA teks. Baris atas tetap terlihat ketika riwayat digulir.
 #include "perangkat.h"
 
-static volatile uint16_t *const layar = (volatile uint16_t *)0xb8000;
+static uint16_t salinan[2000];
+static volatile uint16_t *layar = (volatile uint16_t *)0xb8000;
 static unsigned posisi;
 static uint16_t warna = 0x0700;
 
@@ -15,6 +16,10 @@ static void bersihkan(void) {
 }
 
 static void kursor(void) {
+    if (layar == salinan) {
+        segarkan(layar, posisi);
+        return;
+    }
     keluar(0x3d4, 14); keluar(0x3d5, posisi >> 8);
     keluar(0x3d4, 15); keluar(0x3d5, posisi & 255);
 }
@@ -65,8 +70,10 @@ static void perintah(char *baris, uint32_t memori) {
     else if (*baris) cetak("Perintah tidak dikenal. Ketik bantuan.\n");
 }
 
-void konsol(uint32_t memori) {
+void konsol(uint32_t memori, int grafis) {
+    if (grafis) layar = salinan;
     bersihkan();
+    if (grafis) cetak("Grafis 1024 x 768 aktif.\n");
     mulai_interupsi();
     mulai_kompatibilitas();
     cetak("Volume ext2 terpasang dalam mode baca saja.\n");

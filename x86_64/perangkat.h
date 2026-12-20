@@ -14,7 +14,9 @@ static inline uint8_t masuk(uint16_t porta) {
 }
 
 void mulai_interupsi(void);
-void konsol(uint32_t memori);
+int mulai_grafis(const uint32_t *info);
+void konsol(uint32_t memori, int grafis);
+void segarkan(const volatile uint16_t *teks, unsigned posisi);
 char baca_tombol(void);
 uint64_t detik_aktif(void);
 void cetak(const char *teks);

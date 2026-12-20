@@ -14,6 +14,12 @@ Gunakan `hello.c` sebagai contoh awal. Aplikasi bawaan dikompilasi dengan `build
 
 Untuk perintah terminal, buat berkas C di `commands` dan manual di `man` dengan nama dasar yang sama. Baris pertama manual adalah `NAMA`. Baris berikutnya berisi nama perintah, spasi, tanda hubung, spasi, lalu ringkasan. Perintah `man -k` dan `help` memakai format ini.
 
+## Konsol grafis 64-bit
+
+GRUB menyiapkan layar RGB 1024 × 768. Modul `grafis.c` memetakan memori video mulai dari alamat virtual 2 GiB dengan akses khusus kernel. Setiap baris mengikuti jarak antarbaris yang diberikan GRUB. Konsol menyimpan 80 kolom dan 25 baris di RAM. Saat menunggu masukan, konsol menggambar ulang sel yang berubah dan posisi kursor lama serta baru.
+
+Skrip kompilasi mengambil tabel huruf dari `gfx.c` dan mengemas piksel latar Carina dalam berkas kernel. Pustaka Pillow hanya digunakan saat membangun citra. Konsol belum memiliki pengelola jendela.
+
 ## Batas portabilitas
 
 Target desktop memakai penunjuk 32-bit. Pada target konsol, `x86_64/awal.S` menerima kendali dari GRUB dalam mode terlindung lalu mengaktifkan PAE, tabel halaman empat tingkat dan mode panjang. Pemetaan identitas 1 GiB pertama menampung kernel dan modul diska. `interupsi.c` mengatur IDT, PIC, pengatur waktu PIT serta antrean tombol PS/2.

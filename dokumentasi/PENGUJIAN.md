@@ -78,6 +78,10 @@ Mesin Q35 menggunakan RAM 512 MiB, dua CPU, VGA standar dan diska virtual kosong
 
 ISO dengan SHA-256 `05c86bcc84edc113ad025a45b1d84642a08938b99837c0c1015d5e00e7424b3a` berhasil membaca direktori akar dan manual dari ext2. Lima program EDXI i686 menghasilkan kode keluar nol. Pengujian mencakup `cat` untuk profil, `grep` untuk kata desktop dan `man help`. Setelah `jalankan ujipulih` menghasilkan dua pengecualian CPU, konsol masih berhasil menjalankan `uname` dan `echo halo`. Jam tetap berjalan.
 
+Pengujian yang sama lulus pada ISO grafis dengan SHA-256 `c50b00ee030edd1a85cc95def1bdaf08e2037b32d6edc1444168a4955f0fadb7`. Tangkapan layar QEMU berukuran 1024 × 768 memperlihatkan perintah, keluaran dan kursor sesudah pemulihan.
+
+![Konsol grafis x86-64 setelah uji pemulihan](arsitektur.png)
+
 ## Pengujian yang masih diperlukan
 
 Uji pemulihan saat kehabisan ruang, alias jalur berkas, perubahan resolusi berulang, layanan Ollama dan koneksi jaringan eksternal. Uji pada perangkat fisik belum dilakukan.

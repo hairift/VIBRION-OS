@@ -1,7 +1,9 @@
 # VIBRION OS - titik masuk Multiboot untuk pengujian x86-64.
 .section .multiboot,"a"
 .balign 4
-.long 0x1badb002, 3, -(0x1badb002 + 3)
+.long 0x1badb002, 7, -(0x1badb002 + 7)
+.long 0,0,0,0,0
+.long 0,1024,768,32
 
 .section .text
 .code32

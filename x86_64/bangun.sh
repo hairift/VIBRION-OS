@@ -6,8 +6,22 @@ trap 'rm -rf "$uji"' EXIT
 mkdir -p "$uji/cd/boot/grub"
 gcc -m64 -c awal.S -o "$uji/awal.o"
 gcc -m64 -c masuk.S -o "$uji/masuk.o"
-for nama in inti interupsi konsol volume edxi; do
-    gcc -m64 -ffreestanding -fno-pie -mno-red-zone -mgeneral-regs-only -fno-stack-protector \
+sed -n '/^prop_char_t font_prop\[/,/^};/p' ../gfx.c > "$uji/huruf.h"
+python3 - "$uji/latar.bin" <<'PY'
+from PIL import Image, ImageOps
+import sys
+with Image.open("../wallpapers/carina.jpg") as gambar, open(sys.argv[1], "wb") as hasil:
+    hasil.write(ImageOps.fit(gambar, (1024, 768)).tobytes("raw", "BGRX"))
+PY
+gcc -m64 -c -x assembler -o "$uji/latar.o" - <<AKHIR
+.section .rodata
+.balign 4
+.global latar
+latar: .incbin "$uji/latar.bin"
+.section .note.GNU-stack,"",@progbits
+AKHIR
+for nama in inti interupsi konsol volume edxi grafis; do
+    gcc -I"$uji" -m64 -ffreestanding -fno-pie -mno-red-zone -mgeneral-regs-only -fno-stack-protector \
         -O2 -Wall -Wextra -Werror -c "$nama.c" -o "$uji/$nama.o"
 done
 ld -m elf_x86_64 -T taut.ld "$uji"/*.o -o "$uji/inti.elf"
@@ -17,6 +31,7 @@ grub-file --is-x86-multiboot "$uji/cd/boot/awal"
 cat > "$uji/cd/boot/grub/grub.cfg" <<'AKHIR'
 set timeout=0
 terminal_output console
+set gfxpayload=1024x768x32
 menuentry "VIBRION OS - konsol x86-64" {
     multiboot /boot/awal
     module /boot/disk.img disk.img
@@ -47,6 +62,7 @@ grub-mkrescue -o "$uji/uji.iso" "$uji/cd"
     -display none -debugcon "file:$uji/catatan" -monitor stdio -nic none -no-reboot > "$uji/monitor"
 cat "$uji/catatan"
 grep -q 'LULUS:' "$uji/catatan"
+grep -q 'Grafis 1024 x 768 aktif' "$uji/catatan"
 grep -q 'kernel eksperimental' "$uji/catatan"
 grep -q 'apps' "$uji/catatan"
 grep -Eq 'Waktu aktif: [1-9][0-9]* detik' "$uji/catatan"
@@ -57,6 +73,7 @@ test "$(grep -c '^Kode keluar: 0' "$uji/catatan")" -eq 5
 test "$(grep -c '^Aplikasi dihentikan akibat pengecualian CPU' "$uji/catatan")" -eq 2
 grep -q 'help - ringkasan perintah' "$uji/catatan"
 if grep -q 'GALAT INTI' "$uji/catatan"; then exit 1; fi
+python3 periksa_layar.py "$uji/layar.ppm"
 mkdir -p ../lokal
 cp "$uji/layar.ppm" ../lokal/arsitektur.ppm
 cp "$uji/uji.iso" ../VIBRION-konsol-x86_64.iso

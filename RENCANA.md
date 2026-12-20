@@ -17,6 +17,7 @@
 - [x] Bangun konsol x86-64 dengan tabel halaman, interupsi PIT dan PS/2 serta pembaca ext2.
 - [x] Jalankan program EDXI i686 bawaan melalui segmen kompatibilitas dan gerbang layanan kernel 64-bit. Uji uname, echo, cat, grep dan man.
 - [x] Pulihkan konsol x86-64 sesudah dua jenis pengecualian CPU dari aplikasi pengguna.
+- [x] Tampilkan konsol x86-64 pada layar grafis 1024 × 768 dengan latar Carina dan kursor.
 - [ ] Lengkapi SMP, penjadwalan, pengandar, grafis, seluruh layanan EDXI, pustaka dan TCC di x86-64. Uji kesetaraan aplikasi.
 - [ ] Evaluasi pemuat PE dan API Windows. Uji pemakaian harian serta pemulihan data.
 - [ ] Setelah seluruh pekerjaan selesai, dorong ke main, isi profil GitHub dan terbitkan ISO beserta checksum.

@@ -37,5 +37,5 @@ void inti64(uintptr_t alamat_info) {
         tulis(7, "Volume ext2 tidak dikenali.", 0x1c);
         return;
     }
-    konsol(info[2]);
+    konsol(info[2], alamat_info <= (1u << 30) - 116 && mulai_grafis(info));
 }
