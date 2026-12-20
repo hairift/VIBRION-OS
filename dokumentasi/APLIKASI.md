@@ -15,7 +15,7 @@ Klik lambang V di ujung kiri dok atau tekan Ctrl+Spasi. Menu memisahkan aplikasi
 | Terminal | `terminal` | Menjalankan perintah dan skrip |
 | ID3 | `ID3` | Menyunting, mengompilasi dan menjalankan program C |
 
-Daftar ini menjelaskan fungsi yang diwarisi dari proyek asal. Uji tiap program dengan data sementara. Dalam sesi ISO, berkas yang Anda buat berada di RAM dan hilang saat mesin dimatikan.
+Uji tiap program dengan data sementara. Dalam sesi ISO, berkas yang Anda buat berada di RAM dan hilang saat mesin dimatikan.
 
 ## Latihan terminal
 
@@ -51,7 +51,7 @@ Jika muncul `lulus`, program telah mengembalikan kode nol. Untuk membuat aplikas
 
 ## Robot dan simulasi
 
-Aplikasi Robot menggunakan layanan model bahasa lokal melalui jaringan. Dalam rancangan proyek asal, pengguna menyeret robot dari dok ke tempat yang disediakan aplikasi untuk memberikan akses. Mengambil kembali robot mencabut izin. Konfigurasi QEMU dalam panduan utama membatasi koneksi jaringan. Sesi uji tersebut belum memverifikasi komunikasi dengan Ollama.
+Aplikasi Robot menggunakan layanan model bahasa lokal melalui jaringan. Pengguna menyeret robot dari dok ke tempat yang disediakan aplikasi untuk memberikan akses. Mengambil kembali robot mencabut izin. Konfigurasi QEMU dalam panduan utama membatasi koneksi jaringan. Sesi uji tersebut belum memverifikasi komunikasi dengan Ollama.
 
 Simulasi Tanks melatih dua tank dari generasi ke generasi. TanksRT memperbarui dua tim saat simulasi berjalan. Meadow memodelkan tumbuhan, pemakan rumput dan pemangsa. Ketiganya memakai pustaka jaringan saraf lokal. Baca `man ai` untuk pengantar pemrogramannya.
 

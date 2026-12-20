@@ -24,6 +24,7 @@
 // cat header_gui.bin player.bin > player.edxi
 // e2cp player.edxi disk.img:/apps/player.edxi
 
+#include "identitas.h"
 #include "antem_libc/stdio.h"
 #include "antem_libc/stdlib.h"
 
@@ -119,7 +120,7 @@ void main() {
             gui_set_context(about_win);
             gui_clear();
             gui_text_bold(ANCHOR_TC, 0, 24, "Pemutar VIBRION OS", 0xFF000080);
-            gui_text_bold(ANCHOR_TC, 0, 48, "Karya Alberto Sanfelice", 0xFF000000);
+            gui_text_bold(ANCHOR_TC, 0, 48, PENGEMBANG_VIBRION, 0xFF000000);
         }
 
         gui_yield();

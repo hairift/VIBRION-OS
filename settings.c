@@ -37,6 +37,7 @@
 //               system.conf), applied at once by the desktop (DOCK_CHANGED).
 //   About       the system, the computer, memory, disk, screen, keyboard.
 
+#include "identitas.h"
 #include "gfx.h"
 #include "antem_libc/stdio.h"
 #include "antem_libc/stdlib.h"
@@ -98,7 +99,7 @@ static void page_grid(void) {
     group("Perangkat", 24, hardware, 2, 0);
     group("Personalisasi dan sistem", 196, system_items, 3, 2);
     gui_panel(ANCHOR_FILL_H, 24, 366, 24, 1, LINE);
-    gui_text(ANCHOR_BL, 24, 24, "VIBRION OS   /   0.4-alfa", GREY);
+    gui_text(ANCHOR_BL, 24, 24, "VIBRION OS   /   " VERSI_VIBRION, GREY);
     gui_text(ANCHOR_BR, 24, 24, live ? "Sesi langsung" : "Sistem terpasang", GREY);
 }
 
@@ -443,9 +444,8 @@ static void cmd_credits(void) {
     if (credits_win == -1) return;
     gui_set_context(credits_win);
     gui_textarea_set(0,
-        "VIBRION OS 0.4-alfa\n\n"
-        "Kode sistem asal oleh Alberto Sanfelice (thornmind.it).\n\n"
-        "SplitMix32 oleh Andrea Simonetti.\n\n"
+        "VIBRION OS " VERSI_VIBRION "\n\n"
+        "Pengembang VIBRION OS\n" PENGEMBANG_VIBRION "\n\n"
         "Tiny C Compiler karya Fabrice Bellard.\n"
         "Sumber aset tercantum dalam dokumentasi.");
     gui_set_context(main_win);
@@ -470,8 +470,8 @@ static void row(int y, const char* label, const char* value) {
 static void page_about(void) {
     header("about.svg", "Tentang");
     char v[96], n[16];
-    row(70, "Sistem", "VIBRION OS 0.4-alfa, i686");
-    row(92, "Penulis asal", "Alberto Sanfelice");
+    row(70, "Sistem", "VIBRION OS " VERSI_VIBRION ", i686");
+    row(92, "Pengembang", PENGEMBANG_VIBRION);
     row(114, "Komputer", computer);
     sys_info_t s;
     sys_info(&s);

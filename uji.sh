@@ -80,6 +80,18 @@ ketik() {
         ketik tab p e n g
         sleep 2
         echo 'screendump lokal/pengaturan.ppm'
+        # Dari posisi penunjuk sesudah boot ke ikon Tentang.
+        echo 'mouse_move -70 30'
+        echo 'mouse_move -65 34'
+        sleep 1
+        echo 'mouse_button 1'
+        sleep 0.25
+        echo 'mouse_button 0'
+        sleep 1
+        echo 'mouse_move 96 0'
+        echo 'mouse_move 96 0'
+        sleep 1
+        echo 'screendump lokal/tentang.ppm'
     fi
     echo quit
 } | qemu-system-i386 -machine accel=kvm:tcg -m 512 -smp 2 -boot d -cdrom "$citra" \
@@ -90,7 +102,7 @@ for nama in desktop menu terminal manual fastfetch; do
     test -s "lokal/$nama.ppm" && test "lokal/$nama.ppm" -nt "$patokan" || exit 1
 done
 if [[ ${1:-} == --tcc ]]; then
-    for nama in tcc berkas statistik proses kalkulator pengaturan; do
+    for nama in tcc berkas statistik proses kalkulator pengaturan tentang; do
         test -s "lokal/$nama.ppm" && test "lokal/$nama.ppm" -nt "$patokan" || exit 1
     done
     python3 uji_teks.py

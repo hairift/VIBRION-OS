@@ -5,8 +5,7 @@ PENGGUNAAN
     uname
 
 KETERANGAN
-    Tampilkan nama VIBRION OS, versi, arsitektur dan penulis sistem
-    asal.
+    Tampilkan nama VIBRION OS, versi, arsitektur dan nama pengembang.
 
 LIHAT JUGA
     time, dmesg

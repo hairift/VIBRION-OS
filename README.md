@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">VIBRION OS</h1>
 <p align="center">
-  <img alt="Versi 0.4 alfa" src="https://img.shields.io/badge/versi-0.4%20alfa-08746B">
+  <img alt="Versi 0.4.1 alfa" src="https://img.shields.io/badge/versi-0.4.1%20alfa-08746B">
   <img alt="Arsitektur i686" src="https://img.shields.io/badge/arsitektur-i686-163932">
   <img alt="Lisensi GPL versi 2" src="https://img.shields.io/badge/lisensi-GPL%20v2-18715d">
 </p>
@@ -12,17 +12,19 @@
 
 Desktop ini memakai Cantarell, ikon Papirus, bilah atas gelap dan dok berisi enam aplikasi favorit. [Panduan GNOME](https://developer.gnome.org/hig/) menjadi acuan untuk judul jendela dan tipografi.
 
+VIBRION OS dikembangkan oleh **Muhammad Arif Triyana**.
+
 Lambang V terdiri dari dua sayap terlipat. Siluetnya juga muncul di terminal saat Anda mengetik **`fastfetch`**.
 
 ![Desktop Sayap dengan latar hutan berkabut](dokumentasi/desktop.png)
 
 > **Gunakan mesin virtual untuk mencoba versi alfa.** Sesi dari ISO berjalan di RAM. Perubahan hilang saat sistem dimatikan. Jangan sambungkan diska berisi data penting ke pemasang.
 
-## Unduhan prarilis 0.4-alfa
+## Unduhan prarilis 0.4.1-alfa
 
 | Citra | Kegunaan | Verifikasi |
 | --- | --- | --- |
-| [Desktop i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.4-alfa/VIBRION-OS-i686.iso) | Versi dengan aplikasi desktop, pemasang dan TCC | [SHA-256 i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.4-alfa/VIBRION-OS-i686.iso.sha256) |
+| [Desktop i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.4.1-alfa/VIBRION-OS-i686.iso) | Versi dengan aplikasi desktop, pemasang dan TCC | [SHA-256 i686](https://github.com/hairift/VIBRION-OS/releases/download/v0.4.1-alfa/VIBRION-OS-i686.iso.sha256) |
 
 Unduh ISO beserta berkas SHA-256 ke folder yang sama. Di PowerShell, jalankan `Get-FileHash .\VIBRION-OS-i686.iso` lalu bandingkan hasilnya dengan isi berkas SHA-256.
 
@@ -48,6 +50,10 @@ qemu-system-i386 -m 512 -smp 2 -vga std -boot d \
 | Kembali ke konsol | Simpan pekerjaan sebelum menekan Ctrl+F12 |
 
 ![Menu aplikasi dengan ikon dan pencarian](dokumentasi/menu.png)
+
+Untuk melihat nama pengembang dan versi sistem, buka **Pengaturan > Tentang** atau ketik `uname` di Terminal.
+
+![Informasi VIBRION OS di Pengaturan](dokumentasi/tentang.png)
 
 ## Membangun dari kode sumber
 
@@ -108,6 +114,6 @@ Lokalisasi menyeluruh dan pengujian penggunaan harian masih terbuka. Penaut juga
 - [Rencana serta status pekerjaan](RENCANA.md)
 - [Pemeriksaan dan penerbitan](dokumentasi/PENERBITAN.md)
 
-## Lisensi dan penghargaan
+## Lisensi dan aset
 
-Kode sistem mempertahankan [GNU GPL versi 2](LICENSE.TXT). Tiny C Compiler karya Fabrice Bellard memiliki [ketentuan tersendiri](am-tcc/COPYING). Teks lisensi asli dan pemberitahuan hak cipta dipertahankan. Terima kasih kepada Alberto Sanfelice, Andrea Simonetti dan para kontributor proyek asal. Foto hutan berkabut karya Cristofer Maximilian. [Kredit aset dan tipografi](dokumentasi/LATAR.md).
+Kode sistem mempertahankan [GNU GPL versi 2](LICENSE.TXT). Tiny C Compiler karya Fabrice Bellard memiliki [ketentuan tersendiri](am-tcc/COPYING). Teks lisensi asli dan pemberitahuan hak cipta dipertahankan. Foto hutan berkabut karya Cristofer Maximilian. [Kredit aset dan tipografi](dokumentasi/LATAR.md).

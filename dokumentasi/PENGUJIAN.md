@@ -21,6 +21,7 @@ Skrip membaca pesan kesiapan desktop dari porta serial. Jika aplikasi berhenti a
 
 | Berkas dalam `lokal/` | Hasil yang diharapkan |
 | --- | --- |
+| `tentang.ppm` | Pengaturan menampilkan Muhammad Arif Triyana sebagai pengembang VIBRION OS |
 | `desktop.ppm` | Latar Kabut, bilah atas dan dok terlihat |
 | `menu.ppm` | Ctrl+Spasi membuka tab Aplikasi |
 | `terminal.ppm` | Terminal terbuka dan `uname` menampilkan versi i686 |
@@ -40,7 +41,7 @@ Skrip membaca pesan kesiapan desktop dari porta serial. Jika aplikasi berhenti a
 - Perintah `cp`, `mv` dan `ln` memeriksa panjang gabungan nama serta direktori tujuan. Perintah `cp` juga memeriksa hasil penulisan.
 - Saat dua CPU aktif, desktop pernah berhenti saat membaca ukuran jendela. Penangan galat halaman kini mencoba mengaitkan kembali pemetaan permukaan yang sudah dimiliki proses saat entri belum hadir. Permintaan tanpa pemetaan sah tetap ditolak. Uji berulang diperlukan karena masalah ini tidak selalu muncul.
 
-## Pengujian Sayap 0.4-alfa
+## Pengujian Sayap 0.4.1-alfa
 
 ### Desktop i686
 
@@ -70,14 +71,14 @@ Skrip `uji_aplikasi.py` mengirim ARP dan ping ke gerbang virtual 10.0.2.2. Akses
 
 ![Uji jaringan lokal](app-terminal.png)
 
-## Hasil ISO 0.4-alfa
+## Hasil ISO 0.4.1-alfa
 
-Kernel pada ISO teridentifikasi sebagai ELF32. Tujuh pemeriksaan desktop dan terminal lulus di QEMU. Pemasangan pada diska kosong, pembatalan konfirmasi, pembacaan setelah boot ulang dan pemeriksaan ext2 lulus. Uji aplikasi merekam 14 jendela dan mencocokkan seluruh sampel nada bawaan dengan rekaman AC97.
+Kernel pada ISO teridentifikasi sebagai ELF32. Delapan pemeriksaan desktop dan terminal lulus di QEMU. Pemasangan pada diska kosong, pembatalan konfirmasi, pembacaan setelah boot ulang dan pemeriksaan ext2 lulus. Uji identitas memeriksa nama pengembang pada keluaran `uname` dan tampilan Terminal setelah `fastfetch`.
 
 Sidik SHA-256 untuk salinan yang diuji dan diunggah ke GitHub tercantum di bawah ini. Waktu pembuatan citra dapat memengaruhi sidik hasil kompilasi ulang.
 
 ```text
-dc17398d1797fe47fae2383a9c2eb6423a35c161fa75b32b482cff1500318265  VIBRION-OS-i686.iso
+a22f2473f7f037a8e4a02c31c01b100e4b6e2f39e28987f522975a774f018147  VIBRION-OS-i686.iso
 ```
 
 ## Batas pengujian

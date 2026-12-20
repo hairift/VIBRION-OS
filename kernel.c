@@ -28,6 +28,7 @@
 // make run
 
 
+#include "identitas.h"
 #include <stdint.h>
 #include <stddef.h>
 #include "gfx.h"
@@ -935,10 +936,9 @@ done:
     return ok;
 }
 
-// The copyright, at the top right: the years of the system's making, written
-// out (the computer's clock may be wrong: one said 2002)
-static void bootscreen_copyright(void) {
-    const char* t = "\xA9 2026-2027 Alberto Sanfelice";
+// Identitas edisi VIBRION pada layar awal.
+static void tampilkan_pengembang(void) {
+    const char* t = PENGEMBANG_VIBRION;
     int w = get_prop_string_width(t);
     draw_prop_string(t, fb_width - w - 24, 18, 0xFF5A5A5A);
 }
@@ -957,7 +957,7 @@ void draw_bootscreen_background() {
                 else if (a) blend_pixel(cx + x, cy + y, v | 0xFF000000u, a);
             }
     }
-    bootscreen_copyright();
+    tampilkan_pengembang();
     swap_buffers(); // Manda l'immagine finita a schermo
 }
 

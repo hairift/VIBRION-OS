@@ -39,7 +39,8 @@ def uji():
                 raise RuntimeError("Isi jendela tidak sesuai tangkapan acuan " + nama)
         print("Lulus pemeriksaan jendela", nama)
     syarat = {
-        "fastfetch": {"Sayap 0.4-alfa": 1, "32 bit": 1, "ext2": 1},
+        "terminal": {"Pengembang VIBRION OS: Muhammad Arif Triyana": 1},
+        "fastfetch": {"Sayap 0.4.1-alfa": 1, "Muhammad Arif Triyana": 1, "32 bit": 1, "ext2": 1},
         "tcc": {"\nlulus\n": 1},
         "berkas": {"sumber dan tujuan sama": 3, "\nint main(){return 0;}\n": 2,
                    "berkas tidak ditemukan": 1},
